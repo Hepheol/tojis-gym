@@ -1268,6 +1268,8 @@ function side(o){
   let g="";
   const legD=(K,A,T)=>{const sh=limb(K,A,"sh","side",s,-1),th=limb(o.P,K,"th","side",s,-1);return{sh,th,d:[foot(A,T,s,"side"),sh.d,th.d]}};
   if(o.far){const f=legD(o.far.K,o.far.A,o.far.T);g+=`<g opacity=".45">${pn.group(f.d)}</g>`}
+  if(o.farArm){const F=o.farArm,dx=F.W[0]-F.E[0],dy=F.W[1]-F.E[1],Wr=[F.E[0]+dx*.84,F.E[1]+dy*.84],Hd=[F.E[0]+dx*1.12,F.E[1]+dy*1.12];
+    g+=`<g opacity=".45">${pn.group([limb(Wr,Hd,"hd","side",s,-1).d,limb(F.E,Wr,"fa","side",s,-1).d,limb(o.S,F.E,"ua","side",s,-1).d])}</g>`}
   const lg=legD(o.K,o.A,o.T),parts=(seg,lb)=>PT[seg].side.map(([kk,p])=>pn.mus(kk,p.map(([t,w])=>lb.P(t,w)))).join("");
   g+=pn.group(lg.d,!!o.far)+parts("sh",lg.sh)+parts("th",lg.th);
   // tête et cou : le cou suit le buste, la tête porte un profil (front, nez, menton) tourné vers l'avant
@@ -1305,6 +1307,7 @@ function joints(p){
   const P=[p.x,p.y],S=add(P,up(p.t,L.t)),H=add(S,up(p.t+(p.hd||0),20)),E=add(S,dn(p.ua,L.ua*(p.uk??1))),W=add(E,dn(p.fa,L.fa));
   const K=add(P,dn(p.th,L.th)),A=add(K,dn(p.sh,L.sh)),T=add(A,[Math.cos(rad(p.f))*L.ft,-Math.sin(rad(p.f))*L.ft]);
   const j={P,S,H,E,W,K,A,T};
+  if(p.ua2!=null){j.E2=add(S,dn(p.ua2,L.ua));j.W2=add(j.E2,dn(p.fa2,L.fa))}
   if(p.th2!=null){j.K2=add(P,dn(p.th2,L.th));j.A2=add(j.K2,dn(p.sh2,L.sh));j.T2=add(j.A2,[Math.cos(rad(p.f2||0))*L.ft,-Math.sin(rad(p.f2||0))*L.ft])}
   return j;
 }
@@ -1380,7 +1383,8 @@ function stride(u,o){
     const k=(q-o.st)/(1-o.st);return{x:-o.str+2*o.str*eio(k),y:o.G-o.lift*Math.sin(Math.PI*Math.pow(k,.75)),f:-30+30*k}};
   const n=leg(u),fr=leg(u+.5),P=[o.x,o.y+o.bounce*Math.cos(4*Math.PI*(u-o.st/2))];
   const ua=-o.arm*n.x/o.str,S=shoulder(P,o.t),E=add(S,dn(ua,L.ua)),W=add(E,dn(ua+o.fb,L.fa));
-  return{x:P[0],y:P[1],t:o.t,hd:-o.t*.7,...legs(P,[o.x+n.x,n.y],[o.x+fr.x,fr.y],n.f,fr.f),...arm(P,o.t,W),speed:2*o.str/o.st}}
+  const ua2=-o.arm*fr.x/o.str,E2=add(S,dn(ua2,L.ua)),W2=add(E2,dn(ua2+o.fb,L.fa)),a2=arm(P,o.t,W2);
+  return{x:P[0],y:P[1],t:o.t,hd:-o.t*.7,...legs(P,[o.x+n.x,n.y],[o.x+fr.x,fr.y],n.f,fr.f),...arm(P,o.t,W),ua2:a2.ua,fa2:a2.fa,speed:2*o.str/o.st}}
 const RUN={x:100,str:22,st:.38,lift:20,bounce:2,t:9,arm:34,fb:100};
 const WALK={x:98,str:16,st:.62,lift:8,bounce:1.2,t:11,arm:20,fb:22};
 const DC={
@@ -1424,12 +1428,13 @@ const DC={
      return ln([34,151],[168,151],4,EQ)+wheel([48,132],13,deg(p.a),3)+ln([156,151],[150,62],4,EQ)+`<rect x="138" y="50" width="24" height="12" rx="3" fill="${EQ}"/>`+ln([48,132],pd,3,EQ,' opacity=".55"')+ln(hw,[150,126],3,EQ,' opacity=".55"')},
    front:(j,u,p)=>{const C=[98,134],pd=[C[0]+19*Math.sin(p.a),C[1]-6*Math.cos(p.a)];return ln([48,132],pd,3.5,EQ)+ln([pd[0]-8,pd[1]],[pd[0]+8,pd[1]],4,EQ)+ln(j.W,[150,126],3.5,EQ)}},
  c_stair:{sp:2,m:"Fessiers, quadriceps, mollets",p:["gmax","vastL","vastM"],s:["gastro","bicF","sole","rectF"],
-   pose:u=>{const A0=[98,140],D=[19,-13],P=[86,79],t=14,f=q=>{q=((q%1)+1)%1;if(q<.5)return{A:add(A0,[D[0]*(1-2*q),D[1]*(1-2*q)]),f:0};const k=(q-.5)*2,e=eio(k);
-       return{A:[A0[0]+D[0]*e+5*Math.sin(Math.PI*k),A0[1]+D[1]*e-9*Math.sin(Math.PI*k)],f:-16*Math.sin(Math.PI*k)}},n=f(u),r=f(u+.5);
-     return{x:P[0],y:P[1],t,hd:-10,...legs(P,n.A,r.A,n.f,r.f),...arm(P,t,[121,84]),u}},
-   back:(j,u,p,uid)=>{const D=[19,-13],o=(2*u)%1;let pts=[];for(let k=-4;k<=4;k++){const b=[98+D[0]*(k+1-o),145+D[1]*(k+1-o)];pts.push([b[0]-9,b[1]],[b[0]+10,b[1]])}
+   pose:u=>{const A0=[100,141],D=[24,-15],t=12,f=q=>{q=((q%1)+1)%1;if(q<.5)return{A:add(A0,[D[0]*(1-2*q),D[1]*(1-2*q)]),f:0};const k=(q-.5)*2,e=eio(k);
+       return{A:[A0[0]+D[0]*e+4*Math.sin(Math.PI*k),A0[1]+D[1]*e-12*Math.sin(Math.PI*k)],f:-18*Math.sin(Math.PI*k)}},n=f(u),r=f(u+.5),c=Math.cos(2*Math.PI*u);
+     const P=[93,73.5-1.2*Math.cos(4*Math.PI*u)],S=shoulder(P,t),hand=a=>{const E=add(S,dn(a,L.ua));return add(E,dn(a+34,L.fa))},A1=arm(P,t,hand(-24*c)),A2=arm(P,t,hand(24*c));
+     return{x:P[0],y:P[1],t,hd:-8,...legs(P,n.A,r.A,n.f,r.f),...A1,ua2:A2.ua,fa2:A2.fa,u}},
+   back:(j,u,p,uid)=>{const D=[24,-15],o=(2*u)%1;let pts=[];for(let k=-4;k<=4;k++){const b=[100+D[0]*(k+1-o),146+D[1]*(k+1-o)];pts.push([b[0]-12,b[1]],[b[0]+12,b[1]])}
      const st=[];for(let i=0;i<pts.length-1;i++){st.push(pts[i]);if(i%2===1)st.push([pts[i][0],pts[i+1][1]])}st.push(pts.at(-1));
-     return `<defs><clipPath id="cs${uid}"><rect x="44" y="30" width="110" height="122"/></clipPath></defs><g clip-path="url(#cs${uid})">${pth(st,3,EQ)}</g>`+ln([30,152],[172,152],4,EQ)+ln([154,152],[154,40],4,EQ)+ln([104,92],[156,64],3.5,EQ)+ln([44,152],[44,120],4,EQ,' opacity=".5"')}},
+     return `<defs><clipPath id="cs${uid}"><rect x="40" y="26" width="120" height="126"/></clipPath></defs><g clip-path="url(#cs${uid})">${pth(st,3,EQ)}</g>`+ln([26,152],[178,152],4,EQ)+ln([160,152],[160,36],4,EQ)+ln([110,86],[162,58],3.5,EQ)+ln([40,152],[40,118],4,EQ,' opacity=".5"')}},
  c_swim:{sp:1,tf:"translate(18 18) scale(.84)",m:"Dos, épaules, bras, jambes",p:["latH","latB","deltA"],s:["triLong","pecM","deltP","gmax","rectF"],
    pose:u=>{const a=2*Math.PI*u,k=Math.sin(2*a),ua=90-360*u;
      return{x:82,y:95,t:86,hd:6,ua,fa:ua-28*Math.sin(a),th:-92+8*k,sh:-84+12*Math.sin(2*a-1),f:186,th2:-92-8*k,sh2:-84-12*Math.sin(2*a-1),f2:186}},
@@ -1440,7 +1445,7 @@ const DC={
 function frameC(d,u,uid){
   const p={...BASE,...d.pose(u)},j=joints(p),prim=new Set(d.p),sec=new Set(d.s),grp=groupsOf(d.p,d.s),col=n=>prim.has(n)?RED:sec.has(n)?PINK:null;
   let g=d.back?d.back(j,u,p,uid):"";
-  g+=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,st:SOLID,col,show:n=>grp.has(FIG.G[n])});
+  g+=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,farArm:j.E2?{E:j.E2,W:j.W2}:null,st:SOLID,col,show:n=>grp.has(FIG.G[n])});
   if(d.front)g+=d.front(j,u,p);
   return d.tf?`<g transform="${d.tf}">${g}</g>`:g;
 }
