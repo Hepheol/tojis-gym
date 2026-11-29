@@ -824,7 +824,8 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .bgp-add{display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:400;color:var(--mute)}
 .bgp-photo{background:var(--bgimg) center/cover no-repeat}
 .bgp.bgp-disques,.bgp.bgp-aurore,.bgp.bgp-grille{background-color:var(--bg)}
-:root[data-bg] .card,:root[data-bg] .demo,:root[data-bg]:not([data-ui=v2]) .qs button,:root[data-bg]:not([data-ui=v2]) .hero .kpis div,:root[data-ui=v2][data-bg] .kpis{background-color:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-bg] .card,:root[data-bg] .demo,:root[data-bg]:not([data-ui=v2]) .qs button,:root[data-bg]:not([data-ui=v2]) .hero .kpis div,:root[data-ui=v2][data-bg] .kpis{background-color:color-mix(in srgb,var(--card) var(--cop,62%),transparent);-webkit-backdrop-filter:blur(var(--cbl,14px)) saturate(1.15);backdrop-filter:blur(var(--cbl,14px)) saturate(1.15)}
+:root[data-glass=clair]{--cop:22%;--cbl:0px}:root[data-glass=opaque]{--cop:100%;--cbl:0px}
 :root[data-bg] body{background:var(--bg)}
 :root[data-ui=v2][data-bg] .card .kpis{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-ui=v2] .bgt{background:transparent;border:1px solid var(--line);font:600 9.5px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase}
@@ -2350,7 +2351,7 @@ async function shrinkImg(file){const url=URL.createObjectURL(file);
   finally{URL.revokeObjectURL(url)}}
 function applyLook(){const d=document.documentElement,st=S.settings,v2=true; // seule l'interface V2 est gardée
   if(BGIMG!==lastBgImg){d.style.setProperty("--bgimg",BGIMG?`url("${BGIMG}")`:"none");lastBgImg=BGIMG}
-  const bg=st.bg&&(st.bg!=="photo"||BGIMG)?st.bg:"";if(bg){d.dataset.bg=bg;d.dataset.bgv=st.bgv||"2"}else{delete d.dataset.bg;delete d.dataset.bgv}
+  const bg=st.bg&&(st.bg!=="photo"||BGIMG)?st.bg:"";if(bg){d.dataset.bg=bg;d.dataset.bgv=st.bgv||"2";d.dataset.glass=st.glass||"flou"}else{delete d.dataset.bg;delete d.dataset.bgv;delete d.dataset.glass}
   if(v2){d.dataset.ui="v2";v2Fonts()}else delete d.dataset.ui;if(v2&&st.tone==="sobre")d.dataset.tone="sobre";else delete d.dataset.tone;if(location.hash==="#reglages")v2Fonts();
   const pal=st.pal==="random"?rndPal():st.pal;if(pal)d.dataset.pal=pal;else delete d.dataset.pal;if(st.da&&!v2)d.dataset.da=st.da;else delete d.dataset.da;
   if(st.mode){d.dataset.theme=st.mode;lookMode=st.mode}else if(lookMode){delete d.dataset.theme;lookMode=null}}
@@ -2375,9 +2376,10 @@ function vReglages(){
     <div class="eyebrow" style="margin-top:14px">Apparence</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,n])=>`<button data-mode="${k}" class="${mode===k?"on":""}">${n}</button>`).join("")}</div>
     <p class="mute small" style="margin:6px 2px 0">« Auto » suit le réglage clair ou sombre de ton téléphone.</p>
     <div class="eyebrow" style="margin-top:14px">Fond d'écran</div><div class="bgs">${BGS.map(([k,n])=>k==="photo"&&!BGIMG?`<label class="bgt"><input type="file" accept="image/*" class="bgfile" aria-label="Choisir une photo de fond"><i class="bgp bgp-add">+</i>${n}</label>`:`<button class="bgt${bgk===k?" on":""}" data-bgk="${k}" aria-pressed="${bgk===k}"><i class="bgp bgp-${k||"none"}"></i>${n}</button>`).join("")}</div>
-    ${bgk?`<div class="eyebrow" style="margin-top:12px">Visibilité du fond</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["1","Discrète"],["2","Moyenne"],["3","Forte"]].map(([k,n])=>`<button data-bgv="${k}" class="${(S.settings.bgv||"2")===k?"on":""}">${n}</button>`).join("")}</div>`:""}
+    ${bgk?`<div class="eyebrow" style="margin-top:12px">Visibilité du fond</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["1","Discrète"],["2","Moyenne"],["3","Forte"]].map(([k,n])=>`<button data-bgv="${k}" class="${(S.settings.bgv||"2")===k?"on":""}">${n}</button>`).join("")}</div>
+      <div class="eyebrow" style="margin-top:12px">Cartes</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["clair","Transparent"],["","Flou"],["opaque","Opaque"]].map(([k,n])=>`<button data-glass="${k}" class="${(S.settings.glass||"")===k?"on":""}">${n}</button>`).join("")}</div>`:""}
     ${BGIMG?`<div class="row" style="margin-top:10px"><label class="filebtn"><input type="file" accept="image/*" class="bgfile">Changer de photo</label><button class="ghost" id="bgx">Retirer la photo</button></div>`:""}
-    <p class="mute small" style="margin:6px 2px 0">Ta photo est réduite puis gardée avec tes données. Les cartes deviennent légèrement transparentes par-dessus le fond.</p></div>
+    <p class="mute small" style="margin:6px 2px 0">Ta photo est réduite puis gardée avec tes données. Avec un fond, choisis si les cartes le laissent voir (Transparent), le floutent (Flou) ou le cachent (Opaque).</p></div>
   <div class="card"><h2>Unité</h2><p class="mute small">Les charges sont gardées en kg et converties à l'affichage : tu peux changer quand tu veux.</p>
     <div class="seg"><button data-u="kg" class="${U()==="kg"?"on":""}">kg</button><button data-u="lbs" class="${U()==="lbs"?"on":""}">lbs</button></div></div>
   <div class="card"><h2>Fin du repos</h2><p class="mute small">Quand le repos est fini, l'écran clignote (pratique en mode silencieux) et le téléphone vibre si le mode le permet. Ça marche tant que l'appli est ouverte à l'écran.</p>
@@ -2414,6 +2416,7 @@ function bindReglages(){
   V.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>setK("tone",b.dataset.tone,""));
   V.querySelectorAll("[data-bgk]").forEach(b=>b.onclick=()=>setK("bg",b.dataset.bgk,""));
   V.querySelectorAll("[data-bgv]").forEach(b=>b.onclick=()=>setK("bgv",b.dataset.bgv,"2"));
+  V.querySelectorAll("[data-glass]").forEach(b=>b.onclick=()=>setK("glass",b.dataset.glass,""));
   V.querySelectorAll(".bgfile").forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const u=await shrinkImg(f);setBgImg(u);S.settings.bg="photo";persist("settings");render();toast("Fond d'écran mis à jour.")}catch(err){toast("Impossible de lire cette image.")}});
   const bx=V.querySelector("#bgx");if(bx)bx.onclick=()=>{setBgImg("");if(S.settings.bg==="photo")delete S.settings.bg;persist("settings");render();toast("Photo retirée.")};
