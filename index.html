@@ -1423,7 +1423,7 @@ const DC={
    front:(j)=>ln(j.W,[174,112],1.5,EQ)+ln([j.W[0],j.W[1]-5],[j.W[0],j.W[1]+5],3,EQ)},
  c_ellip:{sp:2,m:"Jambes, fessiers, haut du corps",p:["gmax","vastL","rectF"],s:["bicF","gastro","deltA","pecM","triLat"],
    pose:u=>{const a=2*Math.PI*u,C=[98,134],ped=q=>[C[0]+19*Math.sin(q),C[1]-6*Math.cos(q)],P=[92,74+1.5*Math.cos(2*a)],t=6;
-     return{x:P[0],y:P[1],t,hd:-4,...legs(P,add(ped(a),[-3,-6]),add(ped(a+Math.PI),[-3,-6]),-4,-4),...arm(P,t,[126-11*Math.sin(a),84+2*Math.cos(a)]),a}},
+     return{x:P[0],y:P[1],t,hd:-4,...legs(P,add(ped(a),[-3,-6]),add(ped(a+Math.PI),[-3,-6]),-4,-4),...arm(P,t,[126-11*Math.sin(a),84+2*Math.cos(a)]),...(F=>({ua2:F.ua,fa2:F.fa}))(arm(P,t,[126-11*Math.sin(a+Math.PI),84+2*Math.cos(a+Math.PI)])),a}},
    back:(j,u,p)=>{const C=[98,134],q=p.a+Math.PI,pd=[C[0]+19*Math.sin(q),C[1]-6*Math.cos(q)],hw=[126-11*Math.sin(q),84+2*Math.cos(q)];
      return ln([34,151],[168,151],4,EQ)+wheel([48,132],13,deg(p.a),3)+ln([156,151],[150,62],4,EQ)+`<rect x="138" y="50" width="24" height="12" rx="3" fill="${EQ}"/>`+ln([48,132],pd,3,EQ,' opacity=".55"')+ln(hw,[150,126],3,EQ,' opacity=".55"')},
    front:(j,u,p)=>{const C=[98,134],pd=[C[0]+19*Math.sin(p.a),C[1]-6*Math.cos(p.a)];return ln([48,132],pd,3.5,EQ)+ln([pd[0]-8,pd[1]],[pd[0]+8,pd[1]],4,EQ)+ln(j.W,[150,126],3.5,EQ)}},
@@ -1437,7 +1437,7 @@ const DC={
      return `<defs><clipPath id="cs${uid}"><rect x="40" y="26" width="120" height="126"/></clipPath></defs><g clip-path="url(#cs${uid})">${pth(st,3,EQ)}</g>`+ln([26,152],[178,152],4,EQ)+ln([160,152],[160,36],4,EQ)+ln([110,86],[162,58],3.5,EQ)+ln([40,152],[40,118],4,EQ,' opacity=".5"')}},
  c_swim:{sp:1,tf:"translate(18 18) scale(.84)",m:"Dos, épaules, bras, jambes",p:["latH","latB","deltA"],s:["triLong","pecM","deltP","gmax","rectF"],
    pose:u=>{const a=2*Math.PI*u,k=Math.sin(2*a),ua=90-360*u;
-     return{x:82,y:95,t:86,hd:6,ua,fa:ua-28*Math.sin(a),th:-92+8*k,sh:-84+12*Math.sin(2*a-1),f:186,th2:-92-8*k,sh2:-84-12*Math.sin(2*a-1),f2:186}},
+     return{x:82,y:95,t:86,hd:6,ua,fa:ua-28*Math.sin(a),ua2:ua-180,fa2:ua-180+28*Math.sin(a),th:-92+8*k,sh:-84+12*Math.sin(2*a-1),f:186,th2:-92-8*k,sh2:-84-12*Math.sin(2*a-1),f2:186}},
    back:(j,u)=>{let w=[];for(let x=-30;x<=240;x+=6)w.push([x,90+2*Math.sin(x/9-u*2*Math.PI*2)]);
      return `<path d="M${w.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L")} L240,190 L-30,190Z" fill="#3ba7e0" opacity=".16"/>`},
    front:(j,u)=>{let w=[];for(let x=-30;x<=240;x+=6)w.push([x,90+2*Math.sin(x/9-u*2*Math.PI*2)]);return pth(w,1.6,"#3ba7e0",' opacity=".8"')}},
