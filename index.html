@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-ui="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2348,7 +2348,7 @@ async function shrinkImg(file){const url=URL.createObjectURL(file);
     const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);let q=.8,out=c.toDataURL("image/jpeg",q);while(out.length>650000&&q>.4){q-=.12;out=c.toDataURL("image/jpeg",q)}return out}
   finally{URL.revokeObjectURL(url)}}
-function applyLook(){const d=document.documentElement,st=S.settings,v2=st.ui==="v2";
+function applyLook(){const d=document.documentElement,st=S.settings,v2=true; // seule l'interface V2 est gardée
   if(BGIMG!==lastBgImg){d.style.setProperty("--bgimg",BGIMG?`url("${BGIMG}")`:"none");lastBgImg=BGIMG}
   const bg=st.bg&&(st.bg!=="photo"||BGIMG)?st.bg:"";if(bg){d.dataset.bg=bg;d.dataset.bgv=st.bgv||"2"}else{delete d.dataset.bg;delete d.dataset.bgv}
   if(v2){d.dataset.ui="v2";v2Fonts()}else delete d.dataset.ui;if(v2&&st.tone==="sobre")d.dataset.tone="sobre";else delete d.dataset.tone;if(location.hash==="#reglages")v2Fonts();
@@ -2367,13 +2367,9 @@ document.addEventListener("click",e=>{if(!FSAUTO||fsOn()||!fsOK())return;const t
 ["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,()=>{if(location.hash==="#reglages")render()}));
 function vReglages(){
   const bgk=S.settings.bg&&(S.settings.bg!=="photo"||BGIMG)?S.settings.bg:"",pal=S.settings.pal||"violet",da=S.settings.da||"moderne",mode=S.settings.mode||"",ui=S.settings.ui==="v2"?"v2":"v1",tone=S.settings.tone||"";
-  return `<div class="card"><h2>Interface</h2><p class="mute small">Deux versions de l'appli, avec les mêmes fonctions et les mêmes données. Tu peux changer quand tu veux.</p>
-    <div class="uis">${[["v1","V1 · Classique","Dégradés, cartes arrondies et trois styles au choix."],["v2","V2 · Studio","Refonte complète : grande typo, chiffres en avant, colorée ou sobre."]].map(([k,n,t])=>`<button data-ui="${k}" class="${ui===k?"on":""}" aria-pressed="${ui===k}"><span class="uiPrev ${k}p" aria-hidden="true"><i></i><i></i><i></i></span><b>${n}</b><small>${t}</small></button>`).join("")}</div></div>
-  <div class="card"><h2>Thème</h2><p class="mute small">Couleurs, style et clair ou sombre. Le changement s'applique tout de suite.</p>
+  return `<div class="card"><h2>Thème</h2><p class="mute small">Couleurs, intensité et clair ou sombre. Le changement s'applique tout de suite.</p>
     <div class="eyebrow" style="margin-top:10px">Couleurs</div><div class="pals">${PALS.map(([k,n,g])=>`<button data-pal="${k}" class="${pal===k?"on":""}" aria-pressed="${pal===k}"><i style="--sw:${g}"></i>${n}</button>`).join("")}</div>
     ${pal==="random"?`<p class="mute small" style="margin:8px 2px 0">Tiré au sort à chaque ouverture de l'appli. Cette fois : <b>${esc((PALS.find(p=>p[0]===rndPal())||[,""])[1])}</b>. Touche « Aléatoire » pour relancer.</p>`:""}
-    <div class="v1o"><div class="eyebrow" style="margin-top:14px">Style</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${DAS.map(([k,n])=>`<button data-da="${k}" class="${da===k?"on":""}">${n}</button>`).join("")}</div>
-    <p class="mute small" style="margin:6px 2px 0">${esc(DAS.find(x=>x[0]===da)[2])}</p></div>
     <div class="v2o"><div class="eyebrow" style="margin-top:14px">Intensité</div><div class="seg zs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[["","Colorée"],["sobre","Sobre"]].map(([k,n])=>`<button data-tone="${k}" class="${tone===k?"on":""}">${n}</button>`).join("")}</div>
     <p class="mute small" style="margin:6px 2px 0">${tone?"Fond neutre, couleur seulement sur l'action et l'état en cours.":"Fond teinté, boutons, chiffres et accueil à la couleur du thème."}</p></div>
     <div class="eyebrow" style="margin-top:14px">Apparence</div><div class="seg zs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,n])=>`<button data-mode="${k}" class="${mode===k?"on":""}">${n}</button>`).join("")}</div>
