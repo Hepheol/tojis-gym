@@ -855,7 +855,7 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .xpw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;align-items:end;height:42px;margin-top:12px}
 .xpw i{display:block;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--red) 30%,transparent)}
 .xpw i.ok{background:var(--grad)}.xpw i.now{box-shadow:0 0 0 2px var(--card),0 0 0 3px color-mix(in srgb,var(--red) 60%,transparent)}
-.xpsum{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.xpsum{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}.xpsum .xpbar{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .xpsum .xpg{font:800 24px/1 var(--f-d,"Barlow Condensed",sans-serif);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lvup{margin:8px 0 0;font-weight:700;color:var(--red)}
 @media (prefers-reduced-motion:reduce){.xpsum .xpbar i{animation:none}}
@@ -2023,7 +2023,7 @@ function xpBlock(id){
   const before=e.cum-e.xp,l0=lvlOf(before),l1=lvlOf(e.cum),pos=x=>{const l=lvlOf(x),a=lvlXP(l);return(x-a)/(lvlXP(l+1)-a)*100};
   const parts=[`séance +${e.base}`,e.nS?`${e.nS} série${e.nS>1?"s":""} +${e.sets}`:"",e.cardio?`cardio +${e.cardio}`:"",e.nR?`${e.nR} record${e.nR>1?"s":""} +${e.rec}`:"",e.bonus?`régularité +${Math.round(e.mult*100)} % (+${e.bonus})`:"",e.week?`semaine réussie +${e.week}`:""].filter(Boolean);
   return `<div class="xpsum"${l1>l0?' data-up="1"':""}><div class="row"><b class="xpg">+${fxp(e.xp)} XP</b><span class="sp"></span><span class="tag">Niveau ${l1} · ${esc(lvlName(l1))}</span></div>
-    <div class="xpbar"><i style="--w0:${l1>l0?0:pos(before).toFixed(1)}%;--w:${Math.max(2,pos(e.cum)).toFixed(1)}%"></i></div>
+    <div class="xpbar"><i style="--w0:${pos(before).toFixed(1)}%;--w:${l1>l0?100:Math.max(2,pos(e.cum)).toFixed(1)}%"></i></div>
     ${l1>l0?`<p class="lvup">Niveau ${l1} atteint${lvlName(l1)!==lvlName(l0)?` : tu passes ${esc(lvlName(l1))}`:""} !</p>`:""}
     <p class="small mute" style="margin:6px 0 0">${parts.join(" · ")}</p></div>`;
 }
