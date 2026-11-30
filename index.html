@@ -3110,6 +3110,13 @@ addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 render();connect();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>{const sw=navigator.serviceWorker;let had=!!sw.controller,shown=false;
+  /* cherche une nouvelle version à chaque retour dans l'appli, et toutes les heures */
+  sw.register("sw.js",{updateViaCache:"none"}).then(r=>{const chk=()=>r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()});setInterval(chk,36e5)}).catch(()=>{});
+  /* nouvelle version installée : un bouton propose de recharger (jamais de rechargement forcé pendant une séance) */
+  sw.addEventListener("controllerchange",()=>{if(!had){had=true;return}if(shown)return;shown=true;const b=document.createElement("button");b.type="button";b.textContent="Nouvelle version prête : toucher pour mettre à jour";
+    b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;max-width:calc(100vw - 32px);padding:11px 18px;border:0;border-radius:999px;background:var(--red,#8b5cf6);color:#fff;font:600 14px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 24px #0007";
+    b.onclick=()=>location.reload();document.body.append(b)});
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});</script>
 </body>
 </html>
