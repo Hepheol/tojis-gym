@@ -863,9 +863,13 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .lvup{display:flex;align-items:center;gap:10px}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px 6px;margin-top:12px;justify-items:center}
 .achcat{margin:16px 0 0}
+.achrs{display:flex;flex-direction:column}.achr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;height:auto;padding:9px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;line-height:1.3;color:inherit;font:inherit;cursor:pointer}.achr>.sp{display:flex;flex-direction:column;gap:4px;min-width:0}
+.achrb{display:block;position:relative;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.achrb i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--blue)}
+.achp{position:relative;width:100%;margin-top:30px;text-align:left}.achpv{position:absolute;top:-24px;transform:translateX(-50%);font-weight:700;font-size:14px;color:var(--blue);white-space:nowrap}.achp .achrb{height:8px}.achp .row{margin-top:6px}
+.achlad{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 6px;margin-top:16px}.achlad>div{display:flex;flex-direction:column;align-items:center;width:52px;font-size:11px;line-height:1.25;text-align:center}.achlad>div b{font-size:11px;margin-top:3px}.achlad>div:not(.on) b{opacity:.6}
 .lbmap{margin-top:4px}.lbbad{display:flex;justify-content:center;gap:14px;margin-top:12px}.lbbad>div{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;text-align:center;font-size:12px;line-height:1.2}.lbfeat{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md)}.lbfeat .row{margin-top:4px}.lbpick .achb{border-radius:50%;outline:2px solid transparent;outline-offset:2px;opacity:.55}.lbpick .achb.on{opacity:1;outline-color:var(--blue)}.lbmg{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13.5px}.lbmg .tier{min-width:72px}.achcat b{font-size:15px}
 .achb{min-height:0;height:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;line-height:0;cursor:pointer}
-.achi.lk{filter:saturate(.2) brightness(.85);opacity:.55}.achi.t4{filter:drop-shadow(0 0 5px #7fe3ff88)}
+.achi.lk{filter:saturate(.2) brightness(.85);opacity:.55}.achi.t5{filter:drop-shadow(0 0 5px #8fa8ff99)}.achi.t6{filter:drop-shadow(0 0 6px #ff5fae99)}
 .achd{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.achd h2{margin-top:10px}
 .achu{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.achu li{display:flex;align-items:center;gap:10px}.achu .xpa{color:var(--blue)}
 .lbl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
@@ -2029,74 +2033,42 @@ const rankIdx=n=>RANKS.reduce((a,r,i)=>n>=r[0]?i:a,0);
 const rankL=n=>RANKS[rankIdx(n)][1];
 const lvlName=n=>"Rang "+rankL(n);
 /* succès : [id, famille, palier 1-4, métrique, objectif, XP, nom, description] */
-const ACH=[
- ["s1","reg",1,"sess",1,50,"Premier pas","Termine ta première séance"],
- ["s10","reg",1,"sess",10,100,"Habitué","Termine 10 séances"],
- ["s25","reg",1,"sess",25,150,"Bien lancé","Termine 25 séances"],
- ["s50","reg",2,"sess",50,250,"Pilier de salle","Termine 50 séances"],
- ["s100","reg",3,"sess",100,500,"Centurion","Termine 100 séances"],
- ["s250","reg",4,"sess",250,1000,"Increvable","Termine 250 séances"],
- ["s500","reg",4,"sess",500,2000,"Légende","Termine 500 séances"],
- ["w2","streak",1,"streak",2,75,"Sur la lancée","2 semaines réussies d'affilée"],
- ["w4","streak",1,"streak",4,150,"Un mois carré","4 semaines réussies d'affilée"],
- ["w12","streak",2,"streak",12,400,"Trimestre parfait","12 semaines réussies d'affilée"],
- ["w26","streak",3,"streak",26,800,"Semestre de fer","26 semaines réussies d'affilée"],
- ["w52","streak",4,"streak",52,1500,"Une année sans faille","52 semaines réussies d'affilée"],
- ["w104","streak",4,"streak",104,3000,"Deux ans sans faille","104 semaines réussies d'affilée"],
- ["d3","week",1,"wkd",3,100,"Trois jours","Entraîne-toi 3 jours différents dans la même semaine"],
- ["d5","week",2,"wkd",5,250,"Semaine de forçat","Entraîne-toi 5 jours différents dans la même semaine"],
- ["d7","week",3,"wkd",7,500,"Sans jour off","Entraîne-toi les 7 jours d'une même semaine"],
- ["back","back",1,"back",1,100,"Le retour","Reprends après au moins 4 semaines sans séance"],
- ["k100","vol",1,"sets",100,100,"Échauffé","100 séries de travail"],
- ["k500","vol",2,"sets",500,250,"Cinq cents séries","500 séries de travail"],
- ["k1000","vol",2,"sets",1000,400,"Mille séries","1 000 séries de travail"],
- ["k2500","vol",3,"sets",2500,700,"Machine","2 500 séries de travail"],
- ["k5000","vol",4,"sets",5000,1000,"Forçat","5 000 séries de travail"],
- ["ss25","vol",2,"ss",25,150,"Grosse séance","25 séries dans une même séance"],
- ["t1","ton",1,"ton",1000,50,"Première tonne","1 t soulevée au total"],
- ["t10","ton",1,"ton",10000,100,"10 tonnes","10 t soulevées au total"],
- ["t100","ton",2,"ton",100000,400,"100 tonnes","100 t soulevées au total"],
- ["t500","ton",3,"ton",500000,1000,"Déménageur","500 t soulevées au total"],
- ["t1000","ton",4,"ton",1000000,2000,"Mille tonnes","1 000 t soulevées au total"],
- ["st10","ton",3,"st",10000,300,"Dix tonnes d'un coup","10 t soulevées dans une même séance"],
- ["r1","rec",1,"recs",1,50,"Premier record","Bats ton premier record"],
- ["r10","rec",2,"recs",10,150,"Chasseur de records","Bats 10 records"],
- ["r50","rec",3,"recs",50,500,"Collectionneur","Bats 50 records"],
- ["r100","rec",4,"recs",100,1000,"Recordman","Bats 100 records"],
- ["rs3","rec",2,"rs",3,150,"Jour de gloire","Bats 3 records dans une même séance"],
- ["rs5","rec",3,"rs",5,300,"Inarrêtable","Bats 5 records dans une même séance"],
- ["bb1","force",2,"bench",1,300,"Son propre poids","Développé couché à ton poids de corps"],
- ["bb15","force",4,"bench",1.5,800,"Presse humaine","Développé couché à 1,5 fois ton poids de corps"],
- ["sq15","force",3,"squat",1.5,400,"Cuisses d'acier","Squat à 1,5 fois ton poids de corps"],
- ["sq2","force",4,"squat",2,800,"Jambes de titan","Squat à 2 fois ton poids de corps"],
- ["dl15","force",2,"deadlift",1.5,300,"Bien ancré","Soulevé de terre à 1,5 fois ton poids de corps"],
- ["dl2","force",4,"deadlift",2,500,"Deux fois soi-même","Soulevé de terre à 2 fois ton poids de corps"],
- ["m2","gem",2,"mtop",2,200,"Premier Or","Atteins le rang Or sur un groupe musculaire"],
- ["m3","gem",3,"mtop",3,400,"Platine","Atteins le rang Platine sur un groupe musculaire"],
- ["m5","gem",4,"mtop",5,1500,"Élite","Atteins le rang Élite sur un groupe musculaire"],
- ["ma1","gem",2,"mall",1,300,"Tout en Argent","Les 10 groupes musculaires au moins au rang Argent"],
- ["p5","pdc",1,"pull",5,75,"Cinq tractions","5 tractions dans une série"],
- ["p10","pdc",1,"pull",10,150,"Dix tractions","10 tractions dans une série"],
- ["p15","pdc",2,"pull",15,300,"Quinze tractions","15 tractions dans une série"],
- ["p20","pdc",3,"pull",20,500,"Vingt tractions","20 tractions dans une série"],
- ["p30","pdc",4,"pull",30,1000,"Trente tractions","30 tractions dans une série"],
- ["dp20","pdc",2,"dips",20,200,"Vingt dips","20 dips dans une série"],
- ["h60","hold",1,"hold",60,100,"Gainé","Tiens 1 min en renforcement"],
- ["h120","hold",2,"hold",120,250,"Statue","Tiens 2 min en renforcement"],
- ["h180","hold",3,"hold",180,400,"Roc","Tiens 3 min en renforcement"],
- ["c10","car",1,"km",10,100,"Mise en jambes","10 km de cardio au total"],
- ["c100","car",2,"km",100,400,"Cent bornes","100 km de cardio au total"],
- ["c500","car",3,"km",500,800,"Globe-trotter","500 km de cardio au total"],
- ["km10","car",2,"kmx",10,200,"Dix bornes","10 km de cardio dans une même séance"],
- ["km21","car",3,"kmx",21.1,500,"Longue distance","21,1 km de cardio dans une même séance"],
- ["c60","car",2,"cmax",60,100,"Endurant","1 h de cardio dans une séance"],
- ["early","sun",1,"early",1,50,"Lève-tôt","Commence une séance avant 7 h"],
- ["night","moon",1,"night",1,50,"Oiseau de nuit","Commence une séance après 22 h"],
- ["ny","star",2,"ny",1,150,"Bonne résolution","Entraîne-toi un 1er janvier"],
- ["allg","all",2,"allg",8,150,"Polyvalent","Travaille les 8 groupes musculaires dans la même semaine"],
- ["ex15","explore",1,"exn",15,100,"Curieux","Fais 15 exercices différents"],
- ["ex40","explore",3,"exn",40,400,"Touche-à-tout","Fais 40 exercices différents"],
-].map(([id,c,t,m,n,xp,name,d])=>({id,c,t,m,n,xp,name,d}));
+/* succès à paliers : chaque défi monte de Bronze à Élite ; un palier atteint rapporte ses XP une seule fois */
+const ATN=["","Bronze","Argent","Or","Platine","Diamant","Élite"],ATXP=[0,50,100,200,400,800,1500];
+const CH=[
+ ["sess","reg","Assidu","sess",[1,10,50,100,250,500],(v,n)=>n>1?`Termine ${v} séances`:"Termine ta première séance"],
+ ["streak","streak","Régulier","streak",[2,4,12,26,52,104],v=>`${v} semaines réussies d'affilée`],
+ ["wkd","week","Semaine chargée","wkd",[3,4,5,6,7],v=>`Entraîne-toi ${v} jours différents dans la même semaine`],
+ ["back","back","Le retour","back",[1],()=>"Reprends après au moins 4 semaines sans séance",[2]],
+ ["sets","vol","Séries de travail","sets",[100,500,1000,2500,5000,10000],v=>`${v} séries de travail au total`],
+ ["ss","vol","Grosse séance","ss",[20,25,30,40],v=>`${v} séries dans une même séance`],
+ ["ton","ton","Tonnage","ton",[1e3,1e4,1e5,2.5e5,5e5,1e6],v=>`${v} soulevées au total`],
+ ["st","ton","Grosse journée","st",[5e3,1e4,1.5e4,2e4],v=>`${v} soulevées dans une même séance`],
+ ["recs","rec","Chasseur de records","recs",[1,10,25,50,100,250],(v,n)=>n>1?`Bats ${v} records`:"Bats ton premier record"],
+ ["rs","rec","Jour de gloire","rs",[2,3,5,8],v=>`Bats ${v} records dans une même séance`],
+ ["bench","force","Développé couché","bench",[.75,1,1.25,1.5,1.75,2],v=>`Développé couché à ${v} ton poids de corps`],
+ ["squat","force","Squat","squat",[1,1.25,1.5,1.75,2,2.5],v=>`Squat à ${v} ton poids de corps`],
+ ["deadlift","force","Soulevé de terre","deadlift",[1.25,1.5,1.75,2,2.5,3],v=>`Soulevé de terre à ${v} ton poids de corps`],
+ ["mtop","gem","Point fort","mtop",[1,2,3,4,5],v=>`Un groupe musculaire au rang ${v}`,[2,3,4,5,6]],
+ ["mall","gem","Corps complet","mall",[1,2,3,4],v=>`Les 10 groupes musculaires au moins au rang ${v}`,[2,3,4,5]],
+ ["pull","pdc","Tractions","pull",[5,10,15,20,25,30],v=>`${v} tractions dans une série`],
+ ["dips","pdc","Dips","dips",[10,15,20,30,40],v=>`${v} dips dans une série`],
+ ["hold","hold","Gainage","hold",[30,60,120,180,300],v=>`Tiens ${v} en renforcement`],
+ ["km","car","Kilomètres","km",[10,50,100,250,500,1000],v=>`${v} de cardio au total`],
+ ["kmx","car","Longue sortie","kmx",[5,10,21.1,42.2],v=>`${v} de cardio dans une même séance`],
+ ["cmax","car","Endurance","cmax",[30,60,90,120],v=>`${v} de cardio dans une séance`],
+ ["early","sun","Lève-tôt","early",[1],()=>"Commence une séance avant 7 h",[2]],
+ ["night","moon","Oiseau de nuit","night",[1],()=>"Commence une séance après 22 h",[2]],
+ ["ny","star","Bonne résolution","ny",[1],()=>"Entraîne-toi un 1er janvier",[3]],
+ ["allg","all","Polyvalent","allg",[6,7,8],v=>`Travaille ${v} groupes musculaires dans la même semaine`],
+ ["exn","explore","Curieux","exn",[10,15,25,40,60],v=>`Fais ${v} exercices différents`],
+].map(([id,c,name,m,L,d,T])=>({id,c,name,m,L,d,T:T||L.map((_,i)=>i+1)}));
+/* chaque palier, à plat : c'est ce que le calcul des XP débloque */
+const ACH=CH.flatMap(ch=>ch.L.map((n,i)=>{const t=ch.T[i];return{id:ch.id+":"+(i+1),ch,i,c:ch.c,t,m:ch.m,n,xp:ATXP[t],cn:ch.name,name:ch.L.length>1?ch.name+" · "+ATN[t]:ch.name,get d(){return ch.d(achVal(ch,n),n)}}}));
+const ACHI=Object.fromEntries(ACH.map(a=>[a.id,a])),chById=id=>CH.find(c=>c.id===id);
+function chState(X,ch){let k=0;for(let i=0;i<ch.L.length;i++)if(X.un[ch.id+":"+(i+1)])k=i+1;
+  const v=X.A[ch.m]||0,prev=k?ch.L[k-1]:0,nx=k<ch.L.length?ACHI[ch.id+":"+(k+1)]:null;
+  return{k,v,cur:k?ACHI[ch.id+":"+k]:null,nx,prev,f:nx?Math.max(0,Math.min(1,(v-prev)/(nx.n-prev))):1}}
 const ACHG={
  reg:'<path fill-rule="evenodd" d="M23.5 23.5h17a2.5 2.5 0 0 1 2.5 2.5v15a2.5 2.5 0 0 1-2.5 2.5h-17a2.5 2.5 0 0 1-2.5-2.5V26a2.5 2.5 0 0 1 2.5-2.5zm0 6.5v11h17V30z"/><path d="M26.5 20v5.5M37.5 20v5.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M26.8 35.2l3.4 3.2 6.8-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
  streak:'<path d="M32.5 19.5c3.6 4.8 9 8.3 9 15.2a9.5 9.5 0 0 1-19 0c0-4.6 2.4-7.3 4.8-9.4.2 3.3 1.4 5.6 3.6 6.1-1.3-4.3-.2-8.4 1.6-11.9z"/>',
@@ -2116,17 +2088,22 @@ const ACHG={
  star:'<path d="M32 21.2L34.9 29L43.2 29.4L36.8 34.5L38.9 42.5L32 38L25.1 42.5L27.2 34.5L20.8 29.4L29.1 29Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
  explore:'<circle cx="32" cy="32" r="11.2" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M37.6 26.4 34.2 34.2 26.4 37.6 29.8 29.8z"/><circle cx="32" cy="32" r="1.5" fill="#000" fill-opacity=".35"/>'
 };
-const ACHT=[null,["#f2b37c","#a8602e","#6e3a18"],["#f4f6fa","#a3adba","#4b5563"],["#ffe28a","#d29a06","#7a5200"],["#c8f6ff","#5cc8ea","#1e4a7a"]];
+const ACHT=[null,["#f2b37c","#a8602e","#6e3a18"],["#f4f6fa","#a3adba","#4b5563"],["#ffe28a","#d29a06","#7a5200"],["#dcfff8","#38b8a8","#0c4f48"],["#d6ecff","#6b8cff","#25237a"],["#ffc2e3","#c02a78","#2b0519"]];
 let achN=0;
 function achSVG(a,size,locked){
-  const u="ab"+(++achN),[c1,c2,c3]=locked?["#9aa0a8","#6b7078","#3d4148"]:ACHT[a.t];
-  const st=(n,R,r)=>{let p=[];for(let k=0;k<n*2;k++){const g=(-90+k*180/n)*Math.PI/180,q=k%2?r:R;p.push((32+Math.cos(g)*q).toFixed(1)+" "+(32+Math.sin(g)*q).toFixed(1))}return"M"+p.join(" L")+"Z"};
-  const edge=a.t>=3?`<path d="${st(a.t===4?16:12,30.5,26.5)}" fill="url(#${u}a)" stroke="${c3}" stroke-width="1.2" stroke-linejoin="round"/>`:`<circle cx="32" cy="32" r="${a.t===2?28.5:27}" fill="url(#${u}a)" stroke="${c3}" stroke-width="1.4"/>${a.t===2?`<circle cx="32" cy="32" r="25.6" fill="none" stroke="#ffffff90" stroke-width="1" stroke-dasharray="2 2.4"/>`:""}`;
-  return `<svg class="achi${locked?" lk":""}${a.t===4&&!locked?" t4":""}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="${u}b" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient></defs>${edge}<circle cx="32" cy="32" r="20.5" fill="url(#${u}b)" stroke="${c1}" stroke-width="1.6"/><g fill="#fff"${locked?' opacity=".55"':""}>${ACHG[a.c]}</g>${a.t===4&&!locked?`<path d="M50 11.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fff"/>`:""}</svg>`;
+  const t=a.t,u="ab"+(++achN),[c1,c2,c3]=locked?["#9aa0a8","#6b7078","#3d4148"]:ACHT[t];
+  const st=(n,R,r,o=0)=>{let p=[];for(let k=0;k<n*2;k++){const g=(-90+o+k*180/n)*Math.PI/180,q=k%2?r:R;p.push((32+Math.cos(g)*q).toFixed(1)+" "+(32+Math.sin(g)*q).toFixed(1))}return"M"+p.join(" L")+"Z"};
+  const sp=(x,y,r)=>`<path d="M${x} ${y-r}l${r*.28} ${r*.72} ${r*.72} ${r*.28}-${r*.72} ${r*.28}-${r*.28} ${r*.72}-${r*.28}-${r*.72}-${r*.72}-${r*.28} ${r*.72}-${r*.28}z" fill="#fff"/>`;
+  let edge;
+  if(t<=2)edge=`<circle cx="32" cy="32" r="${t===2?28.5:27}" fill="url(#${u}a)" stroke="${c3}" stroke-width="1.4"/>${t===2?`<circle cx="32" cy="32" r="25.6" fill="none" stroke="#ffffff90" stroke-width="1" stroke-dasharray="2 2.4"/>`:""}`;
+  else if(t<=4)edge=`<path d="${st(12,30.5,26.5)}" fill="url(#${u}a)" stroke="${c3}" stroke-width="1.2" stroke-linejoin="round"/>${t===4?`<circle cx="32" cy="32" r="24.2" fill="none" stroke="${c1}" stroke-opacity=".8" stroke-width="1.1"/>`:""}`;
+  else edge=`${t===6?`<path d="${st(16,31.5,27,5.625)}" fill="${c3}" stroke="${c1}" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round"/>`:""}<path d="${st(16,t===6?30:30.8,26.6)}" fill="url(#${u}a)" stroke="${c3}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="32" cy="32" r="24.2" fill="none" stroke="${c1}" stroke-opacity=".8" stroke-width="1.1"/>`;
+  const glint=!locked&&t>=5?sp(50,14.5,4.2)+(t===6?sp(13.5,48,3)+sp(51.5,47,2.4):""):"";
+  return `<svg class="achi${locked?" lk":""}${!locked&&t>=5?" t"+t:""}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="${u}b" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient></defs>${edge}<circle cx="32" cy="32" r="20.5" fill="url(#${u}b)" stroke="${c1}" stroke-width="1.6"/><g fill="#fff"${locked?' opacity=".55"':""}>${ACHG[a.c]}</g>${glint}</svg>`;
 }
 const MAING=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Abdos"];
 /* progression affichée d'un succès */
-const achVal=(a,v)=>a.m==="ton"||a.m==="st"?f1n(Math.round(v/100)/10)+" t":a.m==="km"||a.m==="kmx"?f1n(Math.round(v*10)/10)+" km":a.m==="hold"||a.m==="cmax"?(a.m==="hold"?fsec(v):fmin(v)):["bench","squat","deadlift"].includes(a.m)?f1n(Math.round(v*100)/100)+"×":a.m==="mtop"||a.m==="mall"?(v<0?"non classé":TIERS[Math.min(5,Math.floor(v))][0]):Math.floor(v).toLocaleString("fr-FR");
+const achVal=(a,v)=>a.m==="ton"||a.m==="st"?(v>=1e5?fxp(v/1000):f1n(Math.round(v/100)/10))+" t":a.m==="km"||a.m==="kmx"?f1n(Math.round(v*10)/10)+" km":a.m==="hold"||a.m==="cmax"?(a.m==="hold"?fsec(v):fmin(v)):["bench","squat","deadlift"].includes(a.m)?f1n(Math.round(v*100)/100)+"×":a.m==="mtop"||a.m==="mall"?(v<0?"non classé":TIERS[Math.min(5,Math.floor(v))][0]):fxp(Math.floor(v));
 const achOk=(X,a)=>["bench","squat","deadlift"].includes(a.m)?X.hasBW:a.m==="mtop"||a.m==="mall"?X.hasBW&&!!S.settings.sex:true;
 const fxp=v=>Math.round(v).toLocaleString("fr-FR").replace(/\u202f/g,"\u00a0");
 let xpMemo=null;
@@ -2190,33 +2167,40 @@ function vLevel(){
     <div class="row small xpl"><span class="sp mute">8 dernières semaines</span><span>cette semaine <b>+${fxp(W?W.xp:0)} XP</b></span></div>
     <p class="small mute" style="margin:8px 0 0">Semaine : ${W&&W.ok?"réussie":"pas encore de séance"}${X.streak?` · ${X.streak} semaine${X.streak>1?"s":""} réussie${X.streak>1?"s":""} d'affilée`:""}${X.mult?` · bonus régularité <b>+${Math.round(X.mult*100)} %</b>`:""}</p></div>`;
 }
-const achById=id=>ACH.find(a=>a.id===id);
-function achNext(X){return ACH.filter(a=>!X.un[a.id]&&achOk(X,a)).map(a=>[a,Math.max(0,Math.min(.999,(X.A[a.m]||0)/a.n))]).sort((p,q)=>q[1]-p[1])[0]}
+const achById=id=>ACHI[id];
+function achNext(X){return CH.filter(ch=>achOk(X,ch)).map(ch=>chState(X,ch)).filter(z=>z.nx).map(z=>[z.nx,Math.max(0,Math.min(.999,z.v/z.nx.n))]).sort((p,q)=>q[1]-p[1])[0]}
 const ACHC=[["Régularité",["reg","streak","week","back"]],["Volume",["vol","ton"]],["Records",["rec"]],["Force",["force","gem"]],["Poids du corps et gainage",["pdc","hold"]],["Cardio",["car"]],["Moments et variété",["sun","moon","star","all","explore"]]];
-const achBtn=(a,X)=>{const u=X.un[a.id];return `<button class="achb" data-ach="${a.id}" aria-label="${esc(a.name)}${u?" : débloqué":" : à débloquer"}">${achSVG(a,40,!u)}</button>`};
+const chMedal=(z,ch,size)=>achSVG(z.cur||ACHI[ch.id+":1"],size,!z.cur);
+const achBtn=(ch,X)=>{const z=chState(X,ch);return `<button class="achb" data-ach="${ch.id}" aria-label="${esc(ch.name)} : ${z.cur?esc(ATN[z.cur.t]):"pas encore débloqué"}">${chMedal(z,ch,40)}</button>`};
 function vAch(){
   const X=xpCalc(),n=Object.keys(X.un).length,nx=achNext(X);
-  const last=ACH.filter(a=>X.un[a.id]).sort((a,b)=>X.un[b.id].date.localeCompare(X.un[a.id].date)||b.t-a.t).slice(0,8);
-  return `<div class="card achc"><div class="row"><h2 class="sp">Succès</h2><span class="tag">${n} / ${ACH.length}</span></div>
-    <div class="xpbar" role="img" aria-label="${n} succès débloqués sur ${ACH.length}"><i style="--w:${(n/ACH.length*100).toFixed(1)}%"></i></div>
-    ${last.length?`<p class="small mute" style="margin:12px 0 0">Derniers débloqués</p><div class="achg" style="margin-top:6px">${last.map(a=>achBtn(a,X)).join("")}</div>`:""}
+  return `<div class="card achc"><div class="row"><h2 class="sp">Succès</h2><span class="tag">${n} / ${ACH.length} paliers</span></div>
+    <div class="xpbar" role="img" aria-label="${n} paliers atteints sur ${ACH.length}"><i style="--w:${(n/ACH.length*100).toFixed(1)}%"></i></div>
+    <div class="achg">${CH.map(ch=>achBtn(ch,X)).join("")}</div>
     ${nx?`<p class="small" style="margin:10px 0 0">Prochain : <b>${esc(nx[0].name)}</b> <span class="mute">· ${esc(achVal(nx[0],X.A[nx[0].m]||0))} / ${esc(achVal(nx[0],nx[0].n))} · +${nx[0].xp} XP</span></p>`:""}
-    <button class="wide" data-achall style="margin-top:12px">Voir les ${ACH.length} succès</button></div>`;
+    <button class="wide" data-achall style="margin-top:12px">Voir la progression</button></div>`;
 }
 function showAchAll(){
   const X=xpCalc(),n=Object.keys(X.un).length;
+  const row=ch=>{const z=chState(X,ch),ok=achOk(X,ch);return `<button class="achr" data-ach="${ch.id}">${chMedal(z,ch,44)}<span class="sp"><span class="row"><b class="sp">${esc(ch.name)}</b><span class="small ${z.cur?"":"mute"}">${z.cur?esc(ATN[z.cur.t]):"—"}</span></span>
+      <span class="achrb"><i style="width:${(z.f*100).toFixed(1)}%"></i></span><span class="small mute">${!z.nx?"Palier maximum atteint":!ok?"Poids de corps requis":`${esc(achVal(ch,z.v))} / ${esc(achVal(ch,z.nx.n))} · ${esc(ATN[z.nx.t])} +${z.nx.xp} XP`}</span></span></button>`};
   sheet(`<div class="row"><h2 class="sp">Succès</h2><span class="tag">${n} / ${ACH.length}</span><button class="ghost" data-x>Fermer</button></div>
-    ${ACHC.map(([t,fs])=>{const L=ACH.filter(a=>fs.includes(a.c));return `<div class="row achcat"><b class="sp">${t}</b><span class="small mute">${L.filter(a=>X.un[a.id]).length} / ${L.length}</span></div><div class="achg">${L.map(a=>achBtn(a,X)).join("")}</div>`}).join("")}`,(el,close)=>{
+    ${ACHC.map(([t,fs])=>{const L=CH.filter(ch=>fs.includes(ch.c));return `<div class="row achcat"><b class="sp">${t}</b></div><div class="achrs">${L.map(row).join("")}</div>`}).join("")}`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;el.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>showAch(b.dataset.ach))});
 }
 function showAch(id){
-  const X=xpCalc(),a=achById(id),u=X.un[a.id],v=X.A[a.m]||0,mus=a.m==="mtop"||a.m==="mall";
-  sheet(`<div class="achd">${achSVG(a,104,!u)}<h2>${esc(a.name)}</h2><p class="mute" style="margin:2px 0 0">${esc(a.d)}</p><span class="tag" style="margin-top:10px">+${a.xp} XP</span>
-    ${u?`<p style="margin:12px 0 0"><b>Débloqué</b> le ${esc(fdate(u.date,{day:"numeric",month:"long",year:"numeric"}))}</p>`:!achOk(X,a)?`<p class="small mute" style="margin:12px 0 0">${mus?"Indique ton poids de corps et tes repères (hommes ou femmes) dans la carte « Rangs par muscle » pour suivre ce succès.":"Indique ton poids de corps dans Progrès pour suivre ce succès."}</p>`:`<div class="xpbar" style="width:100%;margin-top:14px"><i style="--w:${Math.max(0,Math.min(100,v/a.n*100)).toFixed(1)}%"></i></div><p class="small mute" style="margin:6px 0 0">${esc(achVal(a,v))} / ${esc(achVal(a,a.n))}</p>`}</div>
+  const X=xpCalc(),ch=chById(id)||(ACHI[id]&&ACHI[id].ch);if(!ch)return;const z=chState(X,ch),ok=achOk(X,ch),mus=ch.m==="mtop"||ch.m==="mall",u=z.cur&&X.un[z.cur.id];
+  sheet(`<div class="achd">${chMedal(z,ch,104)}<h2>${esc(ch.name)}</h2><p class="mute" style="margin:2px 0 0">${z.cur?`Palier ${esc(ATN[z.cur.t])}`:"Pas encore débloqué"}${ch.L.length>1?` · ${z.k} / ${ch.L.length}`:""}</p>
+    ${u?`<p class="small mute" style="margin:4px 0 0">Atteint le ${esc(fdate(u.date,{day:"numeric",month:"long",year:"numeric"}))}</p>`:""}
+    ${z.nx?`<p style="margin:12px 0 0">${ch.L.length>1?`Palier suivant, <b>${esc(ATN[z.nx.t])}</b> : `:""}${esc(z.nx.d)} <span class="tag">+${z.nx.xp} XP</span></p>
+      ${!ok?`<p class="small mute" style="margin:12px 0 0">${mus?"Indique ton poids de corps et tes repères (hommes ou femmes) dans la carte « Rangs par muscle » pour suivre ce succès.":"Indique ton poids de corps dans Progrès pour suivre ce succès."}</p>`
+      :`<div class="achp"><span class="achpv" style="left:${(z.f*100).toFixed(1)}%">${esc(achVal(ch,Math.max(z.v,0)))}</span><div class="achrb"><i style="width:${(z.f*100).toFixed(1)}%"></i></div><div class="row small mute"><span class="sp">${esc(achVal(ch,z.prev))}</span><span>${esc(achVal(ch,z.nx.n))}</span></div></div>`}`
+    :`<p style="margin:12px 0 0"><b>Palier maximum atteint !</b> ${esc((z.cur||{}).d||"")}</p>`}</div>
+    ${ch.L.length>1?`<div class="achlad">${ch.L.map((n,i)=>{const a=ACHI[ch.id+":"+(i+1)],g=X.un[a.id];return `<div class="${g?"on":""}">${achSVG(a,40,!g)}<b>${esc(ATN[a.t])}</b><span>${esc(achVal(ch,n))}</span><span class="mute">+${a.xp}</span></div>`}).join("")}</div>`:""}
     <button class="pri wide" data-x style="margin-top:16px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close});
 }
 function showXpHelp(){
-  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie (au moins 1 séance)",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`],["Succès débloqué",`de +${Math.min(...ACH.map(a=>a.xp))} à +${Math.max(...ACH.map(a=>a.xp)).toLocaleString("fr-FR")}`]];
+  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie (au moins 1 séance)",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`],["Palier de succès atteint",`de +${ATXP[1]} (Bronze) à +${ATXP[6].toLocaleString("fr-FR")} (Élite)`]];
   sheet(`<div class="row"><h2 class="sp">Expérience et niveaux</h2><button class="ghost" data-x>Fermer</button></div>
     <ul class="list small xph" style="margin-top:8px">${L.map(([a,b])=>`<li class="row" style="padding:8px 0"><span class="sp">${a}</span><b>${b}</b></li>`).join("")}</ul>
     <h2 style="margin:16px 0 8px;font-size:18px">Les rangs</h2><div class="rkgal">${RANKS.map(([n,l],i)=>`<div class="${i===rankIdx(X.lv)?"on":""}">${rankSVG(i,46)}<b>Rang ${l}</b><span>niv. ${n}</span></div>`).join("")}</div>
@@ -2297,10 +2281,11 @@ function lbFeat(id){if(!id)return null;const e=exById(id);if(!e||!e.name)return 
   for(const s of Object.values(S.sessions))for(const it of s.items||[]){if(it.ex!==id)continue;for(const y of WK(it.sets))if(y.r>0&&(!best||sc(y)>sc(best)))best=y;
     for(const y of TE(it.sets))if(y.s>0&&(!hold||y.s>hold.s||(y.s===hold.s&&(y.w||0)>(hold.w||0))))hold=y}
   const n=String(e.name).slice(0,40);if(best)return{n,w:Math.round((best.w||0)*10)/10,r:best.r};if(hold)return{n,t:hold.s,w:Math.round((hold.w||0)*10)/10};return null}
-/* badges affichés : ceux choisis, sinon les 3 plus prestigieux */
-function lbBadges(){const X=xpCalc(),L=S.settings.lb,got=ACH.filter(a=>X.un[a.id]);
-  if(Array.isArray(L.badges))return L.badges.filter(id=>X.un[id]).slice(0,3);
-  return got.slice().sort((a,b)=>b.xp-a.xp||b.t-a.t).slice(0,3).map(a=>a.id)}
+/* badges affichés : les défis choisis (à leur palier actuel), sinon les 3 plus hauts paliers */
+function lbBadgeCh(){const X=xpCalc(),L=S.settings.lb,has=CH.map(ch=>[ch,chState(X,ch)]).filter(([,z])=>z.k>0);
+  const sel=Array.isArray(L.badges)?L.badges.filter(id=>has.some(([c])=>c.id===id)).slice(0,3):[];if(sel.length)return sel;
+  return has.sort((a,b)=>b[1].cur.t-a[1].cur.t||b[1].k-a[1].k).slice(0,3).map(([c])=>c.id)}
+function lbBadges(){const X=xpCalc();return lbBadgeCh().map(id=>{const z=chState(X,chById(id));return z.cur?z.cur.id:null}).filter(Boolean)}
 function lbProfile(){const L=S.settings.lb,o={v:1},m=lbMus();if(m)o.m=m;if(L.last!==false){const l=lbLast();if(l)o.l=l}
   o.b=lbBadges();const f=lbFeat(L.feat);if(f)o.f=f;return o}
 async function lbCall(fn,body){const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:lbH(),body:JSON.stringify(body)});
@@ -2357,24 +2342,24 @@ function lbFeatHTML(f){if(!f||typeof f!=="object"||typeof f.n!=="string")return"
   const v=f.t!=null?fsec(lbInt(f.t,0,36000)||0)+(+f.w>0?" +"+fw(+f.w)+" "+U():""):+f.w>0?fw(+f.w)+" "+U()+" × "+(lbInt(f.r,0,999)||0):(lbInt(f.r,0,999)||0)+" reps";
   return `<div class="lbfeat"><span class="eyebrow">Série mise en avant</span><div class="row"><b class="sp">${esc(f.n.slice(0,40))}</b><b class="num">${esc(v)}</b></div></div>`}
 function lbBadgesHTML(b){const L=(Array.isArray(b)?b:[]).filter(x=>typeof x==="string").map(achById).filter(Boolean).slice(0,3);
-  return L.length?`<div class="lbbad">${L.map(a=>`<div>${achSVG(a,52)}<span>${esc(a.name)}</span></div>`).join("")}</div>`:""}
+  return L.length?`<div class="lbbad">${L.map(a=>`<div>${achSVG(a,52)}<span>${esc(a.cn)}<br><span class="mute">${esc(ATN[a.t])}</span></span></div>`).join("")}</div>`:""}
 function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const pf=p.profile&&typeof p.profile==="object"?p.profile:{},me=S.settings.lb&&p.id===S.settings.lb.id;
   sheet(`<div class="achd">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
     ${lbBadgesHTML(pf.b)}
     <div class="kpis" style="margin-top:14px"><div><b>${esc(fxp(+p.xp||0))}</b><span>XP</span></div><div><b>${+p.streak||0}</b><span>sem. d'affilée</span></div><div><b>${+p.sessions||0}</b><span>séances</span></div></div>
-    <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} succès débloqués</p>
+    <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} paliers de succès atteints</p>
     ${lbFeatHTML(pf.f)}
     ${lbMusHTML(pf.m)}
     ${lbLastHTML(pf.l)}
     ${me&&LBS.profErr?`<p class="small warn" style="margin:14px 0 0">Le serveur du classement n'a pas encore reçu la mise à jour : tes rangs par muscle, tes badges et ta dernière séance ne sont pas encore visibles par les autres.</p>`:""}
     ${me?`<button class="wide" data-edit style="margin-top:16px">Personnaliser mon profil</button>`:""}
     <button class="pri wide" data-x style="margin-top:${me?8:16}px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close;const ed=el.querySelector("[data-edit]");if(ed)ed.onclick=()=>{close();lbOptions()}})}
-function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=ACH.filter(a=>X.un[a.id]),ex=lbFeatOpts();let pick=lbBadges();
+function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=CH.map(ch=>[ch,chState(X,ch)]).filter(([,z])=>z.k>0),ex=lbFeatOpts();let pick=lbBadgeCh();
   sheet(`<div class="row"><h2 class="sp">Mon profil</h2><button class="ghost" data-x>Fermer</button></div>
     <label class="small mute" for="lbp2" style="display:block;margin-top:10px">Pseudo</label><input id="lbp2" maxlength="24" value="${esc(L.pseudo)}">
     <div class="row" style="margin-top:16px"><b class="sp">Badges affichés</b><span class="small mute" id="lbbn"></span></div>
     <p class="small mute" style="margin:2px 0 0">Touche jusqu'à 3 de tes succès pour les montrer sur ton profil.</p>
-    ${got.length?`<div class="achg lbpick">${got.map(a=>`<button class="achb" data-pk="${a.id}" aria-label="${esc(a.name)}" aria-pressed="false">${achSVG(a,40)}</button>`).join("")}</div>`:`<p class="small" style="margin:8px 0 0">Débloque un premier succès pour pouvoir l'afficher.</p>`}
+    ${got.length?`<div class="achg lbpick">${got.map(([ch,z])=>`<button class="achb" data-pk="${ch.id}" aria-label="${esc(ch.name)} ${esc(ATN[z.cur.t])}" aria-pressed="false">${achSVG(z.cur,40)}</button>`).join("")}</div>`:`<p class="small" style="margin:8px 0 0">Débloque un premier succès pour pouvoir l'afficher.</p>`}
     <label class="small mute" for="lbf2" style="display:block;margin-top:16px">Série mise en avant</label>
     <select id="lbf2" aria-label="Série mise en avant"><option value="">Aucune</option>${ex.map(e=>`<option value="${esc(e.id)}"${e.id===L.feat?" selected":""}>${esc(e.name)}</option>`).join("")}</select>
     <p class="small mute" style="margin:4px 0 0">Ta meilleure série sur cet exercice apparaît sur ton profil.</p>
