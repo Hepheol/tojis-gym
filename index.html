@@ -2304,7 +2304,7 @@ async function shareImg(id){
   const D=`"Inter Tight","Barlow Condensed",system-ui,sans-serif`,M=`"JetBrains Mono",ui-monospace,monospace`,T=`Inter,Barlow,system-ui,sans-serif`;
   const ls=v=>{try{x.letterSpacing=v+"px"}catch(_){}};
   const txt=(t,X0,Y,font,col,al="left",sp=0)=>{x.font=font;x.fillStyle=col;x.textAlign=al;ls(sp);x.fillText(t,X0,Y);ls(0)};
-  const fit=(t,font,max)=>{x.font=font;if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"};
+  const fit=(t,font,max,sp=0)=>{x.font=font;ls(sp);let o=t;if(x.measureText(t).width>max){while(t.length>1&&x.measureText(t+"…").width>max)t=t.slice(0,-1);o=t+"…"}ls(0);return o};
   const rr=(X0,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X0,Y,w,h,r);else x.rect(X0,Y,w,h)};
   const box=(X0,Y,w,h)=>{rr(X0,Y,w,h,28);x.fillStyle="rgba(255,255,255,.055)";x.fill();x.strokeStyle="rgba(255,255,255,.1)";x.lineWidth=2;x.stroke()};
   x.fillStyle="#0c0910";x.fillRect(0,0,W,H);
@@ -2315,7 +2315,7 @@ async function shareImg(id){
   x.font=`800 150px ${D}`;ls(-6);const tw=x.measureText("Bien joué !").width;g=x.createLinearGradient(P,0,P+tw,0);g.addColorStop(0,red);g.addColorStop(1,blue);
   x.fillStyle=g;x.textAlign="left";x.fillText("Bien joué !",P-4,312);ls(0);
   txt(fit(cur.name||"Séance",`600 44px ${T}`,W-2*P),P,382,`600 44px ${T}`,"rgba(255,255,255,.92)");
-  const bw=(W-2*P-2*24)/3;K.forEach(([v,l],i)=>{const X0=P+i*(bw+24);box(X0,430,bw,190);txt(fit(v,`800 76px ${D}`,bw-56),X0+28,535,`800 76px ${D}`,"#fff");txt(fit(l.toUpperCase(),`500 22px ${M}`,bw-56),X0+28,588,`500 22px ${M}`,"rgba(255,255,255,.62)","left",2)});
+  const bw=(W-2*P-2*24)/3;K.forEach(([v,l],i)=>{const X0=P+i*(bw+24);box(X0,430,bw,190);txt(fit(v,`800 76px ${D}`,bw-56),X0+28,535,`800 76px ${D}`,"#fff");{const L=l.toUpperCase();let f=22;x.font=`500 ${f}px ${M}`;ls(1);while(f>16&&x.measureText(L).width>bw-56){f--;x.font=`500 ${f}px ${M}`}ls(0);txt(fit(L,`500 ${f}px ${M}`,bw-56,1),X0+28,588,`500 ${f}px ${M}`,"rgba(255,255,255,.62)","left",1)}});
   box(P,656,W-2*P,270);const em=await svgImg(rankSVG(rankIdx(lv),190));if(em)x.drawImage(em,P+30,696,190,190);
   const xr=P+250,xw=W-P-36-xr;
   if(e){txt("+"+fxp(e.xp)+" XP",xr,770,`800 92px ${D}`,blue);
