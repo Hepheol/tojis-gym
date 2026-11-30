@@ -886,6 +886,10 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .hmon::after{order:2}.hmon .tag{order:3;font-size:inherit;letter-spacing:inherit}.hmon .hmc{order:4;font-size:18px;color:var(--mute);transition:transform .2s}.hmon.on .hmc{transform:rotate(90deg)}
 .hopt{min-height:36px;min-width:40px;padding:0 8px;font-size:20px;line-height:1;margin:-6px -8px -6px 4px}
 article[data-id]{cursor:pointer}.hopts{display:grid;gap:10px;margin-top:12px}.dangerB{color:var(--red)}
+.av{position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s)}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--line2)}
+.av .avr{position:absolute;left:-12%;bottom:-10%;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.av .avr .rk,.av .avr svg{filter:none;animation:none}
+.achd .av{margin:4px auto 6px}.avpick{display:flex;align-items:center;gap:16px;margin:14px 0 6px}.avbtns{display:flex;flex-wrap:wrap;gap:8px}.avbtns input{display:none}
+.avcrop{width:var(--b);height:var(--b);margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--red);touch-action:none}.avcrop canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .lbdot{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/1 var(--f-m,monospace)}
 .frh{margin:16px 0 4px;font-size:15px}.frrow{gap:8px;padding:6px 0}.frrow>button:not(.frp){min-height:38px;padding:0 12px}
 .frp{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;background:none;border:0;box-shadow:none;text-align:left;color:inherit}.frp .rk{flex:none;filter:none;animation:none}
@@ -2365,7 +2369,7 @@ function lbCardHTML(){
     <div class="seg" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${[["fr","Amis"],["all","Tous"]].map(([k,l])=>`<button data-lbsc="${k}" class="${sc===k?"on":""}">${l}</button>`).join("")}</div>
     <div class="seg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px">${T.map(([k,l])=>`<button data-lbt="${k}" class="${LBS.tab===k?"on":""}">${l}</button>`).join("")}</div>
     ${LBS.err?`<p class="small warn" style="margin:10px 0 0">${esc(LBS.err)} <button class="ghost" id="lbx">Réessayer</button></p>`:""}
-    ${!LBS.list?`<p class="small mute" style="margin:12px 0 0">${LBS.err?"":"Chargement…"}</p>`:`<ol class="lbl">${rows.slice(0,50).map(({p,v},i)=>`<li class="${p.id===L.id?"me":""}"><button data-lbp="${esc(p.id)}"><span class="lbn">${i+1}</span>${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),30)}<span class="sp"><b>${esc(p.pseudo)}</b><br><span class="small mute">Niv. ${+p.level||1} · Rang ${esc(p.rank)}</span></span><b class="num">${esc(lbFmt(LBS.tab,+v||0))}</b></button></li>`).join("")}</ol>
+    ${!LBS.list?`<p class="small mute" style="margin:12px 0 0">${LBS.err?"":"Chargement…"}</p>`:`<ol class="lbl">${rows.slice(0,50).map(({p,v},i)=>`<li class="${p.id===L.id?"me":""}"><button data-lbp="${esc(p.id)}"><span class="lbn">${i+1}</span>${avHTML(p,40)}<span class="sp"><b>${esc(p.pseudo)}</b><br><span class="small mute">Niv. ${+p.level||1} · Rang ${esc(p.rank)}</span></span><b class="num">${esc(lbFmt(LBS.tab,+v||0))}</b></button></li>`).join("")}</ol>
       ${rows.length<2?`<p class="small mute" style="margin:10px 0 0">${sc==="fr"?"Pas encore d'amis ici : envoie ton lien d'invitation, la personne devient ton amie dès qu'elle rejoint le classement.":"Tu es seul pour l'instant : envoie ton lien d'invitation à tes amis."}</p>`:""}`}
     <button class="wide" id="lbs" style="margin-top:12px">Inviter des amis</button>`;
 }
@@ -2397,7 +2401,7 @@ function lbFeatHTML(f){if(!f||typeof f!=="object"||typeof f.n!=="string")return"
 function lbBadgesHTML(b){const L=(Array.isArray(b)?b:[]).filter(x=>typeof x==="string").map(achById).filter(Boolean).slice(0,3);
   return L.length?`<div class="lbbad">${L.map(a=>`<div>${achSVG(a,52)}<span>${esc(a.cn)}<br><span class="mute">${esc(ATN[a.t])}</span></span></div>`).join("")}</div>`:""}
 function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const pf=p.profile&&typeof p.profile==="object"?p.profile:{},me=S.settings.lb&&p.id===S.settings.lb.id;
-  sheet(`<div class="achd">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
+  sheet(`<div class="achd">${avHTML(p,96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
     ${lbBadgesHTML(pf.b)}
     <div class="kpis" style="margin-top:14px"><div><b>${esc(fxp(+p.xp||0))}</b><span>XP</span></div><div><b>${+p.streak||0}</b><span>sem. d'affilée</span></div><div><b>${+p.sessions||0}</b><span>séances</span></div></div>
     <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} paliers de succès atteints</p>
@@ -2410,6 +2414,7 @@ function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return
     el.querySelectorAll("[data-fr]").forEach(b=>b.onclick=async()=>{b.disabled=true;if(await frAct(b.dataset.fr,p.id)!==false){close();lbShowPlayer(p.id)}else b.disabled=false})})}
 function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=CH.map(ch=>[ch,chState(X,ch)]).filter(([,z])=>z.k>0),ex=lbFeatOpts();let pick=lbBadgeCh();
   sheet(`<div class="row"><h2 class="sp">Mon profil</h2><button class="ghost" data-x>Fermer</button></div>
+    <div class="avpick"><span id="avprev">${avHTML(lbP(L.id)||{id:L.id,rank:rankL(X.lv)},72)}</span><div class="avbtns"><label class="filebtn">${avSrc(L.id)?"Changer de photo":"Choisir une photo"}<input type="file" id="avf" accept="image/*"></label>${avSrc(L.id)?`<button class="ghost" id="avrm">Retirer</button>`:""}</div></div>
     <label class="small mute" for="lbp2" style="display:block;margin-top:10px">Pseudo</label><input id="lbp2" maxlength="24" value="${esc(L.pseudo)}">
     <div class="row" style="margin-top:16px"><b class="sp">Badges affichés</b><span class="small mute" id="lbbn"></span></div>
     <p class="small mute" style="margin:2px 0 0">Touche jusqu'à 3 de tes succès pour les montrer sur ton profil.</p>
@@ -2425,6 +2430,10 @@ function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=CH.map(ch=>[ch,chState
     const sync=()=>{el.querySelectorAll("[data-pk]").forEach(b=>{const on=pick.includes(b.dataset.pk);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const n=el.querySelector("#lbbn");if(n)n.textContent=pick.length+" / 3"};sync();
     el.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(pick.includes(id))pick=pick.filter(x=>x!==id);else if(pick.length>=3){toast("3 badges maximum : retire-en un d'abord.");return}else pick=[...pick,id];sync()});
     el.querySelector("[data-x]").onclick=close;
+    const avRe=()=>{close();lbOptions();lbRefresh();feedRefresh();chalRefresh()};
+    el.querySelector("#avf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!/^image\//.test(f.type)){toast("Choisis une image.");return}
+      avCrop(f,async d=>{if(await avSet(d)){toast("Photo de profil mise à jour.");avRe()}})};
+    const rm=el.querySelector("#avrm");if(rm)rm.onclick=async()=>{if(await avSet(null)){toast("Photo retirée.");avRe()}};
     el.querySelector("#lbsv").onclick=async()=>{const v=el.querySelector("#lbp2").value.trim().replace(/\s+/g," "),old=L.pseudo;if(v!==old){const pe=lbPseudoErr(v);if(pe){toast(pe);return}}
       L.pseudo=v;L.badges=pick.slice(0,3);L.feat=el.querySelector("#lbf2").value||null;L.last=el.querySelector("#lbls2").checked;delete L.recs;persist("settings");close();await lbPush(true);
       if(lbTaken(LBS.err)){L.pseudo=old;persist("settings");LBS.err=null;await lbPush(true);await lbFetch();lbRefresh();toast(`« ${v} » est déjà pris : tu gardes « ${old} ».`);return}
@@ -2450,7 +2459,7 @@ function bindLb(c){
   const sh=c.querySelector("#lbs");if(sh)sh.onclick=lbShare;
 }
 async function lbSync(force){const c=document.getElementById("lbc");if(!c)return;bindLb(c);if(!lbMe())return;
-  if(!force&&Date.now()-LBS.at<60000&&LBS.list)return;await lbPush();await lbFlush();await Promise.all([lbFetch(),lbFriends(),lbFeedFetch()]);
+  if(!force&&Date.now()-LBS.at<60000&&LBS.list)return;await lbPush();await lbFlush();await Promise.all([lbFetch(),lbFriends(),lbFeedFetch()]);await lbAvFetch();
   if(S.settings.invAmi)await lbUseInvite();lbRefresh();feedRefresh();chalRefresh()}
 /* ---------- amis, activité, défi de la semaine ---------- */
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -2488,7 +2497,7 @@ function frBtns(id){const f=frOf(id);if(!f)return `<button class="pri wide" data
   return `<div class="row" style="gap:8px;margin-top:14px"><button class="pri sp" data-fr="yes">Accepter la demande</button><button class="sp" data-fr="no">Refuser</button></div>`}
 function lbFriendsSheet(){
   const body=()=>{const L=lbMe(),inc=frIn(),out=(LBS.fr||[]).filter(f=>f.status==="pending"&&f.outgoing),fr=[...frIds()].map(lbP).filter(Boolean).sort((a,b)=>b.xp-a.xp);
-    const who=(id,extra)=>{const p=lbP(id);return `<li class="row frrow"><button class="frp sp" data-lbp="${esc(id)}">${p?rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),28):""}<span><b>${esc(lbName(id))}</b>${p?`<br><span class="small mute">Niv. ${+p.level||1} · Rang ${esc(p.rank)}</span>`:""}</span></button>${extra}</li>`};
+    const who=(id,extra)=>{const p=lbP(id);return `<li class="row frrow"><button class="frp sp" data-lbp="${esc(id)}">${p?avHTML(p,38):""}<span><b>${esc(lbName(id))}</b>${p?`<br><span class="small mute">Niv. ${+p.level||1} · Rang ${esc(p.rank)}</span>`:""}</span></button>${extra}</li>`};
     return `<div class="row"><h2 class="sp">Amis</h2><button class="ghost" data-x>Fermer</button></div>
     ${LBS.frErr?`<p class="small warn" style="margin:8px 0 0">Le serveur du classement n'a pas encore la mise à jour pour les amis.</p>`:""}
     ${inc.length?`<h3 class="frh">Demandes reçues</h3><ul class="list">${inc.map(f=>who(f.other,`<button class="pri" data-fa="yes" data-id="${esc(f.other)}">Accepter</button><button class="ghost" data-fa="no" data-id="${esc(f.other)}">Refuser</button>`)).join("")}</ul>`:""}
@@ -2503,12 +2512,54 @@ function lbFriendsSheet(){
       const q=el.querySelector("#frq"),res=el.querySelector("#frres"),L=lbMe();
       const run=()=>{const t=nrm(q.value.trim());if(!t){res.innerHTML="";return}
         const L2=(LBS.list||[]).filter(p=>p.id!==L.id&&nrm(p.pseudo).includes(t)).slice(0,8);
-        res.innerHTML=L2.length?L2.map(p=>{const f=frOf(p.id);return `<li class="row frrow"><button class="frp sp" data-lbp="${esc(p.id)}">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),28)}<span><b>${esc(p.pseudo)}</b><br><span class="small mute">Niv. ${+p.level||1}</span></span></button>${f?`<span class="small mute">${f.status==="accepted"?"Ami":f.outgoing?"Demandé":"T'a demandé"}</span>`:`<button class="pri" data-fa="add" data-id="${esc(p.id)}">Ajouter</button>`}</li>`}).join(""):`<li class="small mute" style="padding:8px 0">Aucun joueur trouvé.</li>`;
+        res.innerHTML=L2.length?L2.map(p=>{const f=frOf(p.id);return `<li class="row frrow"><button class="frp sp" data-lbp="${esc(p.id)}">${avHTML(p,38)}<span><b>${esc(p.pseudo)}</b><br><span class="small mute">Niv. ${+p.level||1}</span></span></button>${f?`<span class="small mute">${f.status==="accepted"?"Ami":f.outgoing?"Demandé":"T'a demandé"}</span>`:`<button class="pri" data-fa="add" data-id="${esc(p.id)}">Ajouter</button>`}</li>`}).join(""):`<li class="small mute" style="padding:8px 0">Aucun joueur trouvé.</li>`;
         res.querySelectorAll("[data-lbp]").forEach(b=>b.onclick=()=>lbShowPlayer(b.dataset.lbp));
         res.querySelectorAll("[data-fa]").forEach(b=>b.onclick=async()=>{b.disabled=true;if(await frAct(b.dataset.fa,b.dataset.id)!==false){const v=q.value;el.innerHTML=body();bind();const q2=el.querySelector("#frq");q2.value=v;q2.dispatchEvent(new Event("input"))}else b.disabled=false})};
       q.oninput=run};
     bind()});
 }
+/* ---------- photo de profil : petite image carrée, mise en cache par numéro de version ---------- */
+const AV_RE=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+let AV=null;const avLoad=()=>{if(!AV){try{AV=JSON.parse(localStorage.getItem("fonte-av")||"{}")||{}}catch(e){AV={}}}return AV};
+const avSave=()=>{try{const e=Object.entries(avLoad());localStorage.setItem("fonte-av",JSON.stringify(Object.fromEntries(e.slice(-80))))}catch(e){}};
+const avSrc=id=>{const a=avLoad()[id];return a&&typeof a.d==="string"&&AV_RE.test(a.d)?a.d:null};
+function avHTML(p,size){const ri=Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),src=p&&+p.avatar_v>0||p&&avLoad()[p.id]&&p.id===(lbMe()||{}).id?avSrc(p.id):null;
+  if(!src)return rankSVG(ri,size);
+  return `<span class="av" style="--s:${size}px"><img src="${src}" alt="" draggable="false"><span class="avr">${rankSVG(ri,Math.max(18,Math.round(size*.5)))}</span></span>`}
+async function lbAvFetch(){const A=avLoad(),need=(LBS.list||[]).filter(p=>+p.avatar_v>0&&(!A[p.id]||A[p.id].v!==+p.avatar_v)).map(p=>p.id);if(!need.length)return false;
+  try{for(let i=0;i<need.length;i+=25){const ids=need.slice(i,i+25);
+      const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/player_avatars?select=id,avatar,avatar_v&id=in.("+ids.join(",")+")",{headers:lbH()});if(!r.ok)return false;
+      const L=await r.json(),got=new Set();for(const x of L){if(x&&typeof x.id==="string"){got.add(x.id);A[x.id]={v:+x.avatar_v||0,d:AV_RE.test(x.avatar||"")?x.avatar:null}}}
+      for(const id of ids)if(!got.has(id)){const p=lbP(id);A[id]={v:p?+p.avatar_v:0,d:null}}}
+    avSave();return true}catch(e){return false}}
+/* recadrage : on déplace la photo du doigt et on zoome, le cercle montre ce qui sera gardé */
+function avCrop(file,done){const url=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Image illisible : essaie une photo JPEG ou PNG.")};
+  img.onload=()=>{const B=260,iw=img.naturalWidth,ih=img.naturalHeight,base=B/Math.min(iw,ih);let z=1,ox=0,oy=0;
+    sheet(`<div class="row"><h2 class="sp">Ta photo</h2><button class="ghost" data-x>Annuler</button></div>
+      <p class="small mute" style="margin:4px 0 12px">Déplace la photo du doigt et zoome pour la cadrer.</p>
+      <div class="avcrop" style="--b:${B}px"><canvas width="${B*2}" height="${B*2}"></canvas></div>
+      <label class="row small" style="gap:10px;margin-top:14px"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1" class="sp" aria-label="Zoom"></label>
+      <button class="pri wide" data-ok style="margin-top:14px">Utiliser cette photo</button>`,(el,close)=>{
+      const cv=el.querySelector("canvas"),cx=cv.getContext("2d"),rg=el.querySelector("input[type=range]");
+      const clamp=()=>{const s=base*z,mx=Math.max(0,(iw*s-B)/2),my=Math.max(0,(ih*s-B)/2);ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy))};
+      const draw=(c,ctx,W)=>{const s=base*z*W/B,w=iw*s,h=ih*s;ctx.fillStyle="#111";ctx.fillRect(0,0,W,W);ctx.drawImage(img,(W-w)/2+ox*W/B,(W-h)/2+oy*W/B,w,h)};
+      const paint=()=>{clamp();draw(cv,cx,B*2)};paint();
+      let pts=new Map(),d0=0,z0=1;
+      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=z}};
+      cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
+        if(pts.size===1){ox+=e.clientX-p.x;oy+=e.clientY-p.y}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        if(pts.size===2&&d0){const [a,b]=[...pts.values()];z=Math.max(1,Math.min(4,z0*Math.hypot(a.x-b.x,a.y-b.y)/d0));rg.value=z}paint()};
+      cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);d0=0};
+      rg.oninput=()=>{z=+rg.value;paint()};
+      el.querySelector("[data-x]").onclick=()=>{URL.revokeObjectURL(url);close()};
+      el.querySelector("[data-ok]").onclick=()=>{const o=document.createElement("canvas");o.width=o.height=128;draw(o,o.getContext("2d"),128);
+        let q=.85,d=o.toDataURL("image/jpeg",q);while(d.length>28000&&q>.4){q-=.1;d=o.toDataURL("image/jpeg",q)}
+        URL.revokeObjectURL(url);close();done(d)}})};
+  img.src=url}
+async function avSet(d){const L=lbMe();if(!L)return false;
+  try{const v=await lbCall("set_avatar",{...lbAuth(),p_avatar:d});avLoad()[L.id]={v:+v||0,d};avSave();const p=lbP(L.id);if(p)p.avatar_v=+v||0;return true}
+  catch(e){toast(/function|schema|404/i.test(e.message||"")?"Le serveur n'a pas encore la mise à jour pour les photos : relance le script SQL.":/invalide/.test(e.message||"")?"Cette photo n'a pas pu être enregistrée.":"Photo impossible : "+e.message);return false}}
 /* ---------- fil d'activité ---------- */
 async function lbFeedFetch(){if(!lbMe())return;try{LBS.feed=(await lbCall("get_feed",{...lbAuth(),p_limit:60}))||[];LBS.feedErr=null}catch(e){LBS.feedErr=e.message||"erreur"}}
 const ago=iso=>{const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);if(!(m>=0))return"";if(m<1)return"à l'instant";if(m<60)return`il y a ${m} min`;const h=Math.round(m/60);if(h<24)return`il y a ${h} h`;
@@ -2518,7 +2569,7 @@ function feedItemHTML(ev){const L=lbMe(),me=ev.player===L.id,p=lbP(ev.player),d=
   const det=[nS?nS+" série"+(nS>1?"s":""):"",dur?fmin(dur):"",km?f1n(Math.round(km*10)/10)+" km":"",vol?Math.round(toU(vol)).toLocaleString("fr-FR")+" "+U():""].filter(Boolean).join(" · ");
   const recs=(Array.isArray(d.rec)?d.rec:[]).filter(x=>typeof x==="string").slice(0,3),tiers=(Array.isArray(d.t)?d.t:[]).filter(x=>typeof x==="string").map(achById).filter(Boolean).slice(0,4);
   const lv=lbInt(d.lv,1,999),rk=typeof d.rk==="string"&&RANKS.some(r=>r[1]===d.rk)?d.rk:null,k=lbInt(ev.kudos,0,9999)||0;
-  return `<li class="fdi"><div class="row" style="gap:10px;align-items:flex-start">${p?rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),30):""}<div class="sp">
+  return `<li class="fdi"><div class="row" style="gap:10px;align-items:flex-start">${p?avHTML(p,36):""}<div class="sp">
     <div>${me?"Tu as":`<b>${esc(lbName(ev.player))}</b> a`} terminé ${typeof d.n==="string"&&d.n?`<b>${esc(d.n.slice(0,40))}</b>`:"une séance"}</div>
     ${det?`<div class="small mute">${esc(det)}</div>`:""}
     ${rk?`<div class="small fdx">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===rk)),18)} Passe au rang ${esc(rk)} !</div>`:lv?`<div class="small fdx">Passe au niveau ${lv} !</div>`:""}
@@ -2567,7 +2618,7 @@ function chalCardHTML(){const {w,c}=chalNow(),[k,title,u]=c,L=lbMe(),mine=chalVa
   const left=Math.max(0,Math.round((new Date(addDays(w,7)+"T00:00")-Date.now())/864e5));
   return `<div class="row"><h2 class="sp">Défi de la semaine</h2><span class="tag">${left<=1?"dernier jour":"encore "+left+" jours"}</span></div>
     <p style="margin:6px 0 0"><b>${esc(title)}</b></p>
-    ${ids.size?`<ol class="list chl">${rows.slice(0,8).map((r,i)=>`<li class="row${r.me?" me":""}"><span class="lbn">${i+1}</span><span class="sp">${r.me?"<b>Toi</b>":esc(r.name)}</span><b class="num">${esc(chalFmt(k,r.v,u))}</b></li>`).join("")}</ol>`
+    ${ids.size?`<ol class="list chl">${rows.slice(0,8).map((r,i)=>`<li class="row${r.me?" me":""}"><span class="lbn">${i+1}</span>${r.p?avHTML(r.p,28):r.me&&lbP(r.id)?avHTML(lbP(r.id),28):""}<span class="sp">${r.me?"<b>Toi</b>":esc(r.name)}</span><b class="num">${esc(chalFmt(k,r.v,u))}</b></li>`).join("")}</ol>`
       :`<p class="small" style="margin:8px 0 0">Toi : <b>${esc(chalFmt(k,mine,u))}</b></p><p class="small mute" style="margin:4px 0 0">Ajoute des amis pour vous départager. Un nouveau défi commence chaque lundi.</p>`}`}
 function vChal(){return lbOn()&&lbMe()?`<div class="card" id="chc">${chalCardHTML()}</div>`:""}
 function chalRefresh(){const c=document.getElementById("chc");if(c)c.innerHTML=chalCardHTML()}
