@@ -843,6 +843,13 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 #lvb{position:relative;overflow:hidden;display:inline-block;padding:5px 8px 6px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font:600 10.5px/1 var(--f-m,ui-monospace,monospace);letter-spacing:.1em;background:color-mix(in srgb,var(--card) 70%,transparent)}
 #lvb::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--p,0%);background:var(--grad)}
 #lvb:empty,body.resting #lvb{display:none}
+#lvb{min-height:0;height:auto;margin:0;cursor:pointer;box-shadow:none;transition:background .15s}#lvb[aria-expanded=true]{background:var(--soft);border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.lvdrop .lvov{position:fixed;inset:0;z-index:7;background:color-mix(in srgb,#000 36%,transparent);animation:lvfade .18s ease both}
+.lvpop{position:fixed;z-index:8;top:var(--top,64px);right:max(12px,calc((100vw - 720px)/2 + 12px));width:min(420px,calc(100vw - 24px));animation:lvdown .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+.lvpop .card{margin:0;background:linear-gradient(var(--card),var(--card)),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 60px -18px #000c,0 0 0 1px var(--line)}
+.lvdrop.out .lvov{animation:lvfade .16s ease reverse both}.lvdrop.out .lvpop{animation:lvdown .16s ease reverse both}
+@keyframes lvfade{from{opacity:0}}@keyframes lvdown{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.lvdrop .lvov,.lvpop{animation:none}}
 .lvc .lvtop{display:flex;align-items:center;gap:12px}
 .lvc .lvtop .sp{min-width:0}.lvc h2{margin-top:2px}
 .lvn{flex:none;display:grid;place-items:center;width:58px;height:58px}
@@ -877,7 +884,7 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 </head>
 <body>
 <div id="bgl" aria-hidden="true"></div>
-<header><h1 id="title">Séance</h1><span class="brand"><span id="rbox"></span>TOJI'S GYM<a id="lvb" href="#progres"></a></span></header>
+<header><h1 id="title">Séance</h1><span class="brand"><span id="rbox"></span>TOJI'S GYM<button id="lvb" type="button" aria-expanded="false" aria-controls="lvdrop"></button></span></header>
 <main id="view"></main>
 <nav id="nav">
 <a href="#seance" data-v="seance"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</a>
@@ -2047,7 +2054,7 @@ function xpCalc(){
 function vLevel(){
   const X=xpCalc(),now=weekStart(today()),W=X.weeks[now],days=W?W.days.size:0;
   const wk=[...Array(8)].map((_,i)=>{const d=addDays(now,-7*(7-i));return[d,X.weeks[d]]}),mx=Math.max(1,...wk.map(([,w])=>w?w.xp:0));
-  return `<div class="card lvc"><div class="lvtop"><span class="lvn">${rankSVG(rankIdx(X.lv),58)}</span><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" id="xphelp">Comment ça marche ?</button></div>
+  return `<div class="card lvc"><div class="lvtop"><span class="lvn">${rankSVG(rankIdx(X.lv),58)}</span><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" data-xph>Comment ça marche ?</button></div>
     <div class="xpbar" role="img" aria-label="${Math.round(X.p*100)} % vers le niveau ${X.lv+1}"><i style="--w:${(X.p*100).toFixed(1)}%"></i></div>
     <div class="row small xpl"><span class="sp">${fxp(X.tot-X.a)} / ${fxp(X.z-X.a)} XP</span><span class="mute">encore ${fxp(X.z-X.tot)} XP pour le niveau ${X.lv+1}</span></div>
     <div class="xpw" role="img" aria-label="XP des 8 dernières semaines">${wk.map(([d,w],i)=>`<i class="${w&&w.ok?"ok":""}${i===7?" now":""}" style="height:${Math.max(6,Math.round((w?w.xp:0)/mx*100))}%" title="Semaine du ${esc(fdate(d,{day:"numeric",month:"short"}))} : ${w?fxp(w.xp):0} XP"></i>`).join("")}</div>
@@ -2477,7 +2484,7 @@ function bindProgres(){
   const ba=V.querySelector("#bwa");if(ba)ba.onclick=()=>{const v=parseFloat(V.querySelector("#bwv").value.replace(",","."));if(!(v>20&&v<700)){toast("Indique ton poids, par exemple 78,5.");return}
     const kg=Math.round(fromU(v)*100)/100,L=(S.settings.bw||[]).filter(x=>x.d!==today());L.push({d:today(),w:kg});S.settings.bw=L;persist("settings");toast("Pesée enregistrée.");render()};
   V.querySelectorAll("[data-bwd]").forEach(b=>b.onclick=()=>{S.settings.bw=(S.settings.bw||[]).filter(x=>x.d!==b.dataset.bwd);persist("settings");render()});
-  const xh=V.querySelector("#xphelp");if(xh)xh.onclick=showXpHelp;
+  const xh=V.querySelector("[data-xph]");if(xh)xh.onclick=showXpHelp;
   const sel=V.querySelector("#pex");if(!sel)return;
   sel.onchange=()=>{progEx=sel.value;render()};
   V.querySelectorAll("button[data-m]").forEach(b=>b.onclick=()=>{progM=b.dataset.m;render()});
@@ -2685,7 +2692,20 @@ function bindReglages(){
 /* ---------- routeur ---------- */
 const VIEWS={seance:["Séance",vSeance,bindSeance],historique:["Historique",vHistorique,bindHistorique],progres:["Progrès",vProgres,bindProgres],exercices:["Exercices",vExercices,bindExercices],reglages:["Réglages",vReglages,bindReglages]};
 let lastView=null,enterT=null;
-function lvBadge(){const b=document.getElementById("lvb");if(!b)return;const X=xpCalc(),k=X.lv+"|"+rankIdx(X.lv);if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rankSVG(rankIdx(X.lv),18)+`<span class="lvbt">NIV </span>${X.lv}`}b.style.setProperty("--p",(X.p*100).toFixed(1)+"%");b.setAttribute("aria-label",`Niveau ${X.lv}, ${lvlName(X.lv)} : ${Math.round(X.p*100)} % vers le niveau ${X.lv+1}`)}
+function lvBadge(){const b=document.getElementById("lvb");if(!b)return;const X=xpCalc(),k=X.lv+"|"+rankIdx(X.lv);if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rankSVG(rankIdx(X.lv),18)+`<span class="lvbt">NIV </span>${X.lv}`}if(!b.onclick)b.onclick=e=>{e.stopPropagation();lvDrop()};b.style.setProperty("--p",(X.p*100).toFixed(1)+"%");b.setAttribute("aria-label",`Niveau ${X.lv}, ${lvlName(X.lv)} : ${Math.round(X.p*100)} % vers le niveau ${X.lv+1}`)}
+function lvDrop(open){
+  let d=document.getElementById("lvdrop");const b=document.getElementById("lvb");
+  if(open===undefined)open=!d;
+  if(!open){if(d){d.classList.add("out");setTimeout(()=>d.remove(),160)}b&&b.setAttribute("aria-expanded","false");return}
+  if(d)return;const h=document.querySelector("header").getBoundingClientRect();
+  d=document.createElement("div");d.id="lvdrop";d.className="lvdrop";d.style.setProperty("--top",Math.round(h.bottom+6)+"px");
+  d.innerHTML=`<div class="lvov"></div><div class="lvpop" role="dialog" aria-label="Ton niveau">${vLevel()}</div>`;document.body.append(d);
+  b&&b.setAttribute("aria-expanded","true");
+  d.querySelector(".lvov").onclick=()=>lvDrop(false);
+  d.querySelector("[data-xph]").onclick=()=>{lvDrop(false);showXpHelp()};
+}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lvdrop"))lvDrop(false)});
+addEventListener("hashchange",()=>lvDrop(false));
 function render(){seedCardio();seedHold();
   applyLook();document.documentElement.style.zoom=S.settings.zoom||"";
   if(document.querySelector(".sheet"))return;
