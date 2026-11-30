@@ -849,16 +849,18 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .lvc .ghost{font-size:13px;padding-inline:6px;align-self:flex-start}
 .xpbar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:12px}
 .xpbar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--grad)}
-.xpsum .xpbar i{animation:xpfill 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
-@keyframes xpfill{from{width:var(--w0)}to{width:var(--w)}}
+.xpg2{position:relative}.xpg2 i{position:absolute;top:0;bottom:0;border-radius:0}
+.xpg2 .xo{left:0;background:color-mix(in srgb,var(--red) 55%,transparent);border-radius:999px 0 0 999px}
+.xpg2 .xn{width:var(--w);background:var(--blue);box-shadow:0 0 10px color-mix(in srgb,var(--blue) 60%,transparent);border-radius:0 999px 999px 0;animation:xpfill 1.1s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xpfill{from{width:0}to{width:var(--w)}}
 .xpl{margin-top:6px;gap:8px;font-variant-numeric:tabular-nums}
 .xpw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;align-items:end;height:42px;margin-top:12px}
 .xpw i{display:block;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--red) 30%,transparent)}
 .xpw i.ok{background:var(--grad)}.xpw i.now{box-shadow:0 0 0 2px var(--card),0 0 0 3px color-mix(in srgb,var(--red) 60%,transparent)}
 .xpsum{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}.xpsum .xpbar{background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.xpsum .xpg{font:800 24px/1 var(--f-d,"Barlow Condensed",sans-serif);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xpsum .xpg{font:800 24px/1 var(--f-d,"Barlow Condensed",sans-serif);color:var(--blue)}
 .lvup{margin:8px 0 0;font-weight:700;color:var(--red)}
-@media (prefers-reduced-motion:reduce){.xpsum .xpbar i{animation:none}}
+@media (prefers-reduced-motion:reduce){.xpg2 .xn{animation:none}}
 </style>
 </head>
 <body>
@@ -1956,10 +1958,10 @@ function reorder(cur,id){
 /* ---------- expérience et niveaux ----------
    Tout est recalculé depuis l'historique (rien n'est stocké à part) : supprimer une séance retire ses XP.
    Séance terminée +100 · série de travail ou tenue +10 (25 max par séance) · cardio +10 par 5 min (1 h max)
-   · record battu +50 par exercice · semaine réussie (objectif de séances sur des jours différents) +150
+   · record battu +50 par exercice · semaine réussie (3 séances sur des jours différents, règle fixe) +150
    · semaines réussies d'affilée : +10 % par semaine sur les XP des séances, jusqu'à +50 %. */
 const XP={base:100,set:10,setCap:25,c5:10,cCap:12,rec:50,week:150,step:.1,cap:.5};
-const wGoal=()=>S.settings.wgoal||3;
+const wGoal=()=>3;
 const lvlXP=n=>n<=1?0:Math.round(350*Math.pow(n-1,1.55)/50)*50;
 const lvlOf=x=>{let n=1;while(lvlXP(n+1)<=x)n++;return n};
 const LVT=[[1,"Débutant"],[5,"Habitué"],[10,"Régulier"],[20,"Solide"],[30,"Costaud"],[40,"Machine"],[50,"Légende de la salle"]];
@@ -2008,22 +2010,19 @@ function vLevel(){
     <p class="small mute" style="margin:8px 0 0">Semaine : ${Math.min(days,X.goal)}/${X.goal} séances${W&&W.ok?" · réussie":""}${X.streak?` · ${X.streak} semaine${X.streak>1?"s":""} réussie${X.streak>1?"s":""} d'affilée`:""}${X.mult?` · bonus régularité <b>+${Math.round(X.mult*100)} %</b>`:""}</p></div>`;
 }
 function showXpHelp(){
-  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`]];
+  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie (3 séances sur des jours différents)",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`]];
   sheet(`<div class="row"><h2 class="sp">Expérience et niveaux</h2><button class="ghost" data-x>Fermer</button></div>
     <ul class="list small xph" style="margin-top:8px">${L.map(([a,b])=>`<li class="row" style="padding:8px 0"><span class="sp">${a}</span><b>${b}</b></li>`).join("")}</ul>
-    <h2 style="margin:16px 0 4px;font-size:18px">Objectif de la semaine</h2><p class="small mute" style="margin:0 0 8px">Séances sur des jours différents, du lundi au dimanche.</p>
-    <div class="seg" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">${[2,3,4,5,6].map(n=>`<button data-wg="${n}" class="${X.goal===n?"on":""}">${n}</button>`).join("")}</div>
     <h2 style="margin:16px 0 4px;font-size:18px">Les titres</h2><p class="small mute" style="margin:0">${LVT.map(([n,t])=>`Niv. ${n} : ${esc(t)}`).join(" · ")}</p>
-    <p class="small mute" style="margin:12px 0 0">Les XP sont recalculés à partir de ton historique : modifier ou supprimer une séance met ton niveau à jour.</p>`,(el,close)=>{
-    el.querySelector("[data-x]").onclick=close;
-    el.querySelectorAll("[data-wg]").forEach(b=>b.onclick=()=>{S.settings.wgoal=+b.dataset.wg;persist("settings");close();render();showXpHelp()})});
+    <p class="small mute" style="margin:12px 0 0">Les semaines vont du lundi au dimanche. Les XP sont recalculés à partir de ton historique : modifier ou supprimer une séance met ton niveau à jour.</p>`,(el,close)=>{
+    el.querySelector("[data-x]").onclick=close;});
 }
 function xpBlock(id){
   const X=xpCalc(),e=X.per[id];if(!e)return"";
   const before=e.cum-e.xp,l0=lvlOf(before),l1=lvlOf(e.cum),pos=x=>{const l=lvlOf(x),a=lvlXP(l);return(x-a)/(lvlXP(l+1)-a)*100};
   const parts=[`séance +${e.base}`,e.nS?`${e.nS} série${e.nS>1?"s":""} +${e.sets}`:"",e.cardio?`cardio +${e.cardio}`:"",e.nR?`${e.nR} record${e.nR>1?"s":""} +${e.rec}`:"",e.bonus?`régularité +${Math.round(e.mult*100)} % (+${e.bonus})`:"",e.week?`semaine réussie +${e.week}`:""].filter(Boolean);
   return `<div class="xpsum"${l1>l0?' data-up="1"':""}><div class="row"><b class="xpg">+${fxp(e.xp)} XP</b><span class="sp"></span><span class="tag">Niveau ${l1} · ${esc(lvlName(l1))}</span></div>
-    <div class="xpbar"><i style="--w0:${pos(before).toFixed(1)}%;--w:${l1>l0?100:Math.max(2,pos(e.cum)).toFixed(1)}%"></i></div>
+    ${(()=>{const a=pos(before),z=l1>l0?100:Math.max(a+1.5,pos(e.cum));return `<div class="xpbar xpg2" role="img" aria-label="XP gagnés pendant la séance"><i class="xo" style="width:${a.toFixed(1)}%"></i><i class="xn" style="left:${a.toFixed(1)}%;--w:${(z-a).toFixed(1)}%"></i></div>`})()}
     ${l1>l0?`<p class="lvup">Niveau ${l1} atteint${lvlName(l1)!==lvlName(l0)?` : tu passes ${esc(lvlName(l1))}`:""} !</p>`:""}
     <p class="small mute" style="margin:6px 0 0">${parts.join(" · ")}</p></div>`;
 }
