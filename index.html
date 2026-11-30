@@ -863,7 +863,7 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .lvup{display:flex;align-items:center;gap:10px}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px 6px;margin-top:12px;justify-items:center}
 .achcat{margin:16px 0 0}
-.lbmap{margin-top:4px}.lbmg{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13.5px}.lbmg .tier{min-width:72px}.achcat b{font-size:15px}
+.lbmap{margin-top:4px}.lbbad{display:flex;justify-content:center;gap:14px;margin-top:12px}.lbbad>div{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;text-align:center;font-size:12px;line-height:1.2}.lbfeat{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md)}.lbfeat .row{margin-top:4px}.lbpick .achb{border-radius:50%;outline:2px solid transparent;outline-offset:2px;opacity:.55}.lbpick .achb.on{opacity:1;outline-color:var(--blue)}.lbmg{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13.5px}.lbmg .tier{min-width:72px}.achcat b{font-size:15px}
 .achb{min-height:0;height:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;line-height:0;cursor:pointer}
 .achi.lk{filter:saturate(.2) brightness(.85);opacity:.55}.achi.t4{filter:drop-shadow(0 0 5px #7fe3ff88)}
 .achd{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.achd h2{margin-top:10px}
@@ -2275,14 +2275,9 @@ const SB={url:"https://kzokkdjcwnskvxghtntd.supabase.co",key:"sb_publishable_aiB
 const lbOn=()=>!!SB.url&&!!SB.key&&!window.claude;
 const lbH=()=>{const h={apikey:SB.key,"Content-Type":"application/json"};if(/^eyJ/.test(SB.key))h.Authorization="Bearer "+SB.key;return h};
 let LBS={list:null,at:0,err:null,busy:false,tab:"week",pushed:""};
-const LBK=[["bench","Développé couché"],["squat","Squat"],["deadlift","Soulevé de terre"],["pullup","Tractions"]];
-function lbRecs(){const out=[];for(const [k] of LBK){let best=null;
-  for(const s of sorted())for(const it of s.items||[]){if(it.noProg||AN.keyFor(exById(it.ex))!==k)continue;for(const x of WK(it.sets)){if(!(x.r>0))continue;
-    const v=k==="pullup"?x.r*1000+(x.w||0):e1rm(x.w,x.r);if(!best||v>best.v)best={v,w:Math.round((x.w||0)*10)/10,r:x.r}}}
-  if(best)out.push({k,w:best.w,r:best.r})}return out}
 function lbPayload(){const X=xpCalc(),L=S.settings.lb,now=weekStart(today()),W=X.weeks[now];
   return{p_id:L.id,p_secret:L.secret,p_pseudo:L.pseudo,p_level:X.lv,p_rank:rankL(X.lv),p_xp:Math.round(X.tot),p_week_start:now,p_week_xp:Math.round(W?W.xp:0),
-    p_streak:X.streak,p_sessions:X.A.sess,p_achievements:Object.keys(X.un).length,p_records:L.recs===false?[]:lbRecs()}}
+    p_streak:X.streak,p_sessions:X.A.sess,p_achievements:Object.keys(X.un).length,p_records:[]}}
 function lbLast(){
   const s=sorted().find(x=>x.id!==S.settings.current&&(x.items||[]).some(i=>WK(i.sets).length||TE(i.sets).length||CE(i.sets).length));if(!s)return null;
   const x=[];let nS=0,vol=0,km=0;
@@ -2295,13 +2290,25 @@ function lbLast(){
   return{d:s.date,n:String(s.name||"").slice(0,40),dur,s:nS,v:Math.round(vol),km:Math.round(km*10)/10,x:x.slice(0,12)}}
 function lbMus(){const R=ranks();if(!R||!R.n)return null;const f={};for(const k in R.fine)f[k]=R.fine[k].tier;
   return{g:R.grp.map(([g,x])=>[g,x?x.tier:-1]),f,a:Math.round(R.avg*100)/100,n:R.n}}
-function lbProfile(){const L=S.settings.lb,o={v:1},m=lbMus();if(m)o.m=m;if(L.last!==false){const l=lbLast();if(l)o.l=l}return o}
+/* exercices proposés pour la série mise en avant : ceux qui ont au moins une série de travail ou une tenue */
+function lbFeatOpts(){const n={};for(const s of Object.values(S.sessions))for(const it of s.items||[])if(WK(it.sets).length||TE(it.sets).length)n[it.ex]=(n[it.ex]||0)+1;
+  return Object.keys(n).map(id=>exById(id)).filter(e=>e&&e.name&&!isCardio(e)).sort((a,b)=>a.name.localeCompare(b.name,"fr"))}
+function lbFeat(id){if(!id)return null;const e=exById(id);if(!e||!e.name)return null;let best=null,hold=null;const sc=y=>y.w>0?1e4+e1rm(y.w,y.r):(y.r||0);
+  for(const s of Object.values(S.sessions))for(const it of s.items||[]){if(it.ex!==id)continue;for(const y of WK(it.sets))if(y.r>0&&(!best||sc(y)>sc(best)))best=y;
+    for(const y of TE(it.sets))if(y.s>0&&(!hold||y.s>hold.s||(y.s===hold.s&&(y.w||0)>(hold.w||0))))hold=y}
+  const n=String(e.name).slice(0,40);if(best)return{n,w:Math.round((best.w||0)*10)/10,r:best.r};if(hold)return{n,t:hold.s,w:Math.round((hold.w||0)*10)/10};return null}
+/* badges affichés : ceux choisis, sinon les 3 plus prestigieux */
+function lbBadges(){const X=xpCalc(),L=S.settings.lb,got=ACH.filter(a=>X.un[a.id]);
+  if(Array.isArray(L.badges))return L.badges.filter(id=>X.un[id]).slice(0,3);
+  return got.slice().sort((a,b)=>b.xp-a.xp||b.t-a.t).slice(0,3).map(a=>a.id)}
+function lbProfile(){const L=S.settings.lb,o={v:1},m=lbMus();if(m)o.m=m;if(L.last!==false){const l=lbLast();if(l)o.l=l}
+  o.b=lbBadges();const f=lbFeat(L.feat);if(f)o.f=f;return o}
 async function lbCall(fn,body){const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:lbH(),body:JSON.stringify(body)});
   if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error(m||("HTTP "+r.status))}}
 async function lbPush(force){const L=S.settings.lb;if(!lbOn()||!L||!L.id)return;const b=lbPayload(),pf=lbProfile(),sig=JSON.stringify([b,pf]);if(!force&&sig===LBS.pushed)return;
   try{await lbCall("upsert_player",b)}catch(e){LBS.err="Envoi impossible : "+e.message;return}
-  /* profil détaillé : ignoré tant que le serveur n'a pas la mise à jour */
-  try{await lbCall("set_profile",{p_id:L.id,p_secret:L.secret,p_profile:pf})}catch(e){}
+  /* profil détaillé : si le serveur n'a pas encore la mise à jour, on réessaie à la prochaine visite */
+  try{await lbCall("set_profile",{p_id:L.id,p_secret:L.secret,p_profile:pf});LBS.profErr=null}catch(e){LBS.profErr=e.message||"erreur";LBS.at=0;return}
   LBS.pushed=sig;LBS.at=0}
 async function lbFetch(){if(LBS.busy)return;LBS.busy=true;
   try{const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/leaderboard?select=*&order=xp.desc&limit=200",{headers:lbH()});if(!r.ok)throw new Error("HTTP "+r.status);
@@ -2312,13 +2319,12 @@ const lbFmt=(t,v)=>t==="streak"?v+" sem.":fxp(v)+" XP";
 function lbCardHTML(){
   const L=S.settings.lb;
   if(!L||!L.id)return `<div class="row"><h2 class="sp">Classement</h2></div>
-    <p class="small mute" style="margin:4px 0 10px">Compare-toi à tes amis qui ont l'appli. Tu choisis un pseudo ; seuls ton niveau, ton rang, tes XP, ta régularité, ton nombre de séances et de succès et tes rangs par muscle sont partagés, plus, si tu le veux, tes meilleures séries au développé couché, squat, soulevé de terre et tractions, et ta dernière séance.</p>
+    <p class="small mute" style="margin:4px 0 10px">Compare-toi à tes amis qui ont l'appli. Tu choisis un pseudo ; seuls ton niveau, ton rang, tes XP, ta régularité, ton nombre de séances et de succès, tes rangs par muscle et 3 de tes badges sont partagés, plus ta dernière séance si tu le veux. Ensuite, avec « Mon profil », tu choisis tes badges et une série à mettre en avant.</p>
     <input id="lbp" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Pseudo">
-    <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lbr" checked style="width:auto;min-height:0"> Partager mes meilleures séries</label>
-    <label class="row small" style="gap:8px;margin-top:8px"><input type="checkbox" id="lbls" checked style="width:auto;min-height:0"> Montrer ma dernière séance</label>
+    <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lbls" checked style="width:auto;min-height:0"> Montrer ma dernière séance</label>
     <button class="pri wide" id="lbj" style="margin-top:12px">Rejoindre le classement</button>`;
   const rows=lbRows(),T=[["week","Semaine"],["xp","Niveau"],["streak","Régularité"]];
-  return `<div class="row"><h2 class="sp">Classement</h2><button class="ghost" id="lbm" aria-label="Options du classement">Options</button></div>
+  return `<div class="row"><h2 class="sp">Classement</h2><button class="ghost" id="lbm" aria-label="Mon profil dans le classement">Mon profil</button></div>
     <div class="seg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">${T.map(([k,l])=>`<button data-lbt="${k}" class="${LBS.tab===k?"on":""}">${l}</button>`).join("")}</div>
     ${LBS.err?`<p class="small warn" style="margin:10px 0 0">${esc(LBS.err)} <button class="ghost" id="lbx">Réessayer</button></p>`:""}
     ${!LBS.list?`<p class="small mute" style="margin:12px 0 0">${LBS.err?"":"Chargement…"}</p>`:`<ol class="lbl">${rows.slice(0,50).map(({p,v},i)=>`<li class="${p.id===L.id?"me":""}"><button data-lbp="${esc(p.id)}"><span class="lbn">${i+1}</span>${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),30)}<span class="sp"><b>${esc(p.pseudo)}</b><br><span class="small mute">Niv. ${+p.level||1} · Rang ${esc(p.rank)}</span></span><b class="num">${esc(lbFmt(LBS.tab,+v||0))}</b></button></li>`).join("")}</ol>
@@ -2347,25 +2353,42 @@ function lbLastHTML(l){
   return `<h2 style="margin:18px 0 2px;font-size:18px">Dernière séance</h2><p class="small mute" style="margin:0">${esc(d)}${l.n?" · "+esc(String(l.n).slice(0,40)):""}</p>
     <div class="kpis" style="margin-top:10px"><div><b>${dur?esc(fmin(dur)):"—"}</b><span>durée</span></div><div><b>${nS}</b><span>séries</span></div>${vol||!km?`<div><b>${esc(Math.round(toU(vol)).toLocaleString("fr-FR"))}</b><span>volume (${esc(U())})</span></div>`:`<div><b>${esc(f1n(Math.round(km*10)/10))}</b><span>km</span></div>`}</div>
     ${X.length?`<ul class="list small" style="margin-top:6px">${X.map(o=>`<li class="row" style="padding:8px 0;gap:10px"><span class="sp">${esc(o.n.slice(0,40))}</span><b style="text-align:right">${esc(line(o))}</b></li>`).join("")}</ul>`:""}`}
-function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const lbl=Object.fromEntries(LBK),pf=p.profile&&typeof p.profile==="object"?p.profile:{};
+function lbFeatHTML(f){if(!f||typeof f!=="object"||typeof f.n!=="string")return"";
+  const v=f.t!=null?fsec(lbInt(f.t,0,36000)||0)+(+f.w>0?" +"+fw(+f.w)+" "+U():""):+f.w>0?fw(+f.w)+" "+U()+" × "+(lbInt(f.r,0,999)||0):(lbInt(f.r,0,999)||0)+" reps";
+  return `<div class="lbfeat"><span class="eyebrow">Série mise en avant</span><div class="row"><b class="sp">${esc(f.n.slice(0,40))}</b><b class="num">${esc(v)}</b></div></div>`}
+function lbBadgesHTML(b){const L=(Array.isArray(b)?b:[]).filter(x=>typeof x==="string").map(achById).filter(Boolean).slice(0,3);
+  return L.length?`<div class="lbbad">${L.map(a=>`<div>${achSVG(a,52)}<span>${esc(a.name)}</span></div>`).join("")}</div>`:""}
+function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const pf=p.profile&&typeof p.profile==="object"?p.profile:{},me=S.settings.lb&&p.id===S.settings.lb.id;
   sheet(`<div class="achd">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
+    ${lbBadgesHTML(pf.b)}
     <div class="kpis" style="margin-top:14px"><div><b>${esc(fxp(+p.xp||0))}</b><span>XP</span></div><div><b>${+p.streak||0}</b><span>sem. d'affilée</span></div><div><b>${+p.sessions||0}</b><span>séances</span></div></div>
     <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} succès débloqués</p>
-    ${lbLastHTML(pf.l)}
+    ${lbFeatHTML(pf.f)}
     ${lbMusHTML(pf.m)}
-    ${Array.isArray(p.records)&&p.records.length?`<h2 style="margin:18px 0 6px;font-size:18px">Meilleures séries</h2><ul class="list small">${p.records.filter(r=>r&&lbl[r.k]).map(r=>`<li class="row" style="padding:8px 0"><span class="sp">${esc(lbl[r.k])}</span><b>${r.k==="pullup"&&!(+r.w>0)?(+r.r||0)+" reps":esc(fw(+r.w||0))+" "+esc(U())+" × "+(+r.r||0)}</b></li>`).join("")}</ul>`:""}
-    <button class="pri wide" data-x style="margin-top:16px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close})}
-function lbOptions(){const L=S.settings.lb;
-  sheet(`<div class="row"><h2 class="sp">Classement</h2><button class="ghost" data-x>Fermer</button></div>
+    ${lbLastHTML(pf.l)}
+    ${me&&LBS.profErr?`<p class="small warn" style="margin:14px 0 0">Le serveur du classement n'a pas encore reçu la mise à jour : tes rangs par muscle, tes badges et ta dernière séance ne sont pas encore visibles par les autres.</p>`:""}
+    ${me?`<button class="wide" data-edit style="margin-top:16px">Personnaliser mon profil</button>`:""}
+    <button class="pri wide" data-x style="margin-top:${me?8:16}px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close;const ed=el.querySelector("[data-edit]");if(ed)ed.onclick=()=>{close();lbOptions()}})}
+function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=ACH.filter(a=>X.un[a.id]),ex=lbFeatOpts();let pick=lbBadges();
+  sheet(`<div class="row"><h2 class="sp">Mon profil</h2><button class="ghost" data-x>Fermer</button></div>
     <label class="small mute" for="lbp2" style="display:block;margin-top:10px">Pseudo</label><input id="lbp2" maxlength="24" value="${esc(L.pseudo)}">
-    <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lbr2" ${L.recs===false?"":"checked"} style="width:auto;min-height:0"> Partager mes meilleures séries</label>
-    <label class="row small" style="gap:8px;margin-top:8px"><input type="checkbox" id="lbls2" ${L.last===false?"":"checked"} style="width:auto;min-height:0"> Montrer ma dernière séance</label>
-    <button class="pri wide" id="lbsv" style="margin-top:12px">Enregistrer</button>
+    <div class="row" style="margin-top:16px"><b class="sp">Badges affichés</b><span class="small mute" id="lbbn"></span></div>
+    <p class="small mute" style="margin:2px 0 0">Touche jusqu'à 3 de tes succès pour les montrer sur ton profil.</p>
+    ${got.length?`<div class="achg lbpick">${got.map(a=>`<button class="achb" data-pk="${a.id}" aria-label="${esc(a.name)}" aria-pressed="false">${achSVG(a,40)}</button>`).join("")}</div>`:`<p class="small" style="margin:8px 0 0">Débloque un premier succès pour pouvoir l'afficher.</p>`}
+    <label class="small mute" for="lbf2" style="display:block;margin-top:16px">Série mise en avant</label>
+    <select id="lbf2" aria-label="Série mise en avant"><option value="">Aucune</option>${ex.map(e=>`<option value="${esc(e.id)}"${e.id===L.feat?" selected":""}>${esc(e.name)}</option>`).join("")}</select>
+    <p class="small mute" style="margin:4px 0 0">Ta meilleure série sur cet exercice apparaît sur ton profil.</p>
+    <label class="row small" style="gap:8px;margin-top:14px"><input type="checkbox" id="lbls2" ${L.last===false?"":"checked"} style="width:auto;min-height:0"> Montrer ma dernière séance</label>
+    ${LBS.profErr?`<p class="small warn" style="margin:12px 0 0">Le serveur du classement n'a pas encore reçu la mise à jour : seuls ton pseudo, ton niveau et tes XP sont visibles pour l'instant.</p>`:""}
+    <button class="pri wide" id="lbsv" style="margin-top:14px">Enregistrer</button>
     <button class="wide" id="lbq" style="margin-top:8px">Quitter le classement</button>
     <p class="small mute" style="margin:10px 0 0">Quitter efface ton profil du serveur.</p>`,(el,close)=>{
+    const sync=()=>{el.querySelectorAll("[data-pk]").forEach(b=>{const on=pick.includes(b.dataset.pk);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const n=el.querySelector("#lbbn");if(n)n.textContent=pick.length+" / 3"};sync();
+    el.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const id=b.dataset.pk;if(pick.includes(id))pick=pick.filter(x=>x!==id);else if(pick.length>=3){toast("3 badges maximum : retire-en un d'abord.");return}else pick=[...pick,id];sync()});
     el.querySelector("[data-x]").onclick=close;
     el.querySelector("#lbsv").onclick=async()=>{const v=el.querySelector("#lbp2").value.trim();if(v.length<2){toast("Choisis un pseudo d'au moins 2 caractères.");return}
-      L.pseudo=v;L.recs=el.querySelector("#lbr2").checked;L.last=el.querySelector("#lbls2").checked;persist("settings");close();await lbPush(true);await lbFetch();lbRefresh();toast("Profil mis à jour.")};
+      L.pseudo=v;L.badges=pick.slice(0,3);L.feat=el.querySelector("#lbf2").value||null;L.last=el.querySelector("#lbls2").checked;delete L.recs;persist("settings");close();await lbPush(true);await lbFetch();lbRefresh();
+      toast(LBS.err?LBS.err:LBS.profErr?"Profil enregistré sur ton téléphone ; le serveur n'a pas encore la mise à jour.":"Profil mis à jour.")};
     el.querySelector("#lbq").onclick=async()=>{if(!await ask("Quitter le classement et effacer ton profil du serveur ?"))return;
       try{await lbCall("delete_player",{p_id:L.id,p_secret:L.secret})}catch(e){toast("Suppression impossible : "+e.message);return}
       S.settings.lb=null;persist("settings");LBS.list=null;LBS.pushed="";close();render();toast("Tu as quitté le classement.")}})}
@@ -2373,7 +2396,7 @@ function bindLb(c){
   const j=c.querySelector("#lbj");if(j)j.onclick=async()=>{const v=c.querySelector("#lbp").value.trim();if(v.length<2){toast("Choisis un pseudo d'au moins 2 caractères.");return}
     const r=new Uint8Array(24);crypto.getRandomValues(r);
     S.settings.lb={id:crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,ch=>(ch^crypto.getRandomValues(new Uint8Array(1))[0]&15>>ch/4).toString(16)),
-      secret:btoa(String.fromCharCode(...r)).replace(/[+/=]/g,"x"),pseudo:v,recs:c.querySelector("#lbr").checked,last:c.querySelector("#lbls").checked};
+      secret:btoa(String.fromCharCode(...r)).replace(/[+/=]/g,"x"),pseudo:v,last:c.querySelector("#lbls").checked};
     persist("settings");j.disabled=true;j.textContent="Connexion…";await lbPush(true);
     if(LBS.err){toast(LBS.err);S.settings.lb=null;persist("settings");lbRefresh();return}
     await lbFetch();lbRefresh();toast("Bienvenue dans le classement !")};
