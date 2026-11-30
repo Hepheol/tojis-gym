@@ -1,5 +1,5 @@
-// Toji's Gym : marche sans réseau. Version e2b2a2505e
-const V="tg-e2b2a2505e",CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/base.css","fonts/v2.css","fonts/Barlow-400-latin.woff2","fonts/Barlow-500-latin.woff2","fonts/Barlow-600-latin.woff2","fonts/BarlowCondensed-600-latin.woff2","fonts/BarlowCondensed-700-latin.woff2","fonts/Inter-400-latin.woff2","fonts/InterTight-500-latin.woff2","fonts/JetBrainsMono-500-latin.woff2"];
+// Toji's Gym : marche sans réseau. Version f7fb3bc1e2
+const V="tg-f7fb3bc1e2",CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/base.css","fonts/v2.css","fonts/Barlow-400-latin.woff2","fonts/Barlow-500-latin.woff2","fonts/Barlow-600-latin.woff2","fonts/BarlowCondensed-600-latin.woff2","fonts/BarlowCondensed-700-latin.woff2","fonts/Inter-400-latin.woff2","fonts/InterTight-500-latin.woff2","fonts/JetBrainsMono-500-latin.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith("tg-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&(res.ok||res.type==="opaque")){const c=res.clone();caches.open(V).then(x=>x.put(req,c))}return res};

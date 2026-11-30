@@ -1083,6 +1083,10 @@ function seedHold(){if(S.settings.holdSeed||(window.claude&&claude.use&&online!=
   const nn=e=>String(e.name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   for(const [id,name,group,rx] of [["h-planche","Planche (gainage)","Abdos",/planche|gainage|plank/],["h-chaise","Chaise","Jambes",/chaise|wall ?sit/]]){const o=S.ex.find(e=>rx.test(nn(e)));if(o){if(!o.hold&&!isCardio(o))o.hold=true}else S.ex.push({id,name,group,hold:true,rest:60})}
   S.settings.holdSeed=1;persist("exercises","settings")}
+/* ses deux exercices de triceps se font à un bras, à la poulie (une seule fois, sans écraser un choix fait à la main) */
+function seedUni(){if(S.settings.uniSeed||(window.claude&&claude.use&&online!=="sync"&&!noDB))return;let ch=false;
+  for(const [id,k] of [["g-pushdown-triceps","pushdown1"],["g-extension-triceps","cableoh1"]]){const o=S.ex.find(e=>e.id===id);if(o&&!o.anim){o.anim=k;ch=true}}
+  S.settings.uniSeed=1;persist(...(ch?["exercises","settings"]:["settings"]))}
 function seedCardio(){const v=S.settings.cardioSeed||0;if(v>=2||(window.claude&&claude.use&&online!=="sync"&&!noDB))return;
   if(!v&&!S.ex.some(isCardio))for(const [id,name] of CARDIO)if(!S.ex.some(e=>e.id===id))S.ex.push({id,name,group:"Cardio",anim:"none"});
   if(v===1&&!S.ex.some(e=>e.id==="c-natation"||isCardio(e)&&cty(e)==="natation"))S.ex.push({id:"c-natation",name:"Natation",group:"Cardio",anim:"none"});
@@ -1449,6 +1453,10 @@ const D={
    a:{x:100,y:94,t:8,ua:-6,fa:150,th:0,sh:0},b:{x:100,y:94,t:8,ua:-6,fa:4,th:0,sh:0}},
  overhead:{p:["triLong"],s:["triLat","triMed"],m:"Triceps",hl:[["S","E",.15,.9,-1,8]],load:"db",anchor:["A",100,145],
    a:{x:100,y:94,t:0,ua:168,fa:338,th:0,sh:0},b:{x:100,y:94,t:0,ua:172,fa:178,th:0,sh:0}},
+ pushdown1:{p:["triLat","triMed"],s:["triLong"],m:"Triceps (un bras à la fois)",hl:[["S","E",.15,.9,-1,8]],eq:["cabletop"],load:"handle",anchor:["A",100,145],
+   a:{x:100,y:94,t:8,ua:-6,fa:150,th:0,sh:0},b:{x:100,y:94,t:8,ua:-6,fa:4,th:0,sh:0}},
+ cableoh1:{p:["triLong"],s:["triLat","triMed"],m:"Triceps (un bras à la fois)",hl:[["S","E",.15,.9,-1,8]],eq:["cablelowb"],load:"handle",anchor:["A",100,145],
+   a:{x:100,y:94,t:0,ua:168,fa:338,th:0,sh:0},b:{x:100,y:94,t:0,ua:172,fa:178,th:0,sh:0}},
  plank:{p:["absH","absB"],s:["obl","deltA","gmax","rectF"],m:"Abdominaux, gainage",hl:[],anchor:["E",132,147],
    a:{t:78.6,ua:0,fa:90,th:-78.6,sh:-78.6,f:-55},b:{t:81,ua:0,fa:90,th:-75,sh:-79.6,f:-55}},
  wallsit:{p:["vastL","vastM","rectF"],s:["gmax","add"],m:"Quadriceps, fessiers",hl:[],eq:["wall"],anchor:["A",124,147],
@@ -1543,7 +1551,7 @@ const CK={tapis:"c_tread",course:"c_run",rando:"c_hike",velo:"c_bike",veloext:"c
 const DA={...D,...DC};
 const MATCH=[[/planche|gainage|plank/,"plank"],[/chaise(?! romaine)|wall ?sit/,"wallsit"],[/couch|bench/,"bench"],[/inclin/,"incline"],[/pec ?deck|ecart|butterfly|fly/,"fly"],[/militaire|shoulder|overhead press|developpe epaule/,"ohp"],[/elevation|lateral/,"lateral"],
  [/traction|pull.?up|chin/,"pullup"],[/tirage vertical|pulldown|tirage poitrine/,"pulldown"],[/tirage horizontal h|tirage.*haut|high row/,"rowhigh"],[/tirage|seated row|row machine/,"row"],[/rowing|bent.?over/,"bbrow"],[/souleve|deadlift/,"deadlift"],
- [/face ?pull/,"facepull"],[/curl.*(jambe|leg|ischio)|leg ?curl/,"legcurl"],[/marteau|hammer/,"hammer"],[/curl/,"curl"],[/push ?down|pusdown|poulie haute triceps/,"pushdown"],[/extension.*triceps|triceps.*extension|barre au front|skull/,"overhead"],
+ [/face ?pull/,"facepull"],[/curl.*(jambe|leg|ischio)|leg ?curl/,"legcurl"],[/marteau|hammer/,"hammer"],[/curl/,"curl"],[/(push ?down|pusdown|poulie haute triceps).*(\b1|\bun) bras|(\b1|\bun) bras.*push ?down|push ?down.*unilat/,"pushdown1"],[/push ?down|pusdown|poulie haute triceps/,"pushdown"],[/extension.*(\b1|\bun) bras.*poulie|extension.*poulie.*(\b1|\bun) bras/,"cableoh1"],[/extension.*triceps|triceps.*extension|barre au front|skull/,"overhead"],
  [/dips/,"dips"],[/hack/,"hacksquat"],[/squat/,"squat"],[/presse|leg ?press/,"legpress"],[/fente|lunge/,"lunge"],[/mollet|calf/,"calf"],[/hip ?thrust|pont fessier/,"hipthrust"],[/crunch.*cable|crunch.*poulie|cable crunch/,"cablecrunch"],[/crunch|abdo/,"crunch"]];
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const keyFor=e=>e&&(e.anim==="none"?null:D[e.anim]?e.anim:(MATCH.find(([r])=>r.test(norm(e.name)))||[])[1]||null);
@@ -1574,6 +1582,7 @@ function frame(key,k,uid,ph=0){
   if(eq.includes("cablesh"))g+=`<circle cx="188" cy="${j.S[1].toFixed(1)}" r="5" fill="${EQ}"/>`+ln(j.W,[188,j.S[1]],1.5,EQ);
   if(eq.includes("cablemid"))g+=`<circle cx="188" cy="44" r="5" fill="${EQ}"/>`+ln(j.W,[188,44],1.5,EQ);
   if(eq.includes("cabletop"))g+=`<circle cx="${j.S[0]+16}" cy="8" r="5" fill="${EQ}"/>`+ln(j.W,[j.S[0]+16,8],1.5,EQ);
+  if(eq.includes("cablelowb"))g+=`<circle cx="${(j.P[0]-34).toFixed(1)}" cy="138" r="5" fill="${EQ}"/>`+ln(j.W,[j.P[0]-34,138],1.5,EQ);
   if(eq.includes("cabletop2"))g+=`<circle cx="150" cy="8" r="5" fill="${EQ}"/>`+ln(j.W,[150,8],1.5,EQ);
   if(eq.includes("wall"))g+=`<rect x="${(j.P[0]-12).toFixed(1)}" y="14" width="7" height="137" rx="2" fill="${EQ}" opacity=".7"/>`;
   if(eq.includes("floor"))g+=`<rect x="30" y="${j.P[1]+7}" width="140" height="3" rx="1.5" fill="${EQ}" opacity=".6"/>`;
@@ -1669,7 +1678,7 @@ function loop(now){
 }
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function start(){if(!raf&&!reduce)raf=requestAnimationFrame(loop)}
-const LBL={bench:"Développé couché",incline:"Développé incliné",fly:"Écarté / pec deck",ohp:"Développé épaules",lateral:"Élévations latérales",pullup:"Tractions",row:"Tirage horizontal",rowhigh:"Tirage horizontal haut",pulldown:"Tirage vertical",bbrow:"Rowing barre",deadlift:"Soulevé de terre",squat:"Squat",hacksquat:"Hack squat",legpress:"Presse à cuisses",legcurl:"Leg curl",lunge:"Fentes",calf:"Mollets",hipthrust:"Hip thrust",cablecrunch:"Crunch à la poulie",crunch:"Crunch",facepull:"Face pull",curl:"Curl",hammer:"Curl marteau",pushdown:"Pushdown triceps",overhead:"Extension triceps",dips:"Dips",plank:"Planche (gainage)",wallsit:"Chaise"};
+const LBL={bench:"Développé couché",incline:"Développé incliné",fly:"Écarté / pec deck",ohp:"Développé épaules",lateral:"Élévations latérales",pullup:"Tractions",row:"Tirage horizontal",rowhigh:"Tirage horizontal haut",pulldown:"Tirage vertical",bbrow:"Rowing barre",deadlift:"Soulevé de terre",squat:"Squat",hacksquat:"Hack squat",legpress:"Presse à cuisses",legcurl:"Leg curl",lunge:"Fentes",calf:"Mollets",hipthrust:"Hip thrust",cablecrunch:"Crunch à la poulie",crunch:"Crunch",facepull:"Face pull",curl:"Curl",hammer:"Curl marteau",pushdown:"Pushdown triceps",pushdown1:"Pushdown à un bras (poulie)",overhead:"Extension triceps (haltère)",cableoh1:"Extension triceps à un bras (poulie)",dips:"Dips",plank:"Planche (gainage)",wallsit:"Chaise"};
 const auto=e=>(MATCH.find(([r])=>r.test(norm(e&&e.name)))||[])[1]||null;
 const musc=key=>{const b=DA[key]&&(DA[key].body||(DA[key].p&&DA[key]));if(!b)return null;const nm=l=>(l||[]).map(n=>MUS[n].n);return{p:nm(b.p),s:nm(b.s)}};
 return{D:DA,LBL,keyFor,auto,svg,start,frame,musc,zoom,mname:k=>MUS[k]&&MUS[k].n,LIST:Object.keys(D),cardioKey:e=>e&&e.group==="Cardio"?CK[cty(e)]||null:null};
@@ -2672,6 +2681,8 @@ const STD={bench:[[53,72,95,119],[64,85,110,136],[75,98,124,151],[85,109,137,165
  curl:[[26,37,49,62],[31,42,55,69],[35,46,60,75],[38,51,65,80],[42,55,70,85]],
  pushdown:[[26,43,64,89],[31,50,73,98],[36,56,80,107],[41,62,87,115],[46,67,93,122]],
  overhead:[[18,31,49,70],[22,37,57,79],[26,43,64,87],[31,48,70,94],[35,53,76,101]]};
+/* un bras à la fois : la charge d'un bras comparée à la moitié des repères à deux mains */
+const UNI=new Set(["pushdown1","cableoh1"]);STD.pushdown1=STD.pushdown.map(r=>r.map(v=>v/2));STD.cableoh1=STD.overhead.map(r=>r.map(v=>v/2));
 /* tractions et dips : répétitions au poids de corps ; hommes 60→100 kg, femmes 50→90 kg */
 const STDR={h:{pullup:[[7,14,23,33],[7,14,22,31],[7,13,21,29],[7,12,19,27],[6,11,18,25]],dips:[[10,20,33,46],[10,20,32,44],[10,20,31,42],[10,19,29,40],[10,19,28,38]]},
  f:{pullup:[[1,6,13,22],[1,6,12,20],[1,5,11,18],[1,5,10,16],[1,4,9,14]],dips:[[1,9,20,31],[1,9,19,29],[2,9,18,27],[1,9,16,25],[1,8,15,23]]}};
@@ -2694,7 +2705,7 @@ function ranks(){
     if(!best)continue;
     const sk=stdKey(k,e),T=rkT(k,e,bw,sex);
     const sc=rankScore(best.v,T),tier=Math.min(5,Math.floor(sc)),d=AN.D[k],b=d.body||d;
-    byEx.push({e,k,reps,db:sk.endsWith("Db"),best,sc,tier,next:tier<5?T[tier]:null,P:b.p||[]})}
+    byEx.push({e,k,reps,db:sk.endsWith("Db"),uni:UNI.has(k),best,sc,tier,next:tier<5?T[tier]:null,P:b.p||[]})}
   const fine={};for(const x of byEx)for(const m of x.P)if(!fine[m]||x.sc>fine[m].sc)fine[m]=x;
   const grp=MG.map(([g,ms])=>{let top=null;for(const m of ms){const x=fine[m];if(x&&(!top||x.sc>top.sc))top=x}return[g,top]});
   const cl=grp.filter(([,x])=>x),avg=cl.length?cl.reduce((a,[,x])=>a+Math.min(x.sc,5.99),0)/cl.length:0;
@@ -2711,8 +2722,8 @@ function vRanks(){
   const fill=v=>k=>R.fine[k]?`url(#rk${R.fine[k].tier}${v})`:null,gi=Math.min(5,Math.floor(R.avg));
   const row=([g,x])=>{if(!x)return `<li class="rkrow off"><span class="rkg">${esc(g)}</span><span class="tier none">—</span><span class="rkd">Pas encore classé : aucun exercice reconnu pour ce muscle.</span></li>`;
     const pc=x.tier<5?Math.round((x.sc-x.tier)*100):100,b=x.best,nm=TIERS[Math.min(5,x.tier+1)][0];
-    const cur=x.reps?(b.w?`${b.w>0?"+":""}${esc(fw(b.w))} ${esc(U())} × ${b.r} (≈ ${Math.round(b.v)} reps au poids de corps)`:`${b.r} reps au poids de corps`):`1RM est. ${esc(fw(Math.round(b.v*2)/2))} ${esc(U())}${x.db?" par haltère":""}`;
-    const nx=x.next==null?" · rang max":x.reps?` · ${nm} : ${Math.ceil(x.next)} reps`:` · ${nm} : ${esc(fw(Math.ceil(x.next*2)/2))} ${esc(U())}${x.db?" par haltère":""}`;
+    const cur=x.reps?(b.w?`${b.w>0?"+":""}${esc(fw(b.w))} ${esc(U())} × ${b.r} (≈ ${Math.round(b.v)} reps au poids de corps)`:`${b.r} reps au poids de corps`):`1RM est. ${esc(fw(Math.round(b.v*2)/2))} ${esc(U())}${x.db?" par haltère":x.uni?" par bras":""}`;
+    const nx=x.next==null?" · rang max":x.reps?` · ${nm} : ${Math.ceil(x.next)} reps`:` · ${nm} : ${esc(fw(Math.ceil(x.next*2)/2))} ${esc(U())}${x.db?" par haltère":x.uni?" par bras":""}`;
     return `<li class="rkrow"><span class="rkg">${esc(g)}</span>${tierBadge(x.tier)}<span class="rkb" aria-label="${pc} % vers le rang suivant"><i style="width:${pc}%;background:${tg(Math.min(5,x.tier+(x.tier<5?1:0)))}"></i></span>
       <span class="rkd"><b>${esc(x.e.name)}</b> · ${cur}${nx}</span></li>`};
   return `<div class="card rk"><div class="row"><h2 class="sp">Rangs par muscle</h2></div>
@@ -3054,7 +3065,7 @@ function lvDrop(open){
 }
 addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("lvdrop"))lvDrop(false)});
 addEventListener("hashchange",()=>lvDrop(false));
-function render(){seedCardio();seedHold();
+function render(){seedCardio();seedHold();seedUni();
   applyLook();document.documentElement.style.zoom=S.settings.zoom||"";
   if(document.querySelector(".sheet"))return;
   const k=VIEWS[location.hash.slice(1)]?location.hash.slice(1):"seance",[t,v,b]=VIEWS[k];
