@@ -862,6 +862,8 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .xptag{display:inline-flex;align-items:center;gap:5px}.xptag .rk{filter:none;animation:none}
 .lvup{display:flex;align-items:center;gap:10px}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px 6px;margin-top:12px;justify-items:center}
+.achcat{margin:16px 0 0}
+.lbmap{margin-top:4px}.lbmg{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:13.5px}.lbmg .tier{min-width:72px}.achcat b{font-size:15px}
 .achb{min-height:0;height:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;line-height:0;cursor:pointer}
 .achi.lk{filter:saturate(.2) brightness(.85);opacity:.55}.achi.t4{filter:drop-shadow(0 0 5px #7fe3ff88)}
 .achd{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.achd h2{margin-top:10px}
@@ -2030,36 +2032,70 @@ const lvlName=n=>"Rang "+rankL(n);
 const ACH=[
  ["s1","reg",1,"sess",1,50,"Premier pas","Termine ta première séance"],
  ["s10","reg",1,"sess",10,100,"Habitué","Termine 10 séances"],
+ ["s25","reg",1,"sess",25,150,"Bien lancé","Termine 25 séances"],
  ["s50","reg",2,"sess",50,250,"Pilier de salle","Termine 50 séances"],
  ["s100","reg",3,"sess",100,500,"Centurion","Termine 100 séances"],
  ["s250","reg",4,"sess",250,1000,"Increvable","Termine 250 séances"],
+ ["s500","reg",4,"sess",500,2000,"Légende","Termine 500 séances"],
+ ["w2","streak",1,"streak",2,75,"Sur la lancée","2 semaines réussies d'affilée"],
  ["w4","streak",1,"streak",4,150,"Un mois carré","4 semaines réussies d'affilée"],
  ["w12","streak",2,"streak",12,400,"Trimestre parfait","12 semaines réussies d'affilée"],
  ["w26","streak",3,"streak",26,800,"Semestre de fer","26 semaines réussies d'affilée"],
  ["w52","streak",4,"streak",52,1500,"Une année sans faille","52 semaines réussies d'affilée"],
+ ["w104","streak",4,"streak",104,3000,"Deux ans sans faille","104 semaines réussies d'affilée"],
+ ["d3","week",1,"wkd",3,100,"Trois jours","Entraîne-toi 3 jours différents dans la même semaine"],
+ ["d5","week",2,"wkd",5,250,"Semaine de forçat","Entraîne-toi 5 jours différents dans la même semaine"],
+ ["d7","week",3,"wkd",7,500,"Sans jour off","Entraîne-toi les 7 jours d'une même semaine"],
+ ["back","back",1,"back",1,100,"Le retour","Reprends après au moins 4 semaines sans séance"],
  ["k100","vol",1,"sets",100,100,"Échauffé","100 séries de travail"],
+ ["k500","vol",2,"sets",500,250,"Cinq cents séries","500 séries de travail"],
  ["k1000","vol",2,"sets",1000,400,"Mille séries","1 000 séries de travail"],
+ ["k2500","vol",3,"sets",2500,700,"Machine","2 500 séries de travail"],
  ["k5000","vol",4,"sets",5000,1000,"Forçat","5 000 séries de travail"],
+ ["ss25","vol",2,"ss",25,150,"Grosse séance","25 séries dans une même séance"],
+ ["t1","ton",1,"ton",1000,50,"Première tonne","1 t soulevée au total"],
  ["t10","ton",1,"ton",10000,100,"10 tonnes","10 t soulevées au total"],
  ["t100","ton",2,"ton",100000,400,"100 tonnes","100 t soulevées au total"],
  ["t500","ton",3,"ton",500000,1000,"Déménageur","500 t soulevées au total"],
+ ["t1000","ton",4,"ton",1000000,2000,"Mille tonnes","1 000 t soulevées au total"],
+ ["st10","ton",3,"st",10000,300,"Dix tonnes d'un coup","10 t soulevées dans une même séance"],
  ["r1","rec",1,"recs",1,50,"Premier record","Bats ton premier record"],
  ["r10","rec",2,"recs",10,150,"Chasseur de records","Bats 10 records"],
  ["r50","rec",3,"recs",50,500,"Collectionneur","Bats 50 records"],
- ["c10","car",1,"km",10,100,"Mise en jambes","10 km de cardio au total"],
- ["c100","car",2,"km",100,400,"Cent bornes","100 km de cardio au total"],
- ["c60","car",2,"cmax",60,100,"Endurant","1 h de cardio dans une séance"],
- ["h60","hold",1,"hold",60,100,"Gainé","Tiens 1 min en renforcement"],
- ["h120","hold",2,"hold",120,250,"Statue","Tiens 2 min en renforcement"],
+ ["r100","rec",4,"recs",100,1000,"Recordman","Bats 100 records"],
+ ["rs3","rec",2,"rs",3,150,"Jour de gloire","Bats 3 records dans une même séance"],
+ ["rs5","rec",3,"rs",5,300,"Inarrêtable","Bats 5 records dans une même séance"],
+ ["bb1","force",2,"bench",1,300,"Son propre poids","Développé couché à ton poids de corps"],
+ ["bb15","force",4,"bench",1.5,800,"Presse humaine","Développé couché à 1,5 fois ton poids de corps"],
+ ["sq15","force",3,"squat",1.5,400,"Cuisses d'acier","Squat à 1,5 fois ton poids de corps"],
+ ["sq2","force",4,"squat",2,800,"Jambes de titan","Squat à 2 fois ton poids de corps"],
+ ["dl15","force",2,"deadlift",1.5,300,"Bien ancré","Soulevé de terre à 1,5 fois ton poids de corps"],
+ ["dl2","force",4,"deadlift",2,500,"Deux fois soi-même","Soulevé de terre à 2 fois ton poids de corps"],
+ ["m2","gem",2,"mtop",2,200,"Premier Or","Atteins le rang Or sur un groupe musculaire"],
+ ["m3","gem",3,"mtop",3,400,"Platine","Atteins le rang Platine sur un groupe musculaire"],
+ ["m5","gem",4,"mtop",5,1500,"Élite","Atteins le rang Élite sur un groupe musculaire"],
+ ["ma1","gem",2,"mall",1,300,"Tout en Argent","Les 10 groupes musculaires au moins au rang Argent"],
+ ["p5","pdc",1,"pull",5,75,"Cinq tractions","5 tractions dans une série"],
  ["p10","pdc",1,"pull",10,150,"Dix tractions","10 tractions dans une série"],
  ["p15","pdc",2,"pull",15,300,"Quinze tractions","15 tractions dans une série"],
  ["p20","pdc",3,"pull",20,500,"Vingt tractions","20 tractions dans une série"],
- ["bb1","force",2,"bench",1,300,"Son propre poids","Développé couché à ton poids de corps"],
- ["sq15","force",3,"squat",1.5,400,"Cuisses d'acier","Squat à 1,5 fois ton poids de corps"],
- ["dl2","force",4,"deadlift",2,500,"Deux fois soi-même","Soulevé de terre à 2 fois ton poids de corps"],
+ ["p30","pdc",4,"pull",30,1000,"Trente tractions","30 tractions dans une série"],
+ ["dp20","pdc",2,"dips",20,200,"Vingt dips","20 dips dans une série"],
+ ["h60","hold",1,"hold",60,100,"Gainé","Tiens 1 min en renforcement"],
+ ["h120","hold",2,"hold",120,250,"Statue","Tiens 2 min en renforcement"],
+ ["h180","hold",3,"hold",180,400,"Roc","Tiens 3 min en renforcement"],
+ ["c10","car",1,"km",10,100,"Mise en jambes","10 km de cardio au total"],
+ ["c100","car",2,"km",100,400,"Cent bornes","100 km de cardio au total"],
+ ["c500","car",3,"km",500,800,"Globe-trotter","500 km de cardio au total"],
+ ["km10","car",2,"kmx",10,200,"Dix bornes","10 km de cardio dans une même séance"],
+ ["km21","car",3,"kmx",21.1,500,"Longue distance","21,1 km de cardio dans une même séance"],
+ ["c60","car",2,"cmax",60,100,"Endurant","1 h de cardio dans une séance"],
  ["early","sun",1,"early",1,50,"Lève-tôt","Commence une séance avant 7 h"],
  ["night","moon",1,"night",1,50,"Oiseau de nuit","Commence une séance après 22 h"],
+ ["ny","star",2,"ny",1,150,"Bonne résolution","Entraîne-toi un 1er janvier"],
  ["allg","all",2,"allg",8,150,"Polyvalent","Travaille les 8 groupes musculaires dans la même semaine"],
+ ["ex15","explore",1,"exn",15,100,"Curieux","Fais 15 exercices différents"],
+ ["ex40","explore",3,"exn",40,400,"Touche-à-tout","Fais 40 exercices différents"],
 ].map(([id,c,t,m,n,xp,name,d])=>({id,c,t,m,n,xp,name,d}));
 const ACHG={
  reg:'<path fill-rule="evenodd" d="M23.5 23.5h17a2.5 2.5 0 0 1 2.5 2.5v15a2.5 2.5 0 0 1-2.5 2.5h-17a2.5 2.5 0 0 1-2.5-2.5V26a2.5 2.5 0 0 1 2.5-2.5zm0 6.5v11h17V30z"/><path d="M26.5 20v5.5M37.5 20v5.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M26.8 35.2l3.4 3.2 6.8-6.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2073,7 +2109,12 @@ const ACHG={
  force:'<path d="M17 30.6h30v2.8H17z"/><path d="M20.5 24.5h3.6v15h-3.6zM39.9 24.5h3.6v15h-3.6zM24.6 27h2.6v10h-2.6zM36.8 27h2.6v10h-2.6z"/>',
  sun:'<circle cx="32" cy="32" r="5.6"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M32 19.5v3.4M32 41.1v3.4M19.5 32h3.4M41.1 32h3.4M23.2 23.2l2.4 2.4M38.4 38.4l2.4 2.4M23.2 40.8l2.4-2.4M38.4 25.6l2.4-2.4"/></g>',
  moon:'<path d="M35.5 20.5a11.8 11.8 0 1 0 8.2 18.2 9.6 9.6 0 1 1-8.2-18.2z"/><circle cx="40.5" cy="24" r="1.3"/><circle cx="44" cy="30" r=".9"/>',
- all:'<circle cx="32" cy="32" r="10.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="32" cy="32" r="5.4" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="32" cy="32" r="1.9"/>'
+ all:'<circle cx="32" cy="32" r="10.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="32" cy="32" r="5.4" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="32" cy="32" r="1.9"/>',
+ week:'<path d="M20.5 21.5h23a2.5 2.5 0 0 1 2.5 2.5v3.5H18V24a2.5 2.5 0 0 1 2.5-2.5z"/><rect x="19.9" y="30.5" width="4.8" height="4.8" rx="1.2"/><rect x="26.4" y="30.5" width="4.8" height="4.8" rx="1.2"/><rect x="32.9" y="30.5" width="4.8" height="4.8" rx="1.2"/><rect x="39.4" y="30.5" width="4.8" height="4.8" rx="1.2"/><rect x="19.9" y="37.3" width="4.8" height="4.8" rx="1.2"/><rect x="26.4" y="37.3" width="4.8" height="4.8" rx="1.2"/><rect x="32.9" y="37.3" width="4.8" height="4.8" rx="1.2"/>',
+ back:'<path d="M42 33.5a10.2 10.2 0 1 1-3.4-8.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M43.4 20.2l.6 8.8-8.6-1.6z"/>',
+ gem:'<path d="M25 22.5h14l5.5 7L32 44.5 19.5 29.5z"/><path d="M19.8 29.5h24.4M28.5 22.7l-2.6 6.8L32 44M35.5 22.7l2.6 6.8L32 44" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.3" stroke-linejoin="round"/>',
+ star:'<path d="M32 21.2L34.9 29L43.2 29.4L36.8 34.5L38.9 42.5L32 38L25.1 42.5L27.2 34.5L20.8 29.4L29.1 29Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
+ explore:'<circle cx="32" cy="32" r="11.2" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M37.6 26.4 34.2 34.2 26.4 37.6 29.8 29.8z"/><circle cx="32" cy="32" r="1.5" fill="#000" fill-opacity=".35"/>'
 };
 const ACHT=[null,["#f2b37c","#a8602e","#6e3a18"],["#f4f6fa","#a3adba","#4b5563"],["#ffe28a","#d29a06","#7a5200"],["#c8f6ff","#5cc8ea","#1e4a7a"]];
 let achN=0;
@@ -2085,29 +2126,33 @@ function achSVG(a,size,locked){
 }
 const MAING=["Pectoraux","Dos","Épaules","Biceps","Triceps","Jambes","Fessiers","Abdos"];
 /* progression affichée d'un succès */
-const achVal=(a,v)=>a.m==="ton"?f1n(Math.round(v/100)/10)+" t":a.m==="km"?f1n(Math.round(v*10)/10)+" km":a.m==="hold"||a.m==="cmax"?(a.m==="hold"?fsec(v):fmin(v)):["bench","squat","deadlift"].includes(a.m)?f1n(Math.round(v*100)/100)+"×":Math.floor(v).toLocaleString("fr-FR");
+const achVal=(a,v)=>a.m==="ton"||a.m==="st"?f1n(Math.round(v/100)/10)+" t":a.m==="km"||a.m==="kmx"?f1n(Math.round(v*10)/10)+" km":a.m==="hold"||a.m==="cmax"?(a.m==="hold"?fsec(v):fmin(v)):["bench","squat","deadlift"].includes(a.m)?f1n(Math.round(v*100)/100)+"×":a.m==="mtop"||a.m==="mall"?(v<0?"non classé":TIERS[Math.min(5,Math.floor(v))][0]):Math.floor(v).toLocaleString("fr-FR");
+const achOk=(X,a)=>["bench","squat","deadlift"].includes(a.m)?X.hasBW:a.m==="mtop"||a.m==="mall"?X.hasBW&&!!S.settings.sex:true;
 const fxp=v=>Math.round(v).toLocaleString("fr-FR").replace(/\u202f/g,"\u00a0");
 let xpMemo=null;
 function xpCalc(){
-  const sig=JSON.stringify([S.settings.current,wGoal(),S.settings.bw,S.ex.length,today(),S.sessions]);
+  const sig=JSON.stringify([S.settings.current,wGoal(),S.settings.bw,S.settings.sex,S.ex.length,today(),S.sessions]);
   if(xpMemo&&xpMemo.sig===sig)return xpMemo;
   const goal=wGoal(),L=sorted().reverse().filter(s=>s.id!==S.settings.current);
   const bE={},bB={},bH={},bC={},weeks={},per={},un={};let tot=0,curWk=null,streak=0;
-  const A={sess:0,streak:0,sets:0,ton:0,recs:0,km:0,cmax:0,hold:0,pull:0,bench:0,squat:0,deadlift:0,early:0,night:0,allg:0};
+  const A={sess:0,streak:0,sets:0,ton:0,recs:0,km:0,cmax:0,hold:0,pull:0,bench:0,squat:0,deadlift:0,early:0,night:0,allg:0,wkd:0,back:0,ss:0,st:0,rs:0,kmx:0,dips:0,ny:0,exn:0,mtop:-1,mall:-1};
+  const sex=S.settings.sex,mF={},exS=new Set();let prevD=null;
   for(const s of L){
     const wk=weekStart(s.date);
     if(wk!==curWk){curWk=wk;streak=0;let w=addDays(wk,-7);while(weeks[w]&&weeks[w].ok){streak++;w=addDays(w,-7)}}
-    let nS=0,cm=0,rec=0,ton=0,km=0,hm=0,pr=0;const lift={},grp=new Set();
+    let nS=0,cm=0,rec=0,ton=0,km=0,hm=0,pr=0,dp=0;const lift={},grp=new Set();
     for(const it of s.items||[]){
       const ws=WK(it.sets),ts=TE(it.sets);nS+=ws.length+ts.length;cm+=CE(it.sets).reduce((a,x)=>a+(x.min||0),0);
-      const exo=exById(it.ex);if(ws.length||ts.length)grp.add(exo.group);
+      const exo=exById(it.ex);if(ws.length||ts.length)grp.add(exo.group);if(ws.length||ts.length||CE(it.sets).length)exS.add(it.ex);
       for(const x of ws)if(x.w>0)ton+=x.w*(x.r||0);
       if(ts.length)hm=Math.max(hm,...ts.map(x=>x.s||0));
       if(CE(it.sets).length){const c=cOf(it,s.date);if(c)km+=c.km||0}
       const ak=ws.length?AN.keyFor(exo):null;
-      if(ak==="pullup")pr=Math.max(pr,...ws.map(x=>x.r||0));
+      if(ak==="pullup")pr=Math.max(pr,...ws.map(x=>x.r||0));if(ak==="dips")dp=Math.max(dp,...ws.map(x=>x.r||0));
       if(ak==="bench"||ak==="squat"||ak==="deadlift")lift[ak]=Math.max(lift[ak]||0,...ws.filter(x=>x.r>0).map(x=>x.w||0));
       if(it.noProg)continue;let r=false;const ex=it.ex;
+      if(sex&&ak&&!isCardio(exo)){const rp=ak==="pullup"||ak==="dips",bw=bwAt(s.date);if((STD[ak]||rp)&&bw>0){let v=0;for(const x of ws)if(x.r>0)v=Math.max(v,rkV(rp,x,bw));
+        if(v>0){const sc=rankScore(v,rkT(ak,exo,bw,sex)),d=AN.D[ak];for(const m of ((d&&(d.body||d)).p||[]))mF[m]=Math.max(mF[m]??0,sc)}}}
       if(ws.length){const e=Math.max(...ws.map(x=>e1rm(x.w,x.r)));if(bE[ex]>0&&e>bE[ex])r=true;bE[ex]=Math.max(bE[ex]||0,e);
         const b=bwOf(ws);if(b.bwr!=null){if(bB[ex]!=null&&b.bwr>bB[ex])r=true;bB[ex]=Math.max(bB[ex]??0,b.bwr)}}
       if(ts.length){const t=Math.max(...ts.map(x=>x.s||0)),w=Math.max(...ts.map(x=>x.w||0)),h=bH[ex];
@@ -2118,7 +2163,9 @@ function xpCalc(){
     const W=weeks[wk]||(weeks[wk]={days:new Set(),ok:false,xp:0,n:0});
     const b={base:XP.base,sets:Math.min(nS,XP.setCap)*XP.set,nS,cardio:Math.min(Math.floor(cm/5),XP.cCap)*XP.c5,cm,rec:rec*XP.rec,nR:rec};
     const raw=b.base+b.sets+b.cardio+b.rec,m=Math.min(XP.cap,streak*XP.step),bonus=Math.round(raw*m);
-    W.days.add(s.date);W.n++;let wb=0;if(!W.ok&&W.days.size>=goal){W.ok=true;wb=XP.week}
+    W.days.add(s.date);W.n++;A.wkd=Math.max(A.wkd,W.days.size);if(prevD&&s.date>=addDays(prevD,28))A.back=1;prevD=s.date;
+    A.ss=Math.max(A.ss,nS);A.st=Math.max(A.st,ton);A.rs=Math.max(A.rs,rec);A.kmx=Math.max(A.kmx,km);A.dips=Math.max(A.dips,dp);A.exn=exS.size;if(s.date.slice(5)==="01-01")A.ny=1;
+    if(sex){const gt=MG.map(([,ms])=>{let t=-1;for(const m of ms)if(mF[m]!=null)t=Math.max(t,Math.min(5,Math.floor(mF[m])));return t});A.mtop=Math.max(A.mtop,...gt);A.mall=Math.max(A.mall,Math.min(...gt))}let wb=0;if(!W.ok&&W.days.size>=goal){W.ok=true;wb=XP.week}
     A.sess++;A.sets+=nS;A.ton+=ton;A.recs+=rec;A.km+=km;A.cmax=Math.max(A.cmax,cm);A.hold=Math.max(A.hold,hm);A.pull=Math.max(A.pull,pr);
     A.streak=Math.max(A.streak,streak+(W.ok?1:0));
     const bw=bwAt(s.date);if(bw>0)for(const k in lift)A[k]=Math.max(A[k],lift[k]/bw);
@@ -2144,18 +2191,28 @@ function vLevel(){
     <p class="small mute" style="margin:8px 0 0">Semaine : ${W&&W.ok?"réussie":"pas encore de séance"}${X.streak?` · ${X.streak} semaine${X.streak>1?"s":""} réussie${X.streak>1?"s":""} d'affilée`:""}${X.mult?` · bonus régularité <b>+${Math.round(X.mult*100)} %</b>`:""}</p></div>`;
 }
 const achById=id=>ACH.find(a=>a.id===id);
-function achNext(X){return ACH.filter(a=>!X.un[a.id]&&(X.hasBW||!["bench","squat","deadlift"].includes(a.m))).map(a=>[a,Math.min(.999,(X.A[a.m]||0)/a.n)]).sort((p,q)=>q[1]-p[1])[0]}
+function achNext(X){return ACH.filter(a=>!X.un[a.id]&&achOk(X,a)).map(a=>[a,Math.max(0,Math.min(.999,(X.A[a.m]||0)/a.n))]).sort((p,q)=>q[1]-p[1])[0]}
+const ACHC=[["Régularité",["reg","streak","week","back"]],["Volume",["vol","ton"]],["Records",["rec"]],["Force",["force","gem"]],["Poids du corps et gainage",["pdc","hold"]],["Cardio",["car"]],["Moments et variété",["sun","moon","star","all","explore"]]];
+const achBtn=(a,X)=>{const u=X.un[a.id];return `<button class="achb" data-ach="${a.id}" aria-label="${esc(a.name)}${u?" : débloqué":" : à débloquer"}">${achSVG(a,40,!u)}</button>`};
 function vAch(){
   const X=xpCalc(),n=Object.keys(X.un).length,nx=achNext(X);
+  const last=ACH.filter(a=>X.un[a.id]).sort((a,b)=>X.un[b.id].date.localeCompare(X.un[a.id].date)||b.t-a.t).slice(0,8);
   return `<div class="card achc"><div class="row"><h2 class="sp">Succès</h2><span class="tag">${n} / ${ACH.length}</span></div>
     <div class="xpbar" role="img" aria-label="${n} succès débloqués sur ${ACH.length}"><i style="--w:${(n/ACH.length*100).toFixed(1)}%"></i></div>
-    <div class="achg">${ACH.map(a=>{const u=X.un[a.id];return `<button class="achb" data-ach="${a.id}" aria-label="${esc(a.name)}${u?" : débloqué":" : à débloquer"}">${achSVG(a,40,!u)}</button>`}).join("")}</div>
-    ${nx?`<p class="small" style="margin:10px 0 0">Prochain : <b>${esc(nx[0].name)}</b> <span class="mute">· ${esc(achVal(nx[0],X.A[nx[0].m]||0))} / ${esc(achVal(nx[0],nx[0].n))} · +${nx[0].xp} XP</span></p>`:""}</div>`;
+    ${last.length?`<p class="small mute" style="margin:12px 0 0">Derniers débloqués</p><div class="achg" style="margin-top:6px">${last.map(a=>achBtn(a,X)).join("")}</div>`:""}
+    ${nx?`<p class="small" style="margin:10px 0 0">Prochain : <b>${esc(nx[0].name)}</b> <span class="mute">· ${esc(achVal(nx[0],X.A[nx[0].m]||0))} / ${esc(achVal(nx[0],nx[0].n))} · +${nx[0].xp} XP</span></p>`:""}
+    <button class="wide" data-achall style="margin-top:12px">Voir les ${ACH.length} succès</button></div>`;
+}
+function showAchAll(){
+  const X=xpCalc(),n=Object.keys(X.un).length;
+  sheet(`<div class="row"><h2 class="sp">Succès</h2><span class="tag">${n} / ${ACH.length}</span><button class="ghost" data-x>Fermer</button></div>
+    ${ACHC.map(([t,fs])=>{const L=ACH.filter(a=>fs.includes(a.c));return `<div class="row achcat"><b class="sp">${t}</b><span class="small mute">${L.filter(a=>X.un[a.id]).length} / ${L.length}</span></div><div class="achg">${L.map(a=>achBtn(a,X)).join("")}</div>`}).join("")}`,(el,close)=>{
+    el.querySelector("[data-x]").onclick=close;el.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>showAch(b.dataset.ach))});
 }
 function showAch(id){
-  const X=xpCalc(),a=achById(id),u=X.un[a.id],v=X.A[a.m]||0,lift=["bench","squat","deadlift"].includes(a.m);
+  const X=xpCalc(),a=achById(id),u=X.un[a.id],v=X.A[a.m]||0,mus=a.m==="mtop"||a.m==="mall";
   sheet(`<div class="achd">${achSVG(a,104,!u)}<h2>${esc(a.name)}</h2><p class="mute" style="margin:2px 0 0">${esc(a.d)}</p><span class="tag" style="margin-top:10px">+${a.xp} XP</span>
-    ${u?`<p style="margin:12px 0 0"><b>Débloqué</b> le ${esc(fdate(u.date,{day:"numeric",month:"long",year:"numeric"}))}</p>`:lift&&!X.hasBW?`<p class="small mute" style="margin:12px 0 0">Indique ton poids de corps dans Progrès pour suivre ce succès.</p>`:`<div class="xpbar" style="width:100%;margin-top:14px"><i style="--w:${Math.min(100,v/a.n*100).toFixed(1)}%"></i></div><p class="small mute" style="margin:6px 0 0">${esc(achVal(a,v))} / ${esc(achVal(a,a.n))}</p>`}</div>
+    ${u?`<p style="margin:12px 0 0"><b>Débloqué</b> le ${esc(fdate(u.date,{day:"numeric",month:"long",year:"numeric"}))}</p>`:!achOk(X,a)?`<p class="small mute" style="margin:12px 0 0">${mus?"Indique ton poids de corps et tes repères (hommes ou femmes) dans la carte « Rangs par muscle » pour suivre ce succès.":"Indique ton poids de corps dans Progrès pour suivre ce succès."}</p>`:`<div class="xpbar" style="width:100%;margin-top:14px"><i style="--w:${Math.max(0,Math.min(100,v/a.n*100)).toFixed(1)}%"></i></div><p class="small mute" style="margin:6px 0 0">${esc(achVal(a,v))} / ${esc(achVal(a,a.n))}</p>`}</div>
     <button class="pri wide" data-x style="margin-top:16px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close});
 }
 function showXpHelp(){
@@ -2226,10 +2283,26 @@ function lbRecs(){const out=[];for(const [k] of LBK){let best=null;
 function lbPayload(){const X=xpCalc(),L=S.settings.lb,now=weekStart(today()),W=X.weeks[now];
   return{p_id:L.id,p_secret:L.secret,p_pseudo:L.pseudo,p_level:X.lv,p_rank:rankL(X.lv),p_xp:Math.round(X.tot),p_week_start:now,p_week_xp:Math.round(W?W.xp:0),
     p_streak:X.streak,p_sessions:X.A.sess,p_achievements:Object.keys(X.un).length,p_records:L.recs===false?[]:lbRecs()}}
+function lbLast(){
+  const s=sorted().find(x=>x.id!==S.settings.current&&(x.items||[]).some(i=>WK(i.sets).length||TE(i.sets).length||CE(i.sets).length));if(!s)return null;
+  const x=[];let nS=0,vol=0,km=0;
+  for(const it of s.items||[]){const e=exById(it.ex),ws=WK(it.sets),ts=TE(it.sets),cs=CE(it.sets),n=String(e.name||"").slice(0,40);
+    if(ws.length){nS+=ws.length;vol+=ws.reduce((a,y)=>a+(y.w>0?y.w*(y.r||0):0),0);const sc=y=>y.w>0?1e4+e1rm(y.w,y.r):(y.r||0),top=ws.reduce((a,y)=>sc(y)>sc(a)?y:a);
+      x.push({n,s:ws.length,w:Math.round((top.w||0)*10)/10,r:top.r||0})}
+    else if(ts.length){nS+=ts.length;x.push({n,s:ts.length,t:Math.max(...ts.map(y=>y.s||0)),w:Math.max(0,...ts.map(y=>y.w||0))})}
+    else if(cs.length){const c=cOf(it,s.date),k=c&&c.km?Math.round(c.km*10)/10:0;km+=k;x.push({n,m:Math.round(cs.reduce((a,y)=>a+(y.min||0),0)),km:k})}}
+  const cm=Math.round(cMin(s)),el=s.start&&s.end?Math.round((new Date(s.end)-new Date(s.start))/6e4):null,dur=!nS&&cm?cm:el!=null&&el<600?Math.max(el,cm):cm||0;
+  return{d:s.date,n:String(s.name||"").slice(0,40),dur,s:nS,v:Math.round(vol),km:Math.round(km*10)/10,x:x.slice(0,12)}}
+function lbMus(){const R=ranks();if(!R||!R.n)return null;const f={};for(const k in R.fine)f[k]=R.fine[k].tier;
+  return{g:R.grp.map(([g,x])=>[g,x?x.tier:-1]),f,a:Math.round(R.avg*100)/100,n:R.n}}
+function lbProfile(){const L=S.settings.lb,o={v:1},m=lbMus();if(m)o.m=m;if(L.last!==false){const l=lbLast();if(l)o.l=l}return o}
 async function lbCall(fn,body){const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:lbH(),body:JSON.stringify(body)});
   if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error(m||("HTTP "+r.status))}}
-async function lbPush(force){const L=S.settings.lb;if(!lbOn()||!L||!L.id)return;const b=lbPayload(),sig=JSON.stringify(b);if(!force&&sig===LBS.pushed)return;
-  try{await lbCall("upsert_player",b);LBS.pushed=sig;LBS.at=0}catch(e){LBS.err="Envoi impossible : "+e.message}}
+async function lbPush(force){const L=S.settings.lb;if(!lbOn()||!L||!L.id)return;const b=lbPayload(),pf=lbProfile(),sig=JSON.stringify([b,pf]);if(!force&&sig===LBS.pushed)return;
+  try{await lbCall("upsert_player",b)}catch(e){LBS.err="Envoi impossible : "+e.message;return}
+  /* profil détaillé : ignoré tant que le serveur n'a pas la mise à jour */
+  try{await lbCall("set_profile",{p_id:L.id,p_secret:L.secret,p_profile:pf})}catch(e){}
+  LBS.pushed=sig;LBS.at=0}
 async function lbFetch(){if(LBS.busy)return;LBS.busy=true;
   try{const r=await fetch(SB.url.replace(/\/$/,"")+"/rest/v1/leaderboard?select=*&order=xp.desc&limit=200",{headers:lbH()});if(!r.ok)throw new Error("HTTP "+r.status);
     LBS.list=await r.json();LBS.at=Date.now();LBS.err=null}catch(e){LBS.err="Classement indisponible pour l'instant (réseau ?)."}finally{LBS.busy=false}}
@@ -2239,9 +2312,10 @@ const lbFmt=(t,v)=>t==="streak"?v+" sem.":fxp(v)+" XP";
 function lbCardHTML(){
   const L=S.settings.lb;
   if(!L||!L.id)return `<div class="row"><h2 class="sp">Classement</h2></div>
-    <p class="small mute" style="margin:4px 0 10px">Compare-toi à tes amis qui ont l'appli. Tu choisis un pseudo ; seuls ton niveau, ton rang, tes XP, ta régularité, ton nombre de séances et de succès sont partagés, plus tes meilleures séries au développé couché, squat, soulevé de terre et tractions si tu le veux.</p>
+    <p class="small mute" style="margin:4px 0 10px">Compare-toi à tes amis qui ont l'appli. Tu choisis un pseudo ; seuls ton niveau, ton rang, tes XP, ta régularité, ton nombre de séances et de succès et tes rangs par muscle sont partagés, plus, si tu le veux, tes meilleures séries au développé couché, squat, soulevé de terre et tractions, et ta dernière séance.</p>
     <input id="lbp" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname" aria-label="Pseudo">
     <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lbr" checked style="width:auto;min-height:0"> Partager mes meilleures séries</label>
+    <label class="row small" style="gap:8px;margin-top:8px"><input type="checkbox" id="lbls" checked style="width:auto;min-height:0"> Montrer ma dernière séance</label>
     <button class="pri wide" id="lbj" style="margin-top:12px">Rejoindre le classement</button>`;
   const rows=lbRows(),T=[["week","Semaine"],["xp","Niveau"],["streak","Régularité"]];
   return `<div class="row"><h2 class="sp">Classement</h2><button class="ghost" id="lbm" aria-label="Options du classement">Options</button></div>
@@ -2253,22 +2327,45 @@ function lbCardHTML(){
 }
 function vLb(){return lbOn()?`<div class="card" id="lbc">${lbCardHTML()}</div>`:""}
 function lbRefresh(){const c=document.getElementById("lbc");if(c){c.innerHTML=lbCardHTML();bindLb(c)}}
-function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const lbl=Object.fromEntries(LBK);
+const lbInt=(v,lo,hi)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):null};
+function lbMusHTML(m){
+  if(!m||!Array.isArray(m.g))return"";const f=m.f&&typeof m.f==="object"?m.f:{},gi=lbInt(Math.floor(+m.a||0),0,5),n=lbInt(m.n,0,99)||0;
+  const defs=v=>TIERS.map((t,i)=>`<linearGradient id="pk${i}${v}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[1]}"/><stop offset=".48" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[3]}"/></linearGradient>`).join("");
+  const fill=v=>k=>{const t=Object.prototype.hasOwnProperty.call(f,k)?lbInt(f[k],-1,5):null;return t!=null&&t>=0?`url(#pk${t}${v})`:null};
+  return `<h2 style="margin:18px 0 6px;font-size:18px">Rangs par muscle</h2>
+    ${n?`<div class="rkTop"><span class="rkGem" style="--tg:${tg(gi)}"></span><div><div class="eyebrow">Rang global</div><b>${TIERS[gi][0]}</b><small>moyenne de ${n} groupe${n>1?"s":""} classé${n>1?"s":""}</small></div></div>`:""}
+    <div class="heatmap rkmap lbmap"><figure>${BODY.fig("front",fill("f"),defs("f"))}<figcaption>Face</figcaption></figure><figure>${BODY.fig("back",fill("b"),defs("b"))}<figcaption>Dos</figcaption></figure></div>
+    <div class="lbmg">${m.g.filter(x=>Array.isArray(x)&&typeof x[0]==="string").slice(0,12).map(([g,t])=>{t=lbInt(t,-1,5);return `<span>${esc(g.slice(0,20))}</span>${t!=null&&t>=0?tierBadge(t):`<span class="tier none">—</span>`}`}).join("")}</div>`}
+function lbLastHTML(l){
+  if(!l||typeof l!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(l.d||""))return"";
+  const d=l.d===today()?"Aujourd'hui":l.d===addDays(today(),-1)?"Hier":fdate(l.d,{weekday:"long",day:"numeric",month:"long"}),dur=lbInt(l.dur,0,6000),nS=lbInt(l.s,0,999)||0,vol=lbInt(l.v,0,1e7)||0,km=Math.max(0,+l.km||0);
+  const line=o=>{if(o.m!=null||o.km!=null&&o.s==null)return[(lbInt(o.m,0,6000)?fmin(lbInt(o.m,0,6000)):""),(+o.km>0?f1n(Math.round(+o.km*10)/10)+" km":"")].filter(Boolean).join(" · ")||"cardio";
+    const n=lbInt(o.s,0,99)||0,pre=n+" série"+(n>1?"s":"");
+    if(o.t!=null)return pre+" · "+fsec(lbInt(o.t,0,36000)||0)+(+o.w>0?" +"+fw(+o.w)+" "+U():"");
+    return pre+" · "+(+o.w>0?fw(+o.w)+" "+U()+" × "+(lbInt(o.r,0,999)||0):(lbInt(o.r,0,999)||0)+" reps")};
+  const X=Array.isArray(l.x)?l.x.filter(o=>o&&typeof o==="object"&&typeof o.n==="string").slice(0,12):[];
+  return `<h2 style="margin:18px 0 2px;font-size:18px">Dernière séance</h2><p class="small mute" style="margin:0">${esc(d)}${l.n?" · "+esc(String(l.n).slice(0,40)):""}</p>
+    <div class="kpis" style="margin-top:10px"><div><b>${dur?esc(fmin(dur)):"—"}</b><span>durée</span></div><div><b>${nS}</b><span>séries</span></div>${vol||!km?`<div><b>${esc(Math.round(toU(vol)).toLocaleString("fr-FR"))}</b><span>volume (${esc(U())})</span></div>`:`<div><b>${esc(f1n(Math.round(km*10)/10))}</b><span>km</span></div>`}</div>
+    ${X.length?`<ul class="list small" style="margin-top:6px">${X.map(o=>`<li class="row" style="padding:8px 0;gap:10px"><span class="sp">${esc(o.n.slice(0,40))}</span><b style="text-align:right">${esc(line(o))}</b></li>`).join("")}</ul>`:""}`}
+function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const lbl=Object.fromEntries(LBK),pf=p.profile&&typeof p.profile==="object"?p.profile:{};
   sheet(`<div class="achd">${rankSVG(Math.max(0,RANKS.findIndex(r=>r[1]===p.rank)),96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
     <div class="kpis" style="margin-top:14px"><div><b>${esc(fxp(+p.xp||0))}</b><span>XP</span></div><div><b>${+p.streak||0}</b><span>sem. d'affilée</span></div><div><b>${+p.sessions||0}</b><span>séances</span></div></div>
     <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} succès débloqués</p>
-    ${Array.isArray(p.records)&&p.records.length?`<h2 style="margin:14px 0 6px;font-size:18px">Meilleures séries</h2><ul class="list small">${p.records.filter(r=>r&&lbl[r.k]).map(r=>`<li class="row" style="padding:8px 0"><span class="sp">${esc(lbl[r.k])}</span><b>${r.k==="pullup"&&!(+r.w>0)?(+r.r||0)+" reps":esc(fw(+r.w||0))+" "+esc(U())+" × "+(+r.r||0)}</b></li>`).join("")}</ul>`:""}
+    ${lbLastHTML(pf.l)}
+    ${lbMusHTML(pf.m)}
+    ${Array.isArray(p.records)&&p.records.length?`<h2 style="margin:18px 0 6px;font-size:18px">Meilleures séries</h2><ul class="list small">${p.records.filter(r=>r&&lbl[r.k]).map(r=>`<li class="row" style="padding:8px 0"><span class="sp">${esc(lbl[r.k])}</span><b>${r.k==="pullup"&&!(+r.w>0)?(+r.r||0)+" reps":esc(fw(+r.w||0))+" "+esc(U())+" × "+(+r.r||0)}</b></li>`).join("")}</ul>`:""}
     <button class="pri wide" data-x style="margin-top:16px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close})}
 function lbOptions(){const L=S.settings.lb;
   sheet(`<div class="row"><h2 class="sp">Classement</h2><button class="ghost" data-x>Fermer</button></div>
     <label class="small mute" for="lbp2" style="display:block;margin-top:10px">Pseudo</label><input id="lbp2" maxlength="24" value="${esc(L.pseudo)}">
     <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lbr2" ${L.recs===false?"":"checked"} style="width:auto;min-height:0"> Partager mes meilleures séries</label>
+    <label class="row small" style="gap:8px;margin-top:8px"><input type="checkbox" id="lbls2" ${L.last===false?"":"checked"} style="width:auto;min-height:0"> Montrer ma dernière séance</label>
     <button class="pri wide" id="lbsv" style="margin-top:12px">Enregistrer</button>
     <button class="wide" id="lbq" style="margin-top:8px">Quitter le classement</button>
     <p class="small mute" style="margin:10px 0 0">Quitter efface ton profil du serveur.</p>`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;
     el.querySelector("#lbsv").onclick=async()=>{const v=el.querySelector("#lbp2").value.trim();if(v.length<2){toast("Choisis un pseudo d'au moins 2 caractères.");return}
-      L.pseudo=v;L.recs=el.querySelector("#lbr2").checked;persist("settings");close();await lbPush(true);await lbFetch();lbRefresh();toast("Profil mis à jour.")};
+      L.pseudo=v;L.recs=el.querySelector("#lbr2").checked;L.last=el.querySelector("#lbls2").checked;persist("settings");close();await lbPush(true);await lbFetch();lbRefresh();toast("Profil mis à jour.")};
     el.querySelector("#lbq").onclick=async()=>{if(!await ask("Quitter le classement et effacer ton profil du serveur ?"))return;
       try{await lbCall("delete_player",{p_id:L.id,p_secret:L.secret})}catch(e){toast("Suppression impossible : "+e.message);return}
       S.settings.lb=null;persist("settings");LBS.list=null;LBS.pushed="";close();render();toast("Tu as quitté le classement.")}})}
@@ -2276,7 +2373,7 @@ function bindLb(c){
   const j=c.querySelector("#lbj");if(j)j.onclick=async()=>{const v=c.querySelector("#lbp").value.trim();if(v.length<2){toast("Choisis un pseudo d'au moins 2 caractères.");return}
     const r=new Uint8Array(24);crypto.getRandomValues(r);
     S.settings.lb={id:crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,ch=>(ch^crypto.getRandomValues(new Uint8Array(1))[0]&15>>ch/4).toString(16)),
-      secret:btoa(String.fromCharCode(...r)).replace(/[+/=]/g,"x"),pseudo:v,recs:c.querySelector("#lbr").checked};
+      secret:btoa(String.fromCharCode(...r)).replace(/[+/=]/g,"x"),pseudo:v,recs:c.querySelector("#lbr").checked,last:c.querySelector("#lbls").checked};
     persist("settings");j.disabled=true;j.textContent="Connexion…";await lbPush(true);
     if(LBS.err){toast(LBS.err);S.settings.lb=null;persist("settings");lbRefresh();return}
     await lbFetch();lbRefresh();toast("Bienvenue dans le classement !")};
@@ -2578,14 +2675,16 @@ const stdKey=(k,e)=>{const n=String(e.name||"").toLowerCase().normalize("NFD").r
 const bwNow=()=>{const L=(S.settings.bw||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));return L.length?L.at(-1).w:0};
 const stdAt=(rows,bw,base)=>{const x=Math.max(-1,Math.min(rows.length,(bw-base)/10)),i=Math.max(0,Math.min(rows.length-2,Math.floor(x))),k=x-i;return rows[i].map((v,j)=>v+(rows[i+1][j]-v)*k)};
 const thr=s=>[s[0],s[1],s[2],(s[2]+s[3])/2,s[3]];
+const rkV=(reps,x,bw)=>reps?30*((bw+(x.w||0))*(1+x.r/30)/bw-1):x.w>0?x.w*(1+Math.min(x.r,12)/30):0;
+const rkT=(k,e,bw,sex)=>{if(k==="pullup"||k==="dips")return thr(stdAt(STDR[sex][k],bw,sex==="f"?50:60));const m=stdAt(STD[stdKey(k,e)],bw,60),f=sex==="f"?(LOWER.has(k)?FEM.low:FEM.up):[1,1,1,1];return thr(m.map((v,j)=>v*f[j]))};
 const rankScore=(v,T)=>{if(v<T[0])return Math.max(0,v/T[0]);for(let i=0;i<4;i++)if(v<T[i+1])return i+1+(v-T[i])/(T[i+1]-T[i]);return 5};
 function ranks(){
   const bw=bwNow(),sex=S.settings.sex;if(!bw||!sex)return null;const byEx=[];
   for(const e of S.ex){const k=isCardio(e)?null:AN.keyFor(e),reps=k==="pullup"||k==="dips";if(!k||!(STD[k]||reps))continue;let best=null;
     for(const s of Object.values(S.sessions))for(const it of s.items||[]){if(it.ex!==e.id||it.noProg)continue;
-      for(const x of WK(it.sets)){if(!(x.r>0))continue;const v=reps?30*((bw+(x.w||0))*(1+x.r/30)/bw-1):x.w>0?x.w*(1+Math.min(x.r,12)/30):0;if(!(v>0))continue;if(!best||v>best.v)best={v,w:x.w,r:x.r,date:s.date}}}
+      for(const x of WK(it.sets)){if(!(x.r>0))continue;const v=rkV(reps,x,bw);if(!(v>0))continue;if(!best||v>best.v)best={v,w:x.w,r:x.r,date:s.date}}}
     if(!best)continue;
-    const sk=stdKey(k,e);let T;if(reps)T=thr(stdAt(STDR[sex][k],bw,sex==="f"?50:60));else{const m=stdAt(STD[sk],bw,60),f=sex==="f"?(LOWER.has(k)?FEM.low:FEM.up):[1,1,1,1];T=thr(m.map((v,j)=>v*f[j]))}
+    const sk=stdKey(k,e),T=rkT(k,e,bw,sex);
     const sc=rankScore(best.v,T),tier=Math.min(5,Math.floor(sc)),d=AN.D[k],b=d.body||d;
     byEx.push({e,k,reps,db:sk.endsWith("Db"),best,sc,tier,next:tier<5?T[tier]:null,P:b.p||[]})}
   const fine={};for(const x of byEx)for(const m of x.P)if(!fine[m]||x.sc>fine[m].sc)fine[m]=x;
@@ -2724,6 +2823,7 @@ function bindProgres(){
   V.querySelectorAll("[data-bwd]").forEach(b=>b.onclick=()=>{S.settings.bw=(S.settings.bw||[]).filter(x=>x.d!==b.dataset.bwd);persist("settings");render()});
   const xh=V.querySelector("[data-xph]");if(xh)xh.onclick=showXpHelp;
   V.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>showAch(b.dataset.ach));
+  const aa=V.querySelector("[data-achall]");if(aa)aa.onclick=showAchAll;
   lbSync();
   const sel=V.querySelector("#pex");if(!sel)return;
   sel.onchange=()=>{progEx=sel.value;render()};
