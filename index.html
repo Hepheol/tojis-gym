@@ -845,7 +845,19 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 #lvb:empty,body.resting #lvb{display:none}
 .lvc .lvtop{display:flex;align-items:center;gap:12px}
 .lvc .lvtop .sp{min-width:0}.lvc h2{margin-top:2px}
-.lvn{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:var(--grad);color:var(--onac,#fff);font:800 23px/1 var(--f-d,"Barlow Condensed",sans-serif);letter-spacing:-.03em;text-decoration:none;box-shadow:0 10px 24px -12px var(--glow,#0006)}
+.lvn{flex:none;display:grid;place-items:center;width:58px;height:58px}
+.rk6{filter:drop-shadow(0 0 5px #ff6b4a77)}.rk7{filter:drop-shadow(0 0 6px #e879f988);animation:rkglow7 2.6s ease-in-out infinite}.rk8{filter:drop-shadow(0 0 7px #ffd54a99);animation:rkglow8 2.2s ease-in-out infinite}
+@keyframes rkglow7{50%{filter:drop-shadow(0 0 11px #e879f9cc)}}@keyframes rkglow8{50%{filter:drop-shadow(0 0 14px #ffd54add)}}
+.rksp{transform-box:fill-box;transform-origin:center;animation:rktw 1.9s ease-in-out infinite}
+@keyframes rktw{0%,100%{opacity:.15;transform:scale(.45)}50%{opacity:1;transform:scale(1)}}
+#lvb{display:inline-flex;align-items:center;gap:5px;padding-left:5px}#lvb .rk{flex:none;filter:none;animation:none}
+@media (max-width:400px){#lvb .lvbt{display:none}}
+.xptag{display:inline-flex;align-items:center;gap:5px}.xptag .rk{filter:none;animation:none}
+.lvup{display:flex;align-items:center;gap:10px}
+.rkgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rkgal>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:14px;background:var(--soft);font-size:13px;text-align:center}
+.rkgal>div span{color:var(--mute);font-size:12px}.rkgal>div.on{box-shadow:inset 0 0 0 2px var(--red)}
+@media (prefers-reduced-motion:reduce){.rk7,.rk8,.rksp{animation:none}}
 .lvc .ghost{font-size:13px;padding-inline:6px;align-self:flex-start}
 .xpbar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:12px}
 .xpbar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--grad)}
@@ -1958,14 +1970,47 @@ function reorder(cur,id){
 /* ---------- expérience et niveaux ----------
    Tout est recalculé depuis l'historique (rien n'est stocké à part) : supprimer une séance retire ses XP.
    Séance terminée +100 · série de travail ou tenue +10 (25 max par séance) · cardio +10 par 5 min (1 h max)
-   · record battu +50 par exercice · semaine réussie (3 séances sur des jours différents, règle fixe) +150
+   · record battu +50 par exercice · semaine réussie (au moins 1 séance, règle fixe) +150
    · semaines réussies d'affilée : +10 % par semaine sur les XP des séances, jusqu'à +50 %. */
 const XP={base:100,set:10,setCap:25,c5:10,cCap:12,rec:50,week:150,step:.1,cap:.5};
-const wGoal=()=>3;
+const wGoal=()=>1;
 const lvlXP=n=>n<=1?0:Math.round(350*Math.pow(n-1,1.55)/50)*50;
 const lvlOf=x=>{let n=1;while(lvlXP(n+1)<=x)n++;return n};
-const LVT=[[1,"Débutant"],[5,"Habitué"],[10,"Régulier"],[20,"Solide"],[30,"Costaud"],[40,"Machine"],[50,"Légende de la salle"]];
-const lvlName=n=>LVT.filter(t=>n>=t[0]).at(-1)[1];
+/* emblèmes des rangs, de F (simple) à SSS (le plus travaillé) — dessins originaux */
+const RANKS=[[1,"F"],[5,"E"],[10,"D"],[15,"C"],[20,"B"],[25,"A"],[30,"S"],[40,"SS"],[50,"SSS"]];
+let rkN=0;
+function rankSVG(i,size,cls=""){
+  const u="rg"+(++rkN),L=RANKS[i][1];
+  const sh="M32 8 L51 14.5 V31 C51 43.5 43 52 32 56.5 C21 52 13 43.5 13 31 V14.5 Z";
+  const shIn="M32 12.5 L47 17.6 V31 C47 41.4 40.6 48.4 32 52.2 C23.4 48.4 17 41.4 17 31 V17.6 Z";
+  const hex="M32 6 L54 18.5 V45.5 L32 58 L10 45.5 V18.5 Z",hexIn="M32 11 L49.5 21 V43 L32 53 L14.5 43 V21 Z";
+  const star=(n,R,r,cx=32,cy=32,rot=-90)=>{let p=[];for(let k=0;k<n*2;k++){const a=(rot+k*180/n)*Math.PI/180,q=k%2?r:R;p.push((cx+Math.cos(a)*q).toFixed(1)+" "+(cy+Math.sin(a)*q).toFixed(1))}return"M"+p.join(" L")+"Z"};
+  const lg=(id,a,b,c)=>`<linearGradient id="${u+id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c?`<stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>`:`<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
+  const wing=(c1,c2,big)=>{const w=`<g fill="url(#${u}w)" stroke="${c2}" stroke-width=".8" stroke-linejoin="round">
+      <path d="M15 22 C9 21 4 17 1.5 11 C6 13.5 10.5 14.5 15 14.5 Z"/>
+      <path d="M14.5 30 C8 30 3 27 0 21.5 C5 23.5 9.5 24 14.5 23.5 Z"/>
+      <path d="M15 38 C9 38.5 4.5 36.5 2 32 C6 33 10 33 15 31.5 Z"/>${big?`<path d="M16.5 45 C11.5 46 7 45 4.5 41.5 C8 42 12 41.5 16 39 Z"/>`:""}</g>`;return w+`<g transform="translate(64 0) scale(-1 1)">${w}</g>`};
+  const crown=(gem)=>`<g transform="translate(0 -1)"><path d="M21 13 L23 4.5 L27.5 9.5 L32 2.5 L36.5 9.5 L41 4.5 L43 13 Z" fill="url(#${u}g)" stroke="#8a5a00" stroke-width="1" stroke-linejoin="round"/>${gem?`<circle cx="32" cy="9.6" r="1.7" fill="#ff4d8d"/><circle cx="25.5" cy="10.8" r="1.2" fill="#22d3ee"/><circle cx="38.5" cy="10.8" r="1.2" fill="#22d3ee"/>`:""}</g>`;
+  const txt=(fill="#fff",stroke="#0006",y=0)=>{const fs=L.length===3?15:L.length===2?19:23;return `<text x="32" y="${(33.5+fs*.35+y).toFixed(1)}" text-anchor="middle" style="font-family:var(--f-d,'Inter Tight',system-ui,sans-serif)" font-weight="800" font-size="${fs}" letter-spacing="${L.length>1?-.5:0}" fill="${fill}" stroke="${stroke}" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${L}</text>`};
+  const spark=(x,y,r,d)=>`<path class="rksp" style="animation-delay:${d}s" d="${star(4,r,r*.28,x,y,0)}" fill="#fff"/>`;
+  let defs="",g="";
+  switch(i){
+    case 0:g=`<circle cx="32" cy="32" r="22" fill="#7d838c" stroke="#555b63" stroke-width="2.5"/>`+txt("#f1f2f4","#0000");break;
+    case 1:defs=lg("a","#86d07f","#3d8b43");g=`<circle cx="32" cy="32" r="27" fill="none" stroke="#3d8b43" stroke-width="2" stroke-dasharray="3 3.2"/><circle cx="32" cy="32" r="22" fill="url(#${u}a)" stroke="#2f6e34" stroke-width="2"/>`+txt();break;
+    case 2:defs=lg("a","#5fd0d4","#167c88");g=`<path d="${sh}" fill="url(#${u}a)" stroke="#0f5f69" stroke-width="2.2" stroke-linejoin="round"/>`+txt("#fff","#0005",-1);break;
+    case 3:defs=lg("a","#7cb6ff","#1e4fd0");g=`<path d="${sh}" fill="url(#${u}a)" stroke="#173a9c" stroke-width="2.2" stroke-linejoin="round"/><path d="${shIn}" fill="none" stroke="#ffffff70" stroke-width="1.3"/><circle cx="19.5" cy="19" r="1.4" fill="#ffffffb0"/><circle cx="44.5" cy="19" r="1.4" fill="#ffffffb0"/>`+txt("#fff","#0005",-1);break;
+    case 4:defs=lg("a","#c4b0ff","#6a2bd6");g=`<path d="${hex}" fill="url(#${u}a)" stroke="#4c1d95" stroke-width="2.2" stroke-linejoin="round"/><path d="${hexIn}" fill="none" stroke="#ffffff80" stroke-width="1.3"/><path d="M24 46 L32 50.5 L40 46" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14.5 L32 10 L40 14.5" fill="none" stroke="#ffffffa0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`+txt("#fff","#0005",-1);break;
+    case 5:defs=lg("a","#ffe48a","#e08a00")+lg("b","#ffd24d","#b45309");g=`<path d="${star(12,31,24)}" fill="url(#${u}b)" opacity=".9"/><path d="${sh}" fill="url(#${u}a)" stroke="#9a4a05" stroke-width="2.2" stroke-linejoin="round"/><path d="${shIn}" fill="none" stroke="#fff8" stroke-width="1.3"/>`+txt("#fff","#7a3b00",-1);break;
+    case 6:defs=lg("a","#ff7a6b","#b3121f")+lg("w","#fff6d6","#f2c14e")+lg("g","#ffe9a3","#d99a00");g=wing(0,"#b7791f")+`<path d="${sh}" transform="translate(32 32) scale(.9) translate(-32 -32)" fill="url(#${u}a)" stroke="url(#${u}g)" stroke-width="2.6" stroke-linejoin="round"/>`+txt("#fff","#6b0010",-1);break;
+    case 7:defs=lg("a","#ff7ac6","#a21caf","#5b21b6")+lg("w","#ffffff","#c9b6ff")+lg("g","#fff0b3","#e0a100");g=wing(0,"#7c3aed",1)+`<g transform="translate(32 34) scale(.86) translate(-32 -32)"><path d="${sh}" fill="url(#${u}a)" stroke="url(#${u}g)" stroke-width="2.8" stroke-linejoin="round"/><path d="${shIn}" fill="none" stroke="#fff7" stroke-width="1.2"/></g>`+crown(0)+txt("#fff","#3b0764",1);break;
+    case 8:defs=lg("a","#22d3ee","#a855f7","#f43f5e")+lg("w","#ffffff","#ffd7f3")+lg("g","#fff4c2","#f0b400")+`<radialGradient id="${u}r"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffb800" stop-opacity="0"/></radialGradient>`;
+      g=`<circle cx="32" cy="33" r="31" fill="url(#${u}r)"/><path d="${star(16,31.5,20,32,33)}" fill="#ffd54a" opacity=".55"/>`+wing(0,"#c026d3",1)+`<g transform="translate(32 34) scale(.86) translate(-32 -32)"><path d="${sh}" fill="url(#${u}a)" stroke="url(#${u}g)" stroke-width="3" stroke-linejoin="round"/><path d="${shIn}" fill="none" stroke="#fff9" stroke-width="1.2"/></g>`+crown(1)+txt("#fff","#3b0764",1)+spark(8,8,4,0)+spark(57,15,3.2,.6)+spark(55,56,3.6,1.1)+spark(7,52,2.8,1.6);break;
+  }
+  return `<svg class="rk rk${i} ${cls}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${defs?`<defs>${defs}</defs>`:""}${g}</svg>`;
+}
+const rankIdx=n=>RANKS.reduce((a,r,i)=>n>=r[0]?i:a,0);
+const rankL=n=>RANKS[rankIdx(n)][1];
+const lvlName=n=>"Rang "+rankL(n);
 const fxp=v=>Math.round(v).toLocaleString("fr-FR");
 let xpMemo=null;
 function xpCalc(){
@@ -2002,18 +2047,18 @@ function xpCalc(){
 function vLevel(){
   const X=xpCalc(),now=weekStart(today()),W=X.weeks[now],days=W?W.days.size:0;
   const wk=[...Array(8)].map((_,i)=>{const d=addDays(now,-7*(7-i));return[d,X.weeks[d]]}),mx=Math.max(1,...wk.map(([,w])=>w?w.xp:0));
-  return `<div class="card lvc"><div class="lvtop"><a class="lvn" href="#progres" aria-hidden="true">${X.lv}</a><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" id="xphelp">Comment ça marche ?</button></div>
+  return `<div class="card lvc"><div class="lvtop"><span class="lvn">${rankSVG(rankIdx(X.lv),58)}</span><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" id="xphelp">Comment ça marche ?</button></div>
     <div class="xpbar" role="img" aria-label="${Math.round(X.p*100)} % vers le niveau ${X.lv+1}"><i style="--w:${(X.p*100).toFixed(1)}%"></i></div>
     <div class="row small xpl"><span class="sp">${fxp(X.tot-X.a)} / ${fxp(X.z-X.a)} XP</span><span class="mute">encore ${fxp(X.z-X.tot)} XP pour le niveau ${X.lv+1}</span></div>
     <div class="xpw" role="img" aria-label="XP des 8 dernières semaines">${wk.map(([d,w],i)=>`<i class="${w&&w.ok?"ok":""}${i===7?" now":""}" style="height:${Math.max(6,Math.round((w?w.xp:0)/mx*100))}%" title="Semaine du ${esc(fdate(d,{day:"numeric",month:"short"}))} : ${w?fxp(w.xp):0} XP"></i>`).join("")}</div>
     <div class="row small xpl"><span class="sp mute">8 dernières semaines</span><span>cette semaine <b>+${fxp(W?W.xp:0)} XP</b></span></div>
-    <p class="small mute" style="margin:8px 0 0">Semaine : ${Math.min(days,X.goal)}/${X.goal} séances${W&&W.ok?" · réussie":""}${X.streak?` · ${X.streak} semaine${X.streak>1?"s":""} réussie${X.streak>1?"s":""} d'affilée`:""}${X.mult?` · bonus régularité <b>+${Math.round(X.mult*100)} %</b>`:""}</p></div>`;
+    <p class="small mute" style="margin:8px 0 0">Semaine : ${W&&W.ok?"réussie":"pas encore de séance"}${X.streak?` · ${X.streak} semaine${X.streak>1?"s":""} réussie${X.streak>1?"s":""} d'affilée`:""}${X.mult?` · bonus régularité <b>+${Math.round(X.mult*100)} %</b>`:""}</p></div>`;
 }
 function showXpHelp(){
-  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie (3 séances sur des jours différents)",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`]];
+  const X=xpCalc(),L=[["Séance terminée",`+${XP.base}`],["Série de travail ou tenue",`+${XP.set} (${XP.setCap} max par séance)`],["Cardio",`+${XP.c5} par 5 min (1 h max)`],["Record battu",`+${XP.rec} par exercice`],["Semaine réussie (au moins 1 séance)",`+${XP.week}`],["Semaines réussies d'affilée",`+${Math.round(XP.step*100)} % par semaine, jusqu'à +${Math.round(XP.cap*100)} %`]];
   sheet(`<div class="row"><h2 class="sp">Expérience et niveaux</h2><button class="ghost" data-x>Fermer</button></div>
     <ul class="list small xph" style="margin-top:8px">${L.map(([a,b])=>`<li class="row" style="padding:8px 0"><span class="sp">${a}</span><b>${b}</b></li>`).join("")}</ul>
-    <h2 style="margin:16px 0 4px;font-size:18px">Les titres</h2><p class="small mute" style="margin:0">${LVT.map(([n,t])=>`Niv. ${n} : ${esc(t)}`).join(" · ")}</p>
+    <h2 style="margin:16px 0 8px;font-size:18px">Les rangs</h2><div class="rkgal">${RANKS.map(([n,l],i)=>`<div class="${i===rankIdx(X.lv)?"on":""}">${rankSVG(i,46)}<b>Rang ${l}</b><span>niv. ${n}</span></div>`).join("")}</div>
     <p class="small mute" style="margin:12px 0 0">Les semaines vont du lundi au dimanche. Les XP sont recalculés à partir de ton historique : modifier ou supprimer une séance met ton niveau à jour.</p>`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;});
 }
@@ -2021,9 +2066,9 @@ function xpBlock(id){
   const X=xpCalc(),e=X.per[id];if(!e)return"";
   const before=e.cum-e.xp,l0=lvlOf(before),l1=lvlOf(e.cum),pos=x=>{const l=lvlOf(x),a=lvlXP(l);return(x-a)/(lvlXP(l+1)-a)*100};
   const parts=[`séance +${e.base}`,e.nS?`${e.nS} série${e.nS>1?"s":""} +${e.sets}`:"",e.cardio?`cardio +${e.cardio}`:"",e.nR?`${e.nR} record${e.nR>1?"s":""} +${e.rec}`:"",e.bonus?`régularité +${Math.round(e.mult*100)} % (+${e.bonus})`:"",e.week?`semaine réussie +${e.week}`:""].filter(Boolean);
-  return `<div class="xpsum"${l1>l0?' data-up="1"':""}><div class="row"><b class="xpg">+${fxp(e.xp)} XP</b><span class="sp"></span><span class="tag">Niveau ${l1} · ${esc(lvlName(l1))}</span></div>
+  return `<div class="xpsum"${l1>l0?' data-up="1"':""}><div class="row"><b class="xpg">+${fxp(e.xp)} XP</b><span class="sp"></span><span class="tag xptag">${rankSVG(rankIdx(l1),18)}Niveau ${l1} · ${esc(lvlName(l1))}</span></div>
     ${(()=>{const a=pos(before),z=l1>l0?100:Math.max(a+1.5,pos(e.cum));return `<div class="xpbar xpg2" role="img" aria-label="XP gagnés pendant la séance"><i class="xo" style="width:${a.toFixed(1)}%"></i><i class="xn" style="left:${a.toFixed(1)}%;--w:${(z-a).toFixed(1)}%"></i></div>`})()}
-    ${l1>l0?`<p class="lvup">Niveau ${l1} atteint${lvlName(l1)!==lvlName(l0)?` : tu passes ${esc(lvlName(l1))}`:""} !</p>`:""}
+    ${l1>l0?`<p class="lvup">${rankL(l1)!==rankL(l0)?`${rankSVG(rankIdx(l1),44)}<span>Niveau ${l1} atteint : tu passes au rang ${rankL(l1)} !</span>`:`<span>Niveau ${l1} atteint !</span>`}</p>`:""}
     <p class="small mute" style="margin:6px 0 0">${parts.join(" · ")}</p></div>`;
 }
 function summaryHTML(id){
@@ -2640,7 +2685,7 @@ function bindReglages(){
 /* ---------- routeur ---------- */
 const VIEWS={seance:["Séance",vSeance,bindSeance],historique:["Historique",vHistorique,bindHistorique],progres:["Progrès",vProgres,bindProgres],exercices:["Exercices",vExercices,bindExercices],reglages:["Réglages",vReglages,bindReglages]};
 let lastView=null,enterT=null;
-function lvBadge(){const b=document.getElementById("lvb");if(!b)return;const X=xpCalc();b.textContent="NIV "+X.lv;b.style.setProperty("--p",(X.p*100).toFixed(1)+"%");b.setAttribute("aria-label",`Niveau ${X.lv}, ${lvlName(X.lv)} : ${Math.round(X.p*100)} % vers le niveau ${X.lv+1}`)}
+function lvBadge(){const b=document.getElementById("lvb");if(!b)return;const X=xpCalc(),k=X.lv+"|"+rankIdx(X.lv);if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=rankSVG(rankIdx(X.lv),18)+`<span class="lvbt">NIV </span>${X.lv}`}b.style.setProperty("--p",(X.p*100).toFixed(1)+"%");b.setAttribute("aria-label",`Niveau ${X.lv}, ${lvlName(X.lv)} : ${Math.round(X.p*100)} % vers le niveau ${X.lv+1}`)}
 function render(){seedCardio();seedHold();
   applyLook();document.documentElement.style.zoom=S.settings.zoom||"";
   if(document.querySelector(".sheet"))return;
