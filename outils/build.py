@@ -49,9 +49,8 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith("tg-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&(res.ok||res.type==="opaque")){const c=res.clone();caches.open(V).then(x=>x.put(req,c))}return res};
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
-  // la page : d'abord le réseau (pour les mises à jour), la copie gardée si le réseau traîne ou manque
-  if(r.mode==="navigate"){e.respondWith(new Promise(ok=>{let done=false;const fb=()=>caches.match("index.html").then(c=>{if(!done&&c){done=true;ok(c)}});
-    const t=setTimeout(fb,3500);fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(res=>{clearTimeout(t);if(res.ok)put("index.html",res.clone());if(!done){done=true;ok(res)}}).catch(()=>{clearTimeout(t);fb().then(()=>{if(!done){done=true;ok(Response.error())}})})}));return}
+  // la page : la copie gardée tout de suite ; une nouvelle version arrive avec un nouveau sw.js, qui propose de recharger
+  if(r.mode==="navigate"){e.respondWith(caches.match("index.html").then(c=>c||fetch(r)));return}
   // module de lecture d'image : gardé à part, il ne change pas avec les versions de l'appli
   if(u.origin===location.origin&&u.pathname.includes("/ocr/")){e.respondWith(caches.open(OCR).then(c=>c.match(r).then(h=>h||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));return}
   // polices et fichiers de l'appli : la copie gardée d'abord

@@ -2157,7 +2157,7 @@ function parseP(txt,F){
       if(pre==="d+"){set("dp",v);return""}if(pre&&pre[0]==="i"){set("it",v);return""}if(pre){set("lvl",v);return""}
       if(!u){free.push(v);return""}
       if(/^(min|mn|')/.test(u))set("min",v);else if(/^(s|sec|''|")$/.test(u))set("min",v/60);else if(u==="h")set("min",v*60);
-      else if(/^k[m]?[mp]?\/?h$|^kmh$|^kph$|^km\/h$/.test(u))set("kmh",v);else if(u==="km")F.includes("km")?set("km",v):set("m",v*1000);
+      else if(["km/h","kmh","kph"].includes(u))set("kmh",v);else if(u==="km")F.includes("km")?set("km",v):set("m",v*1000);
       else if(u==="m")F.includes("m")?set("m",v):set("km",v/1000);else if(u==="%")set("inc",v);else if(u==="w")set("pw",v);
       return""});
     for(const v of free){const f=F.find(f=>x[f]==null);if(f)x[f]=v;else ok=false}
