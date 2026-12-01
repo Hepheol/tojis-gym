@@ -35,7 +35,7 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
   });
 }
 
-/* ---------- lecture des captures Strava ---------- */
+/* ---------- lecture des captures Strava et Coros ---------- */
 {
   const { parseShot } = load(["norm", "addDays", "MOISN", "parseShot"], 'const today=()=>"2026-12-01";');
   const C = [
@@ -47,6 +47,17 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
     ["Marche\nhier à 18:05\nDistance 4,2 km\nTemps 48 min", { km: 4.2, minutes: 48, sport: "walk", date: "2026-11-30" }],
     ["Randonnée en montagne\n28 novembre 2026 à 09:10\n14,6 km 1 120 m 5 h 12 min", { km: 14.6, minutes: 312, dplus_m: 1120, sport: "hike", date: "2026-11-28" }],
   ];
+  /* texte réellement lu (sur le téléphone) dans deux captures de l'appli Coros, image telle quelle puis en noir sur blanc */
+  const K = [
+    ["Coros, capture 1", "22:45 & & ® - il 7 @P\nrer\nde (2\n1)\nSaint-Ma \"æ\n© le/Prameux ME]\n16 L|\nLa\nBoj (@)\nKeriffé ©\nGueltas ô\n111 °C 79% =, SOI25)km/h\nLe Closidu@Saint:S\nMoulin\n12.03um e\nDist. Offredo\na\n1:15:296 617\" am 610\" jm\nDurée Allure(Moy) Allure d'effort\n(Déplacement) moyenne o\n5'53\" /km 130 bpm 115 m\nE Meilleur km @ FC moyenne Dénivelé pos.\nPl\n536 Kcal 103 % Très bon 122 TL Moyen\nCalories Rendement @ Charge n\nd'entrain. @\n< L) ue\n", { km: 12.03, minutes: 75.5, dplus_m: 115, kcal: 536, fc: 130, bk: 353, sport: "run" }],
+    ["Coros, capture 1 en noir sur blanc", "22:45 & & Q - 1« 70\nx Bretagne Course ……\n< ; # 15 nov. 2026 16:11\n; J \\ 4 ; a\nés A\n—N Saint MS (SAR\nGa leJPrameux E\nf Does ; - (ad\n/ . - at ' ; 3D _\n\n/ 7. ‘\n\n/ Kénitfé\n\nFor& de Branguily\n\n—e—R2) A \\\n\nee A Dgéts G '\n\nane èX% 2 Sommn \\. ,\n\nA 1) LejcLosdu Bains\n; \\ Moulin =\n12.03 6\nDist. Offredo .\nle\n1:15:2968 617\" an 610\"\n\n! Durée Allure(Moy) Allure d'effort ;\n(Déplacement) moyenne @\n5'53\" /km 130 bpm 115 m 2\n\nn Meilleur km FC moyenne Dénivelé pos\n\nBt\n536 ica 1032 1221\nCalories Rendement Charge\n; d'entraîn. ;\n< © u\n", { km: 12.03, minutes: 75.5, date: "2026-11-15", title: "Bretagne Course", fc: 130, bk: 353 }],
+    ["Coros, capture 2", "22:45 & & © - ail 7 @P\n| æ Quentin - Maintenant &\n<© esten train d'écrire.\n2 Ÿ\n8 E\n\\,\n: 3D\nD ©\n® D\n»\n4 _\n©\n1280 7.194 % [2 S0/24\\km/h S\n9\n»\n5\n- Q\n13.46. 3\nDist. Offredo\n1:22:02/\" 606\" aim 558\" im\nDurée Allure(Moy) Allure d'effort\n© (Déplacement) moyenne\n419\" /km 130 bpm 149 m\nMeilleur km @ FC moyenne Dénivelé pos.\n592 ka 97 % cie 246 1 eux\nCalories Rendement @ Charge\n| d'entrain. @\n< L) ue\n", { km: 13.46, minutes: 82, dplus_m: 149, kcal: 592, fc: 130, bk: 259 }],
+    ["heure de la barre d'état ignorée", "22:45 ail 7\nFooting\n15 nov. 2026 16:11\n8,1 km\n45:12", { minutes: 45.2, km: 8.1, date: "2026-11-15" }],
+  ];
+  for (const [name, txt, want] of K) ok(name, () => {
+    const got = parseShot(txt);
+    for (const k in want) assert.strictEqual(got[k], want[k], k + " dans « " + name + " »");
+  });
   for (const [txt, want] of C) ok("Strava : " + txt.split("\n")[0], () => {
     const got = parseShot(txt);
     for (const k in want) assert.strictEqual(got[k], want[k], k + " dans « " + txt.split("\n")[0] + " »");

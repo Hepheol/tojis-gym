@@ -959,7 +959,8 @@ const fsec=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String
 const HOLDRX=/planche|gainage|plank|chaise(?! romaine)|wall ?sit|isom|hollow|superman|suspension|dead ?hang|l-?sit|pont|bridge|tenue/;
 const f1n=v=>(Math.round(v*100)/100).toLocaleString("fr-FR");
 const fmin=m=>{m=Math.round(m*10)/10;if(m<60)return f1n(m)+" min";const h=Math.floor(m/60),r=Math.round(m-h*60);return h+" h "+String(r).padStart(2,"0")};
-/* une période = {k:"c", min, et selon l'appareil kmh, inc, km, m, lvl, pw, it}. Distance et calories sont calculées */
+/* une période = {k:"c", min, et selon l'appareil kmh, inc, km, m, lvl, pw, it}. Distance et calories sont calculées.
+   Mesurés par une montre (import) : cal, fc (FC moyenne, bpm), bk (meilleur km, en s) ; hors CF, donc jamais recopiés */
 const CF={min:["Durée","min",1,1,1440],dp:["D+","m",10,0,20000],kmh:["Vitesse","km/h",.5,0,30],inc:["Dénivelé","%",1,0,40],km:["Distance","km",.1,0,300],m:["Distance","m",100,0,99999],lvl:["Niveau","",1,1,30],pw:["Puissance","W",5,0,1500],it:["Intensité","1 à 10",1,1,10]};
 const CT={tapis:["Tapis de course",["min","kmh","inc"],{min:20,kmh:8,inc:0}],course:["Course dehors",["min","km","dp"],{min:30,km:5,dp:0}],rando:["Randonnée / marche",["min","km","dp"],{min:90,km:8,dp:0}],veloext:["Vélo dehors",["min","km","dp"],{min:60,km:20,dp:0}],natation:["Natation",["min","m"],{min:30,m:1000},{m:50}],velo:["Vélo",["min","lvl","pw"],{min:20,lvl:8,pw:0}],
   rameur:["Rameur",["min","m"],{min:10,m:2000}],ellip:["Elliptique",["min","lvl"],{min:20,lvl:8}],escalier:["Escalier",["min","lvl"],{min:15,lvl:8}],autre:["Autre",["min","it"],{min:20,it:5}]};
@@ -980,15 +981,15 @@ function pOf(x,ty,kg){const min=x.min||0,met=m=>m*3.5*kg/200*min;let km=0,kmh=0,
   else if(ty==="escalier")cal=met(Math.min(14,4+.5*((x.lvl||8)-1)));
   else{cal=x.it?met(2+x.it):met(5);km=x.km||0}
   if(x.cal>0)cal=x.cal;return{min,km,kmh,cal}}
-function cardioOf(sets,ty,kg){const L=CE(sets);if(!L.length)return null;let min=0,km=0,cal=0,vmax=0,dp=0,lmax=0,pmax=0,split=0,s100=0;
-  for(const x of L){const q=pOf(x,ty,kg);min+=q.min;km+=q.km;cal+=q.cal;vmax=Math.max(vmax,q.kmh);if(x.inc&&q.km)dp+=q.km*10*x.inc;if(x.dp)dp+=x.dp;lmax=Math.max(lmax,x.lvl||0);pmax=Math.max(pmax,x.pw||0);
+function cardioOf(sets,ty,kg){const L=CE(sets);if(!L.length)return null;let min=0,km=0,cal=0,vmax=0,dp=0,lmax=0,pmax=0,split=0,s100=0,fcs=0,fcm=0,bk=0;
+  for(const x of L){const q=pOf(x,ty,kg);min+=q.min;km+=q.km;cal+=q.cal;if(x.fc>0){fcs+=x.fc*q.min;fcm+=q.min}if(x.bk>0&&!(bk&&bk<=x.bk))bk=x.bk;vmax=Math.max(vmax,q.kmh);if(x.inc&&q.km)dp+=q.km*10*x.inc;if(x.dp)dp+=x.dp;lmax=Math.max(lmax,x.lvl||0);pmax=Math.max(pmax,x.pw||0);
     if(ty==="rameur"&&x.m>=100&&x.min){const sp=x.min*60/x.m*500;if(!split||sp<split)split=sp}
     if(ty==="natation"&&x.m>=50&&x.min){const sp=x.min*60/x.m*100;if(!s100||sp<s100)s100=sp}}
-  return{min,km,cal,vmax,dp:Math.round(dp),lmax,pmax,split,s100,ipm:min>=10?cal/min:0,n:L.length}}
+  return{min,km,cal,vmax,dp:Math.round(dp),lmax,pmax,split,s100,ipm:min>=10?cal/min:0,n:L.length,fc:fcm?Math.round(fcs/fcm):0,bk,al:(ty==="course"||ty==="rando")&&km>0?Math.round(min*60/km):0}}
 /* records cardio : [clé, nom, mise en forme, plus petit = mieux] */
 const mmssS=t=>Math.floor(t/60)+":"+String(Math.round(t%60)).padStart(2,"0");
 const CRK=[["km","distance",v=>f1n(Math.round(v*10)/10)+" km"],["dp","dénivelé",v=>"+"+Math.round(v)+" m"],["min","durée",v=>fmin(v)],["cal","calories",v=>"≈ "+Math.round(v)+" kcal"],
-  ["ipm","intensité",v=>f1n(Math.round(v*10)/10)+" kcal/min"],["vmax","vitesse max",v=>f1n(v)+" km/h"],["lmax","niveau max",v=>"niv. "+v],["pmax","puissance max",v=>v+" W"],["split","meilleur 500 m",v=>mmssS(v),1],["s100","meilleure allure",v=>mmssS(v)+" /100 m",1]];
+  ["ipm","intensité",v=>f1n(Math.round(v*10)/10)+" kcal/min"],["vmax","vitesse max",v=>f1n(v)+" km/h"],["lmax","niveau max",v=>"niv. "+v],["pmax","puissance max",v=>v+" W"],["split","meilleur 500 m",v=>mmssS(v),1],["s100","meilleure allure",v=>mmssS(v)+" /100 m",1],["bk","meilleur km",v=>mmssS(v)+" /km",1]];
 const better=(k,v,b)=>{const lo=(CRK.find(r=>r[0]===k)||[])[3];return v>0&&(!(b>0)||(lo?v<b-.5:v>b+1e-9))};
 /* meilleures valeurs avant une séance donnée (hors séance exclue) */
 function cBest(exId,excl){const o={};for(const s of sorted()){if(s.id===excl)continue;for(const it of s.items||[]){if(it.ex!==exId||it.noProg)continue;const c=cOf(it,s.date);if(!c)continue;
@@ -1003,7 +1004,7 @@ function cRecords(exId){const best={},prs=new Set();
   return Object.keys(best).length?{best,prs}:null}
 const cMin=s=>(s.items||[]).reduce((a,i)=>a+CE(i.sets).reduce((b,x)=>b+(x.min||0),0),0);
 const cOf=(it,date)=>cardioOf(it.sets,cty(exById(it.ex)),bwAt(date)||KG0);
-const ctxtC=c=>[c.min?fmin(c.min):"",c.km?f1n(Math.round(c.km*10)/10)+" km":"",c.cal?"≈ "+Math.round(c.cal)+" kcal":""].filter(Boolean).join(" · ");
+const ctxtC=c=>[c.min?fmin(c.min):"",c.km?f1n(Math.round(c.km*10)/10)+" km":"",c.al?mmssS(c.al)+" /km":"",c.fc?c.fc+" bpm":"",c.bk?"meilleur km "+mmssS(c.bk):"",c.cal?"≈ "+Math.round(c.cal)+" kcal":""].filter(Boolean).join(" · ");
 const fmtP=x=>[fmin(x.min||0),x.kmh?f1n(x.kmh)+" km/h":"",x.inc?f1n(x.inc)+" %":"",x.km&&!x.kmh?f1n(x.km)+" km":"",x.dp?"D+ "+Math.round(x.dp)+" m":"",x.m?x.m.toLocaleString("fr-FR")+" m":"",x.lvl?"niv. "+x.lvl:"",x.pw?x.pw+" W":"",x.it?"intensité "+x.it+"/10":""].filter(Boolean).join(" · ");
 /* résume une suite de périodes : 8 × (1 min · 14 km/h + 1 min · 6 km/h) */
 function zipP(a){const o=[];for(let i=0;i<a.length;){let K=1,N=1;
@@ -1900,7 +1901,7 @@ function vCardioHome(){
   let min=0,cal=0,n=0;for(const s of all){if(s.date<from)continue;let k=0;for(const it of s.items||[]){const c=cOf(it,s.date);if(c){min+=c.min;cal+=c.cal;k=1}}n+=k}
   const pc=Math.min(100,Math.round(min/150*100)),nC=all.filter(s=>(s.items||[]).some(i=>CE(i.sets).length)).length;
   return `${stabHTML()}<section class="hero"><div class="heroCard"><div class="v2o heroEy"><span>${esc(fdate(today(),{weekday:"long",day:"numeric",month:"long"}))}</span><span>Cardio n°${nC+1}</span></div><div class="big">Cardio <span class="q">!</span></div><p>Choisis ton appareil : tes périodes de la dernière fois sont prêtes à refaire en un geste.</p>
-    <button class="pri wide" id="startc">Séance cardio libre</button><button class="wide stv" id="stv">Importer depuis Strava</button></div>
+    <button class="pri wide" id="startc">Séance cardio libre</button><button class="wide stv" id="stv">Importer une activité · Strava, Coros</button></div>
     <div class="kpis"><div><b>${esc(fmin(min))}</b><span>cardio · 7 j</span></div><div><b>${Math.round(cal).toLocaleString("fr-FR")}</b><span>kcal · 7 j</span></div><div><b>${n}</b><span>séances · 7 j</span></div></div>
     <div class="cbar" role="img" aria-label="${pc} % des 150 minutes conseillées par semaine"><i style="width:${pc}%"></i></div><p class="mute small" style="margin:6px 0 0">${min>=150?"Repère des 150 min par semaine atteint.":`${esc(fmin(150-min))} pour atteindre le repère de 150 min par semaine.`}</p>
     <h2 class="qsH secH">Appareils</h2><div class="qs">${L.map(([e,l],i)=>`<button data-qc="${esc(e.id)}" class="${i===0&&l?"next ":""}${AN.cardioKey(e)?"qa":""}">${AN.cardioKey(e)?`<span class="qan" aria-hidden="true">${AN.svg(AN.cardioKey(e),"mini")}</span>`:""}<span class="qn">${esc(e.name)}${i===0&&l?"<em>Dernier</em>":""}</span><span class="qe">${l?esc(fdate(l.date))+" · "+esc(ctxtC(l.c)):"Pas encore fait"}</span><span class="qd">${esc(CT[cty(e)][1].map(f=>CF[f][0].toLowerCase()).join(", "))}</span></button>`).join("")||'<p class="mute small">Aucun appareil : ajoute-en un dans Exercices, groupe Cardio.</p>'}</div>
@@ -1911,28 +1912,32 @@ const SPORT={run:["c-course","Course à pied"],hike:["c-rando","Randonnée"],wal
 const sportOf=t=>{t=String(t||"").toLowerCase();return /swim|nat|piscine/.test(t)?"swim":/hik|rando|trek|walk|marche/.test(t)?"hike":/run|course|trail|jog|^9$/.test(t)?"run":/ride|cycl|bike|velo|vélo|^1$/.test(t)?"ride":"other"};
 function readTrack(text){
   const d=new DOMParser().parseFromString(text,"application/xml"),tx=(el,sel)=>{const x=el.getElementsByTagName(sel)[0];return x?x.textContent.trim():""};
-  let P=[...d.getElementsByTagName("trkpt")].map(p=>({la:+p.getAttribute("lat"),lo:+p.getAttribute("lon"),e:parseFloat(tx(p,"ele")),t:Date.parse(tx(p,"time"))}));
+  const hr=p=>{const x=p.getElementsByTagNameNS("*","hr")[0]||p.getElementsByTagName("HeartRateBpm")[0];return x?parseFloat(x.textContent):0};
+  let P=[...d.getElementsByTagName("trkpt")].map(p=>({la:+p.getAttribute("lat"),lo:+p.getAttribute("lon"),e:parseFloat(tx(p,"ele")),t:Date.parse(tx(p,"time")),h:hr(p)}));
   let sport=tx(d,"type"),title=tx(d,"name");
-  if(!P.length){P=[...d.getElementsByTagName("Trackpoint")].map(p=>({la:+tx(p,"LatitudeDegrees"),lo:+tx(p,"LongitudeDegrees"),e:parseFloat(tx(p,"AltitudeMeters")),t:Date.parse(tx(p,"Time"))})).filter(p=>p.la||p.lo);
+  if(!P.length){P=[...d.getElementsByTagName("Trackpoint")].map(p=>({la:+tx(p,"LatitudeDegrees"),lo:+tx(p,"LongitudeDegrees"),e:parseFloat(tx(p,"AltitudeMeters")),t:Date.parse(tx(p,"Time")),h:hr(p)})).filter(p=>p.la||p.lo);
     const a=d.getElementsByTagName("Activity")[0];if(a)sport=a.getAttribute("Sport")||sport}
   if(P.length<2)return null;
   const R=6371e3,rad=x=>x*Math.PI/180,hv=(a,b)=>{const dl=rad(b.la-a.la),dn=rad(b.lo-a.lo),h=Math.sin(dl/2)**2+Math.cos(rad(a.la))*Math.cos(rad(b.la))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-  let m=0,mv=0;for(let i=1;i<P.length;i++){const dd=hv(P[i-1],P[i]),dt=(P[i].t-P[i-1].t)/1000;m+=dd;if(dt>0&&dt<120&&dd/dt>.3)mv+=dt}
+  let m=0,mv=0;const D=[0];for(let i=1;i<P.length;i++){const dd=hv(P[i-1],P[i]),dt=(P[i].t-P[i-1].t)/1000;m+=dd;D.push(m);if(dt>0&&dt<120&&dd/dt>.3)mv+=dt}
+  /* meilleur km : le plus court passage sur 1 000 m d'affilée ; FC : moyenne des points */
+  let bk=0;for(let i=1,j=0;i<P.length;i++){while(D[i]-D[j+1]>=1000)j++;const dd=D[i]-D[j],dt=(P[i].t-P[j].t)/1000;if(dd>=1000&&dt>0){const s=dt*1000/dd;if(!bk||s<bk)bk=s}}
+  const HR=P.map(p=>p.h).filter(x=>x>0),fc=HR.length?Math.round(HR.reduce((a,b)=>a+b,0)/HR.length):null;
   const E=P.map(p=>p.e).filter(x=>!isNaN(x)),S5=E.map((_,i)=>{const w=E.slice(Math.max(0,i-2),i+3);return w.reduce((a,b)=>a+b,0)/w.length});let up=0;for(let i=1;i<S5.length;i++)if(S5[i]>S5[i-1])up+=S5[i]-S5[i-1];
   const t0=P[0].t,t1=P.at(-1).t,el=t1>t0?(t1-t0)/6e4:0,day=t0?new Date(t0-new Date(t0).getTimezoneOffset()*6e4).toISOString().slice(0,10):null;
-  return{sport:sportOf(sport),title:title||null,date:day,minutes:Math.round((mv?mv/60:el)*10)/10||null,km:Math.round(m/10)/100,dplus_m:E.length?Math.round(up):null,kcal:null}}
+  return{sport:sportOf(sport),title:title||null,date:day,minutes:Math.round((mv?mv/60:el)*10)/10||null,km:Math.round(m/10)/100,dplus_m:E.length?Math.round(up):null,kcal:null,fc,bk:bk?Math.round(bk):null}}
 async function shrink(file){try{const im=await createImageBitmap(file),k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.88))}catch(e){return file}}
 async function readShot(file){
-  const sm=window.claude&&claude.use?await claude.use("sample"):null;if(!sm){if(OCR_LOCAL)return readShotLocal(file);throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX depuis Strava.")}
-  const lim=sm.limits?await sm.limits():{images:true};if(!lim.images)throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX depuis Strava.");
+  const sm=window.claude&&claude.use?await claude.use("sample"):null;if(!sm){if(OCR_LOCAL)return readShotLocal(file);throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX ou TCX de l'activité.")}
+  const lim=sm.limits?await sm.limits():{images:true};if(!lim.images)throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX ou TCX de l'activité.");
   const img=await shrink(file);
-  const v=await sm.json(`Tu lis une capture d'activité sportive, le plus souvent une image partagée depuis Strava. Réponds uniquement avec un objet JSON, sans texte autour :
-{"sport":"run|hike|walk|ride|swim|other","title":texte ou null,"date":"AAAA-MM-JJ" ou null,"minutes":nombre ou null,"km":nombre ou null,"dplus_m":nombre ou null,"kcal":nombre ou null}
-Règles : minutes = durée en minutes (temps de déplacement s'il y en a plusieurs) ; "7 h 5 min" donne 425, "1:02:30" donne 62.5. km = distance en kilomètres (1 500 m donne 1.5), virgule française lue comme un point, miles convertis. dplus_m = dénivelé positif (D+, Elev Gain) en mètres, pieds convertis. sport : déduis-le de l'icône ou du texte (chaussure de randonnée = hike, chaussure de course = run, vélo = ride). Date de l'année ${today().slice(0,4)} si l'année manque. null pour ce qui n'apparaît pas.`,{images:[img],modelTier:"default"});
+  const v=await sm.json(`Tu lis une capture d'activité sportive, le plus souvent une image partagée depuis Strava ou une capture de l'appli Coros. Réponds uniquement avec un objet JSON, sans texte autour :
+{"sport":"run|hike|walk|ride|swim|other","title":texte ou null,"date":"AAAA-MM-JJ" ou null,"minutes":nombre ou null,"km":nombre ou null,"dplus_m":nombre ou null,"kcal":nombre ou null,"fc_bpm":nombre ou null,"best_km_s":nombre ou null}
+Règles : minutes = durée en minutes (temps de déplacement s'il y en a plusieurs) ; "7 h 5 min" donne 425, "1:02:30" donne 62.5. km = distance en kilomètres (1 500 m donne 1.5), virgule française lue comme un point, miles convertis. dplus_m = dénivelé positif (D+, Elev Gain) en mètres, pieds convertis. fc_bpm = fréquence cardiaque moyenne (FC moyenne, Avg HR). best_km_s = meilleur km (Meilleur km, Best km) en secondes : 5'53" donne 353. Ignore l'heure de la barre d'état du téléphone en haut de l'écran. sport : déduis-le de l'icône ou du texte (chaussure de randonnée = hike, chaussure de course = run, vélo = ride). Date de l'année ${today().slice(0,4)} si l'année manque. null pour ce qui n'apparaît pas.`,{images:[img],modelTier:"default"});
   if(!v||typeof v!=="object")throw new Error("Je n'ai pas réussi à lire cette image.");
   const n=x=>typeof x==="number"&&isFinite(x)&&x>0?x:typeof x==="string"&&parseFloat(x.replace(",","."))>0?parseFloat(x.replace(",",".")):null;
-  const o={sport:sportOf(v.sport),title:typeof v.title==="string"?v.title.slice(0,80):null,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")?v.date:null,minutes:n(v.minutes),km:n(v.km),dplus_m:n(v.dplus_m),kcal:n(v.kcal)};
+  const o={sport:sportOf(v.sport),title:typeof v.title==="string"?v.title.slice(0,80):null,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")?v.date:null,minutes:n(v.minutes),km:n(v.km),dplus_m:n(v.dplus_m),kcal:n(v.kcal),fc:n(v.fc_bpm)<230?n(v.fc_bpm):null,bk:n(v.best_km_s)<1800?Math.round(n(v.best_km_s)):null};
   if(!o.minutes&&!o.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image.");return o}
 /* lecture sur le téléphone (appli installée, sans Claude) : reconnaissance de texte embarquée, servie par le site de l'appli.
    L'image ne quitte pas l'appareil ; le moteur (≈ 4 Mo) est téléchargé une fois puis gardé hors connexion. */
@@ -1953,17 +1958,24 @@ function parseShot(raw){
   const T=String(raw||"").replace(/[|«»“”]/g," ").replace(/[ \t]+/g," "),lo=norm(T),num=s=>parseFloat(String(s).replace(/[\s ]/g,"").replace(",","."));
   let km=null,m=T.match(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*km\b(?!\s*\/\s*h)/i);if(m)km=num(m[1]);
   if(km==null&&(m=T.match(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*mi\b(?!\s*\/)/i)))km=Math.round(num(m[1])*160.9344)/100;
+  /* Coros : chaque valeur est sur la ligne au-dessus de son intitulé (« 12.03 km » puis « Dist. ») */
+  const TL=T.split("\n"),below=(lab,re)=>{for(let i=1;i<TL.length;i++)if(lab.test(norm(TL[i]))){let j=i-1;while(j>0&&!TL[j].trim())j--;const x=TL[j].match(re);if(x)return x}return null},cor=TL.some(l=>/^\W*dist\b/.test(norm(l)));
+  if(km==null&&(m=below(/^\W*dist\b/,/\d{1,3}[.,]\d{1,2}/)))km=num(m[0]);
   /* durée : 7h5 min, 1 h 02, 52m 10s, 45 min, 1:02:30, 52:10 (jamais une allure « /km » ni une heure « à 08:12 ») */
   let min=null;const H=/(?<![\d:])(\d{1,2})\s*h\s*(?:(\d{1,2})\s*(?:min|mn|m)?\b)?(?:\s*(\d{1,2})\s*s\b)?|(?<![\d:])(\d{1,3})\s*(?:min|mn)\b(?:\s*(\d{1,2})\s*s\b)?|(?<![\d:])(\d{1,3})\s*m\s+(\d{1,2})\s*s\b/i;
   if(m=T.match(H)){min=m[1]!=null?+m[1]*60+(+m[2]||0)+(+m[3]||0)/60:m[4]!=null?+m[4]+(+m[5]||0)/60:+m[6]+(+m[7])/60}
-  else{const C=/(?<!(?:\bà|\bat|-)\s*)(?<![\d:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])(?!\s*\/)/gi;let c;while(c=C.exec(T)){const v=c[3]!=null?+c[1]*60+(+c[2])+(+c[3])/60:+c[1]+(+c[2])/60;if(v>0){min=v;break}}}
+  else if(m=below(/^\W*duree\b/,/(?<![\d:])(\d{1,2}):([0-5]\d)(?::([0-5]\d))?/)||T.match(/(?<![\d:])(\d{1,2}):([0-5]\d):([0-5]\d)/))min=m[3]!=null?+m[1]*60+(+m[2])+(+m[3])/60:+m[1]+(+m[2])/60;
+  else{/* jamais l'heure de la barre d'état (début de capture) ni celle d'une date (« 2026 16:11 ») */
+    const sb=(T.match(/^\W{0,3}\d{1,2}:\d{2}(?!:)/)||[""])[0].length,C=/(?<!(?:\bà|\bat|-|\d{4})\s*)(?<![\d:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])(?!\s*\/)/gi;let c;while(c=C.exec(T)){if(c.index<sb)continue;const v=c[3]!=null?+c[1]*60+(+c[2])+(+c[3])/60:+c[1]+(+c[2])/60;if(v>0){min=v;break}}}
   if(min!=null)min=Math.round(min*10)/10;
   /* dénivelé : la valeur en mètres après l'intitulé D+ / dénivelé / elev gain, sinon la seule valeur en mètres (pieds convertis) */
   let dp=null;const lab=/d\s*\+|d[ée]nivel|elev/i.test(T),M=[...T.matchAll(/(?<![\d.,])(\d{1,2}[\s ]?\d{3}|\d{1,4})\s*(m|ft)\b(?!\s*\/)(?!\s*\d{1,2}\s*s\b)/gi)].map(x=>({v:num(x[1])*(x[2].toLowerCase()==="ft"?.3048:1),i:x.index}));
   const sw=/natation|nage|swim|piscine/.test(lo);
   if(sw&&km==null&&M.length){km=M.sort((a,b)=>b.v-a.v)[0].v/1000}
   else if((lab||km)&&M.length){const li=T.search(/d\s*\+|d[ée]nivel|elev/i),a=M.find(x=>x.i>li)||M[0];dp=Math.round(a.v)}
-  let cal=null;if(m=T.match(/(?<![\d.,])(\d{1,2}[\s ]?\d{3}|\d{1,4})\s*k?cal\b/i))cal=num(m[1]);
+  let cal=null;if(m=T.match(/(?<![\d.,])(\d{1,2}[\s ]?\d{3}|\d{1,4})\s*k?cal\b/i))cal=num(m[1]);else if(cor&&(m=below(/^\W*calories\b/,/(?<![\d.,'])\d{2,4}(?![\d.,'"])/)))cal=+m[0];
+  let fc=null;if((m=T.match(/(?<!\d)(\d{2,3})\s*bpm\b/i))&&m[1]>=30&&m[1]<=230)fc=+m[1];
+  let bk=null;if(m=below(/meilleur km|best km|fastest km/,/(?<!\d)(\d{1,2})['’′]?([0-5]\d)["”″]?\s*\/\s*km/i))bk=+m[1]*60+(+m[2]);
   /* sport : écrit sur l'image, sinon déduit de la vitesse */
   let sport=/randonn|\bhike|\brando\b/.test(lo)?"hike":/marche|\bwalk/.test(lo)?"walk":/\bvelo\b|sortie a velo|\bride\b|cycl|vtt/.test(lo)?"ride":sw?"swim":/course|\brun\b|footing|trail|jogg/.test(lo)?"run":null;
   if(!sport&&km&&min){const v=km/(min/60);sport=v<7?"hike":v<18?"run":"ride"}
@@ -1978,23 +1990,25 @@ function parseShot(raw){
   const lines=T.split("\n").map(s=>s.trim()),tl=[];
   for(const l0 of lines){const l=l0.replace(/[^\p{L}\p{N}' -]/gu," ").replace(/\s+/g," ").trim(),n=norm(l),ch=l.replace(/ /g,"");if(!l){if(tl.length)break;continue}if(LAB.test(norm(l0))||/\d/.test(l0)){if(tl.length)break;continue}
     if(ch.length>=3&&/\p{Ll}/u.test(l)&&!/strava/.test(n)&&(l.match(/\p{L}/gu)||[]).length/ch.length>.8)tl.push(l);else if(tl.length)break}
-  const title=tl.join(" ").replace(/\s+/g," ").slice(0,80)||null;
-  return{sport:sport||"other",title,date,minutes:min>0?min:null,km:km>0?Math.round(km*100)/100:null,dplus_m:dp>0?dp:null,kcal:cal>0?cal:null}}
+  const title=tl.join(" ").replace(/\s+/g," ").replace(/^(?:[a-z] )+/,"").slice(0,80)||null;
+  return{sport:sport||"other",title,date,minutes:min>0?min:null,km:km>0?Math.round(km*100)/100:null,dplus_m:dp>0?dp:null,kcal:cal>0?cal:null,fc,bk:bk>=90?bk:null,cor}}
 async function readShotLocal(file){
-  const w=await ocrWorker();let best=null;
-  for(const inv of [false,true]){const t=(await w.recognize(await ocrCanvas(file,inv))).data.text,o=parseShot(t);
-    const sc=(o.minutes?2:0)+(o.km?2:0)+(o.dplus_m?1:0);if(!best||sc>best.sc)best={o,sc};if(o.minutes&&o.km)break}
-  if(!best.o.minutes&&!best.o.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image. Essaie l'image partagée depuis Strava (Partager › image) ou le fichier GPX.");
-  return best.o}
+  /* deux lectures (image telle quelle, puis en noir sur blanc) : la meilleure, complétée par l'autre. Coros : la date n'est lue que sur la seconde */
+  const w=await ocrWorker(),sc=o=>(o.minutes?2:0)+(o.km?2:0)+(o.dplus_m?1:0)+(o.date?1:0);let best=null;
+  for(const inv of [false,true]){const o=parseShot((await w.recognize(await ocrCanvas(file,inv))).data.text);
+    if(!best)best=o;else{const [a,b]=sc(o)>sc(best)?[o,best]:[best,o];for(const k in a)if(a[k]==null||a[k]==="other")a[k]=b[k];best=a}
+    if(best.minutes&&best.km&&(best.date||!best.cor))break}
+  if(!best.minutes&&!best.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image. Essaie une capture plus nette, ou le fichier GPX / TCX de l'activité.");
+  return best}
 function importStrava(){
-  sheet(`<div class="row"><h2 class="sp">Importer depuis Strava</h2><button class="ghost" data-x>Fermer</button></div><div id="sti"></div>`,(el,close)=>{
+  sheet(`<div class="row"><h2 class="sp">Importer une activité</h2><button class="ghost" data-x>Fermer</button></div><div id="sti"></div>`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;const box=el.querySelector("#sti");
-    const IMG=!!(window.claude&&claude.use)||OCR_LOCAL,pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0">Sur Strava, ouvre l'activité puis <b>Partager › image</b> (ou exporte le <b>fichier GPX</b> depuis le site). Choisis-la ici : je lis la durée, la distance et le D+, et tu vérifies avant d'ajouter.</p>`
-      :`<p class="small" style="margin:8px 0 0">Sur le site Strava, ouvre l'activité puis <b>… › Exporter le GPX</b>. Choisis le fichier ici : je lis la durée, la distance et le D+, et tu vérifies avant d'ajouter.</p>`)+`
-      ${err?`<div class="warn" style="margin-top:12px">${esc(err)}</div>`:""}<label class="filebtn wide stf" style="margin-top:14px">${IMG?"Choisir l'image ou le fichier":"Choisir le fichier GPX"}<input type="file" accept="${IMG?"image/*,":""}.gpx,.tcx,application/gpx+xml" id="stfile"></label>
+    const IMG=!!(window.claude&&claude.use)||OCR_LOCAL,pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0"><b>Strava</b> : ouvre l'activité puis <b>Partager › image</b>. <b>Coros</b> : fais une capture de l'écran de l'activité. Tu peux aussi choisir le <b>fichier GPX ou TCX</b> exporté de l'activité. Je lis la durée, la distance, le D+, la FC et le meilleur km, et tu vérifies avant d'ajouter.</p>`
+      :`<p class="small" style="margin:8px 0 0"><b>Strava</b> (site) : ouvre l'activité puis <b>… › Exporter le GPX</b>. <b>Coros</b> : dans l'activité, menu en haut à droite › <b>Exporter</b>, format TCX. Choisis le fichier ici : je lis la durée, la distance, le D+, la FC et le meilleur km, et tu vérifies avant d'ajouter.</p>`)+`
+      ${err?`<div class="warn" style="margin-top:12px">${esc(err)}</div>`:""}<label class="filebtn wide stf" style="margin-top:14px">${IMG?"Choisir l'image ou le fichier":"Choisir le fichier GPX ou TCX"}<input type="file" accept="${IMG?"image/*,":""}.gpx,.tcx,application/gpx+xml" id="stfile"></label>
       <p class="mute small" style="margin:10px 0 0">${OCR_LOCAL?"L'image ou le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs. La première fois, l'appli télécharge son module de lecture d'image (environ 4 Mo), ensuite il marche sans réseau.":IMG?"L'image est lue par Claude, rien n'est envoyé ailleurs. Un fichier GPX est lu directement sur ton téléphone.":"Le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs."}</p>`;
       box.querySelector("#stfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name);box.innerHTML=`<p class="small" style="margin:16px 0" role="status"><span class="spin" aria-hidden="true"></span> ${im&&OCR_LOCAL&&!OCRW?"Téléchargement du module de lecture (une seule fois), puis lecture de l'image…":im&&OCR_LOCAL?"Lecture de l'image sur ton téléphone…":"Lecture de l'activité…"}</p>`;
-        try{let o;if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name))o=await readShot(f);else{o=readTrack(await f.text());if(!o)throw new Error("Ce fichier ne contient pas de trace GPS lisible.")}form(o)}
+        try{let o;if(/\.fit$/i.test(f.name))throw new Error("Les fichiers FIT ne sont pas lus ici : exporte l'activité en TCX ou GPX.");if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name))o=await readShot(f);else{o=readTrack(await f.text());if(!o)throw new Error("Ce fichier ne contient pas de trace GPS lisible.")}form(o)}
         catch(x){pick(x&&x.message||"Lecture impossible.")}}};
     const form=o=>{const sp=SPORT[o.sport]||SPORT.run,C=S.ex.filter(isCardio).sort((a,b)=>a.name.localeCompare(b.name)),opts=[...C.map(e=>[e.id,e.name]),...Object.values(SPORT).filter(([id],i,a)=>!S.ex.some(e=>e.id===id)&&a.findIndex(x=>x[0]===id)===i).map(([id,n])=>[id,n+" (nouveau)"])];
       const sel=o.sport==="other"&&C[0]?C[0].id:sp[0],h=Math.floor((o.minutes||0)/60),mn=Math.round(((o.minutes||0)-h*60)*10)/10;
@@ -2004,16 +2018,17 @@ function importStrava(){
         <label class="small mute" style="display:block;margin-top:10px">Date<input type="date" id="sdt" value="${esc(o.date||today())}" max="${today()}"></label>
         <div class="row" style="margin-top:10px;gap:8px"><label class="small mute sp">Heures<input id="sh" inputmode="numeric" value="${h||0}"></label><label class="small mute sp">Minutes<input id="sm" inputmode="decimal" value="${esc(f1n(mn))}"></label></div>
         <div class="row" style="margin-top:10px;gap:8px"><label class="small mute sp">Distance (km)<input id="skm" inputmode="decimal" value="${o.km?esc(f1n(o.km)):""}"></label><label class="small mute sp">D+ (m)<input id="sdp" inputmode="numeric" value="${o.dplus_m?Math.round(o.dplus_m):""}"></label></div>
+        <div class="row" style="margin-top:10px;gap:8px"><label class="small mute sp">FC moyenne (bpm)<input id="sfc" inputmode="numeric" value="${o.fc?Math.round(o.fc):""}"></label><label class="small mute sp">Meilleur km (min:s)<input id="sbk" inputmode="decimal" value="${o.bk?esc(mmssS(o.bk)):""}" placeholder="5:53"></label></div>
         <label class="small mute" style="display:block;margin-top:10px">Calories (vide = calculées par l'appli)<input id="scal" inputmode="numeric" value="${o.kcal?Math.round(o.kcal):""}" placeholder="auto"></label>
         <div class="row" style="margin-top:16px"><button class="ghost" data-back>Autre fichier</button><span class="sp"></span><button class="pri" data-ok>Ajouter à l'historique</button></div>`;
       box.querySelector("[data-back]").onclick=()=>pick();
       box.querySelector("[data-ok]").onclick=async()=>{const g=id=>parseFloat((box.querySelector(id).value||"").replace(",","."))||0;
-        const min=Math.round((g("#sh")*60+g("#sm"))*10)/10,km=Math.round(g("#skm")*100)/100,dp=Math.round(g("#sdp")),cal=Math.round(g("#scal")),date=box.querySelector("#sdt").value||today(),exId=box.querySelector("#sx").value;
+        const min=Math.round((g("#sh")*60+g("#sm"))*10)/10,km=Math.round(g("#skm")*100)/100,dp=Math.round(g("#sdp")),cal=Math.round(g("#scal")),fc=Math.round(g("#sfc")),bm=(box.querySelector("#sbk").value||"").match(/(\d{1,2})\s*[:'’.,]\s*(\d{1,2})/),bk=bm?+bm[1]*60+(+bm[2]):0,date=box.querySelector("#sdt").value||today(),exId=box.querySelector("#sx").value;
         if(!(min>0)){toast("Indique une durée.");return}if(date>today()){toast("La date est dans le futur.");return}
         if(!S.ex.some(e=>e.id===exId)){const nm=(Object.values(SPORT).find(x=>x[0]===exId)||[,"Cardio"])[1];S.ex.push({id:exId,name:nm,group:"Cardio",anim:"none"});persist("exercises")}
         const dup=Object.values(S.sessions).some(s=>s.date===date&&(s.items||[]).some(i=>i.ex===exId&&CE(i.sets).some(x=>Math.abs((x.min||0)-min)<1&&Math.abs((x.km||0)-km)<.05)));
         if(dup&&!await ask("Cette activité semble déjà importée. L'ajouter quand même ?","Ajouter"))return;
-        const x={k:"c",w:0,r:0,min},tyx=cty(exById(exId));if(km>0){if(tyx==="natation"||tyx==="rameur")x.m=Math.round(km*1000);else x.km=km}if(dp>0)x.dp=dp;if(cal>0)x.cal=cal;
+        const x={k:"c",w:0,r:0,min},tyx=cty(exById(exId));if(km>0){if(tyx==="natation"||tyx==="rameur")x.m=Math.round(km*1000);else x.km=km}if(dp>0)x.dp=dp;if(cal>0)x.cal=cal;if(fc>=30&&fc<=230)x.fc=fc;if(bk>=90&&bk<3600)x.bk=bk;
         const id=uid(),t=box.querySelector("#stt").value.trim(),st=new Date(date+"T12:00:00");
         S.sessions[id]={date,start:st.toISOString(),end:new Date(st.getTime()+min*6e4).toISOString(),name:"Cardio",kind:"c",src:"strava",items:[{ex:exId,sets:[x],o:1,...(t?{note:t.slice(0,80)}:{})}]};
         persist("s-"+id);close();render();showSummary(id)}};
@@ -3415,12 +3430,12 @@ function vProgEx(done){
       <div class="row" style="margin-top:14px"><div class="seg"><button data-hm="best" class="${progH==="best"?"on":""}">Meilleure tenue</button><button data-hm="tot" class="${progH==="tot"?"on":""}">Temps total</button></div><span class="sp"></span><span class="tag">${pl(h.length,"séance")}</span></div>
       <div class="fig"><svg id="chart" role="img" aria-label="Courbe des tenues"></svg></div><p class="mute small">Durées en secondes.</p></div>
       <div class="card"><h2>Détail</h2><ul class="list small dtl" style="margin-top:6px">${h.slice().reverse().map(x=>`<li class="row" style="padding:8px 0"><span class="sp">${esc(fdate(x.date,{day:"numeric",month:"short",year:"2-digit"}))}</span><span class="mute">${x.n} tenue${x.n>1?"s":""} · total ${esc(fsec(x.tot))}${x.w?" · lest "+esc(fw(x.w))+" "+esc(U()):""}</span><b class="num" style="font-size:18px">${esc(fsec(x.best))}</b></li>`).join("")}</ul></div>`}
-  if(isCardio(exById(progEx))){const h=cardioHist(progEx),M=[["km","Distance","km"],["dp","Dénivelé","m"],["min","Durée",""],["cal","Calories","kcal"],["vmax","Vitesse max","km/h"]].filter(([k])=>h.some(x=>x[k]>0));
+  if(isCardio(exById(progEx))){const h=cardioHist(progEx),M=[["km","Distance","km"],["dp","Dénivelé","m"],["min","Durée",""],["cal","Calories","kcal"],["vmax","Vitesse max","km/h"],["al","Allure","/km"],["fc","FC moyenne","bpm"]].filter(([k])=>h.some(x=>x[k]>0)&&!(k==="vmax"&&h.some(x=>x.al>0)));
     if(!M.some(m=>m[0]===progC))progC=M[0][0];const mx=k=>Math.max(...h.map(x=>x[k]));
-    return vRecords()+vWatch()+vCardio()+sel+`<div class="card"><div class="kpis">${M.slice(0,3).map(([k,l,u])=>`<div><span>${k==="vmax"?"vitesse":l} record</span><b>${k==="min"?esc(fmin(mx(k))):k==="cal"?Math.round(mx(k))+" "+u:esc(f1n(Math.round(mx(k)*10)/10))+" "+u}</b></div>`).join("")}</div>
-      <div class="row" style="margin-top:14px"><div class="seg">${M.map(([k,l])=>`<button data-cm="${k}" class="${progC===k?"on":""}">${k==="vmax"?"Vitesse":l}</button>`).join("")}</div><span class="sp"></span><span class="tag">${pl(h.length,"séance")}</span></div>
+    return vRecords()+vWatch()+vCardio()+sel+`<div class="card"><div class="kpis">${M.filter(([k])=>k!=="al"&&k!=="fc").slice(0,3).map(([k,l,u])=>`<div><span>${k==="vmax"?"vitesse":l} record</span><b>${k==="min"?esc(fmin(mx(k))):k==="cal"?Math.round(mx(k))+" "+u:esc(f1n(Math.round(mx(k)*10)/10))+" "+u}</b></div>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><div class="seg zs" style="grid-template-columns:repeat(${M.length},minmax(0,1fr))">${M.map(([k,l])=>`<button data-cm="${k}" class="${progC===k?"on":""}">${{km:"Km",vmax:"Vitesse",dp:"D+",cal:"Kcal",fc:"FC"}[k]||l}</button>`).join("")}</div><span class="sp"></span><span class="tag">${pl(h.length,"séance")}</span></div>
       <div class="fig"><svg id="chart" role="img" aria-label="Courbe de cardio"></svg></div></div>
-      <div class="card"><h2>Détail</h2><ul class="list small dtl" style="margin-top:6px">${h.slice().reverse().map(x=>`<li class="row" style="padding:8px 0"><span class="sp">${esc(fdate(x.date,{day:"numeric",month:"short",year:"2-digit"}))}</span><span class="mute">${esc(ctxtC(x))}</span></li>`).join("")}</ul></div>`}
+      <div class="card"><h2>Détail</h2><ul class="list small dtl" style="margin-top:6px">${h.slice().reverse().map(x=>`<li class="row" style="padding:8px 0"><span class="sp" style="flex:none">${esc(fdate(x.date,{day:"numeric",month:"short",year:"2-digit"}))}</span><span class="mute sp" style="text-align:right">${esc(ctxtC(x))}</span></li>`).join("")}</ul></div>`}
   const hAll=history(progEx),hb=hAll.filter(x=>x.bwr!=null),pure=hb.length===hAll.length,isR=progM==="reps"||progM==="rtot";
   if(pure&&!isR)progM="reps";else if(!pure&&(progM==="rtot"||(progM==="reps"&&!hb.length)))progM="best";
   const R=progM==="reps"||progM==="rtot",h=R?hb:hAll.filter(x=>x.max>0),best=Math.max(...h.map(x=>x.best)),max=Math.max(...h.map(x=>x.max)),first=h[0].best;
@@ -3476,7 +3491,7 @@ function bindProgres(){
     let nt=narrow?3:5;if(isR){lo=Math.max(0,Math.floor(Math.min(...vals))-1);nt=Math.max(1,Math.min(nt,Math.ceil(Math.max(...vals))+1-lo));hi=lo+Math.ceil((Math.ceil(Math.max(...vals))+1-lo)/nt)*nt}
     const X=t=>P.l+(x1===x0?(W-P.l-P.r)/2:(t-x0)/(x1-x0)*(W-P.l-P.r)),Y=v=>P.t+(1-(v-lo)/(hi-lo))*(H-P.t-P.b);
     let g="";
-    for(let i=0;i<=nt;i++){const v=lo+(hi-lo)*i/nt;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${hi-lo<10&&!isR?v.toFixed(1):Math.round(v)}</text>`}
+    for(let i=0;i<=nt;i++){const v=lo+(hi-lo)*i/nt;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${isC&&!isHo&&progC==="al"?mmssS(v):hi-lo<10&&!isR?v.toFixed(1):Math.round(v)}</text>`}
     const nx=Math.min(h.length,narrow?3:5);
     for(let i=0;i<nx;i++){const k=nx===1?0:Math.round(i*(h.length-1)/(nx-1));g+=`<text x="${X(xs[k])}" y="${H-6}" text-anchor="${i===0&&nx>1?"start":i===nx-1&&nx>1?"end":"middle"}" font-size="12" fill="var(--mute)">${esc(fdate(h[k].date,{day:"numeric",month:"short"}))}</text>`}
     for(const [k,c] of ser){const pts=h.map((x,i)=>X(xs[i])+","+Y(cv(x[k])));
