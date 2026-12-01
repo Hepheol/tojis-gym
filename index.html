@@ -2397,7 +2397,7 @@ function xpCalc(){
 function vLevel(){
   const X=xpCalc(),now=weekStart(today()),W=X.weeks[now],days=W?W.days.size:0;
   const wk=[...Array(8)].map((_,i)=>{const d=addDays(now,-7*(7-i));return[d,X.weeks[d]]}),mx=Math.max(1,...wk.map(([,w])=>w?w.xp:0));
-  return `<div class="card lvc"><div class="lvtop"><span class="lvn">${rankSVG(rankIdx(X.lv),58)}</span><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" data-xph>Comment ça marche ?</button></div>
+  return `<div class="card lvc"><div class="lvtop"><span class="lvn">${(m=>m&&avSrc(m.id)?avHTML({id:m.id,rank:RANKS[rankIdx(X.lv)][1],avatar_v:1},58):rankSVG(rankIdx(X.lv),58))(lbMe())}</span><div class="sp"><div class="eyebrow">Niveau ${X.lv}</div><h2>${esc(lvlName(X.lv))}</h2></div><button class="ghost" data-xph>Comment ça marche ?</button></div>
     <div class="xpbar" role="img" aria-label="${Math.round(X.p*100)} % vers le niveau ${X.lv+1}"><i style="--w:${(X.p*100).toFixed(1)}%"></i></div>
     <div class="row small xpl"><span class="sp">${fxp(X.tot-X.a)} / ${fxp(X.z-X.a)} XP</span><span class="mute">encore ${fxp(X.z-X.tot)} XP pour le niveau ${X.lv+1}</span></div>
     <div class="xpw" role="img" aria-label="XP des 8 dernières semaines">${wk.map(([d,w],i)=>`<i class="${w&&w.ok?"ok":""}${i===7?" now":""}" style="height:${Math.max(6,Math.round((w?w.xp:0)/mx*100))}%" title="Semaine du ${esc(fdate(d,{day:"numeric",month:"short"}))} : ${w?fxp(w.xp):0} XP"></i>`).join("")}</div>
