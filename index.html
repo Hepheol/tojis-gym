@@ -872,7 +872,7 @@ header h1{font-size:32px;line-height:1;letter-spacing:-.01em}
 .achi.lk{filter:saturate(.2) brightness(.85);opacity:.55}.achi.t5{filter:drop-shadow(0 0 5px #8fa8ff99)}.achi.t6{filter:drop-shadow(0 0 6px #ff5fae99)}
 .achd{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.achd h2{margin-top:10px}
 .achu{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.achu li{display:flex;align-items:center;gap:10px}.achu .xpa{color:var(--blue)}
-.exl{display:flex;flex-direction:column;gap:3px;min-width:0}.exz summary{padding:12px 0 4px;color:var(--mute)}.exz:not([open]) summary{padding-bottom:0}.exl .tag{white-space:normal}
+.exl{display:flex;flex-direction:column;gap:3px;min-width:0}.cwr{display:block;margin:10px auto 0}.exz summary{padding:12px 0 4px;color:var(--mute)}.exz:not([open]) summary{padding-bottom:0}.exl .tag{white-space:normal}
 .lbhb{min-height:34px;padding:0 13px;font-size:14px;margin-left:6px;color:var(--ink)}
 .bkh{margin:8px 0 2px;font-size:15px}
 .cmp{padding:0}.cmpH{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 14px;border:0;border-radius:inherit;background:none;box-shadow:none;text-align:left;color:inherit}
@@ -2121,7 +2121,7 @@ function cardioCard(cur,id,it,i,focI){
     ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
     ${P.length?`<div class="ctot">Total : <b>${esc(ctxtC(cc))}</b>${P.length>1?`<button class="ghost small" data-act="crep">↻ Répéter…</button>`:""}</div>`:""}
     ${kg?"":`<label class="calr small mute">Ton poids, pour calculer les calories<input inputmode="decimal" data-bw placeholder="${esc(U())}" aria-label="Ton poids en ${esc(U())}"></label>`}
-    <div class="entry cen${odd?" odd":""}">${F.map(stp).join("")}<button class="pri" data-act="addc">${odd?"+ Ajouter":"Ajouter la période"}</button></div></article>`;
+    <div class="entry cen${odd?" odd":""}">${F.map(stp).join("")}<button class="pri" data-act="addc">${odd?"+ Ajouter":"Ajouter la période"}</button></div><button class="ghost small cwr" data-act="cwrite">✎ Écrire plusieurs périodes d'un coup</button></article>`;
 }
 function cRecToast(it,id,date,c0){if(it.noProg)return;const b=cBest(it.ex,id),was=new Set(cBeat(c0,b).map(x=>x[0])),nw=cBeat(cOf(it,date),b).filter(([k])=>!was.has(k));
   if(nw.length){setTimeout(confetti,60);setTimeout(()=>toast("🏆 Record sur "+exById(it.ex).name+" : "+nw.map(([k,v])=>crkTxt(k,v)).join(", ")+" !"),200)}}
@@ -2139,6 +2139,48 @@ function repeatP(id,exId){
       box.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{n+= +b.dataset.n;draw()});box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{k+= +b.dataset.k;draw()});
       box.querySelector("[data-ok]").onclick=()=>{const t=T();if(t){const c=S.sessions[id],c0=cOf(t,c.date),L=CE(t.sets).slice(-n);for(let r=0;r<k;r++)for(const x of L)t.sets.push({...x});persist("s-"+id);cRecToast(t,id,c.date,c0);toast(n*k+" période"+(n*k>1?"s":"")+" ajoutée"+(n*k>1?"s":"")+".")}close();render()}};
     draw()});
+}
+/* « 5 min 8 km/h, 10 min 10, 8x(1 min 14 + 1 min 6) » -> périodes. Sans unité, les nombres suivent l'ordre des champs de l'appareil */
+function parseP(txt,F){
+  let s=String(txt||"").toLowerCase().replace(/(\d)[  ](?=\d{3}\b)/g,"$1").replace(/\/10\b/g,"").replace(/[·≈]/g," ");
+  for(let n=0;n<4&&s.includes("(");n++)s=s.replace(/(\d+)\s*(?:x|×|\*|fois)\s*\(([^()]*)\)/g,(_,k,b)=>Array(Math.min(+k,60)).fill(b).join(";"));
+  const P=[],bad=[];
+  for(let c of s.split(/\s*(?:[;\n→]|,(?!\d)|\s\+\s|\bpuis\b|\bensuite\b)\s*/)){
+    c=c.trim();if(!c)continue;const raw=c;let k=1;
+    const m=c.match(/^(\d+)\s*(?:x|×|\*|fois)\s*/);if(m&&/\d/.test(c.slice(m[0].length))){k=Math.min(+m[1],60);c=c.slice(m[0].length)}
+    const x={},free=[];let ok=true;
+    const set=(f,v)=>{if(!F.includes(f)||x[f]!=null)ok=false;else x[f]=v};
+    c.replace(/(niv(?:eau)?\.?|lvl|d\+|intensit[ée])?\s*(\d+(?:[.,]\d+)?)(?:\s*h\s*(\d{1,2})(?!\d)|:(\d{2}))?\s*(km\/h|kmh|kph|km|minutes?|min|mn|sec|s|''|"|'|h|%|w|m)?(?![a-z])/g,(all,pre,n,hm,ms,u)=>{
+      const v=parseFloat(n.replace(",","."));
+      if(hm!=null){set("min",v*60+ +hm);return""}if(ms!=null){set("min",v+ms/60);return""}
+      if(pre==="d+"){set("dp",v);return""}if(pre&&pre[0]==="i"){set("it",v);return""}if(pre){set("lvl",v);return""}
+      if(!u){free.push(v);return""}
+      if(/^(min|mn|')/.test(u))set("min",v);else if(/^(s|sec|''|")$/.test(u))set("min",v/60);else if(u==="h")set("min",v*60);
+      else if(/^k[m]?[mp]?\/?h$|^kmh$|^kph$|^km\/h$/.test(u))set("kmh",v);else if(u==="km")F.includes("km")?set("km",v):set("m",v*1000);
+      else if(u==="m")F.includes("m")?set("m",v):set("km",v/1000);else if(u==="%")set("inc",v);else if(u==="w")set("pw",v);
+      return""});
+    for(const v of free){const f=F.find(f=>x[f]==null);if(f)x[f]=v;else ok=false}
+    for(const f in x){const [, , ,lo,hi]=CF[f];x[f]=Math.round(x[f]*100)/100;if(x[f]<(f==="min"?0.01:lo)||x[f]>hi)ok=false}
+    if(!ok||!(x.min>0)){bad.push(raw);continue}
+    const p={k:"c",w:0,r:0};for(const f of F)if(x[f]>0)p[f]=x[f];for(let r=0;r<k;r++)P.push({...p})}
+  return{P,bad}}
+const WPX={kmh:"5 min 8 km/h, 10 min 10, 12 min 11, 2x2 min 13",km:"10 min 2 km, 4x(4 min 1 km, 2 min 0,3 km)",m:"5 min 200 m, 4x(2 min 100 m, 1 min 50 m)",lvl:"5 min niv 6, 10 min niv 9, 2x2 min niv 12",it:"5 min 4, 10 min 7, 2x2 min 9"};
+function writeP(id,exId){
+  const T=()=>{const c=S.sessions[id];return c&&c.items.find(z=>z.ex===exId)},F=CT[cty(exById(exId))][1],lc=lastCardio(exId,id);
+  sheet(`<div class="row"><h2 class="sp">Écrire les périodes</h2><button class="ghost" data-x>Fermer</button></div>
+    <textarea class="plain" id="wpt" rows="3" placeholder="${esc(WPX[F[1]]||WPX.it)}" autocomplete="off" spellcheck="false" style="margin-top:8px" aria-label="Périodes"></textarea>
+    <p class="mute small" style="margin:6px 0 0">Une période par virgule ou par ligne. <b>2x</b> devant répète une période, <b>8x(1 min 14, 1 min 6)</b> répète un bloc. Sans unité, l'ordre est : ${esc(F.map(f=>CF[f][0].toLowerCase()).join(", "))}.</p>
+    ${lc?`<button class="ghost small" data-last style="margin-top:6px">↻ Partir de la dernière fois</button>`:""}
+    <div id="wpp" class="small" style="margin-top:10px" aria-live="polite"></div>
+    <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" data-ok disabled>Ajouter</button></div>`,(el,close)=>{
+    const ta=el.querySelector("#wpt"),pv=el.querySelector("#wpp"),ok=el.querySelector("[data-ok]");let R={P:[],bad:[]};
+    const up=()=>{R=parseP(ta.value,F);const m=R.P.reduce((a,x)=>a+x.min,0);
+      pv.innerHTML=(R.P.length?`<b>${pl(R.P.length,"période")} · ${esc(fmin(m))}</b><br><span class="mute">${esc(zipP(R.P.map(fmtP)))}</span>`:"")+(R.bad.length?`<p style="color:var(--red);margin:6px 0 0">Pas compris : ${esc(R.bad.map(b=>"« "+b+" »").join(", "))}</p>`:"");
+      ok.disabled=!R.P.length||!!R.bad.length;ok.textContent=R.P.length?"Ajouter "+pl(R.P.length,"période"):"Ajouter"};
+    ta.oninput=up;el.querySelector("[data-x]").onclick=close;
+    const lb=el.querySelector("[data-last]");if(lb)lb.onclick=()=>{ta.value=zipP(lc.periods.map(fmtP));up();ta.focus()};
+    ok.onclick=()=>{const t=T(),c=S.sessions[id];if(!t||!R.P.length||R.bad.length)return;const c0=cOf(t,c.date);markO(c,t);t.sets.push(...R.P);cRecToast(t,id,c.date,c0);persist("s-"+id);toast(pl(R.P.length,"période")+(R.P.length>1?" ajoutées.":" ajoutée."));close();render()};
+    setTimeout(()=>ta.focus(),50)});
 }
 function bindSeance(){
   const st=V.querySelector("#start");
@@ -2187,6 +2229,7 @@ function bindSeance(){
         const c0=cOf(it,cur.date);markO(cur,it);it.sets.push(...N);cRecToast(it,id,cur.date,c0);
         lastAdded=i+"-"+(it.sets.length-1);persist("s-"+id);render();lastAdded=null;return}
       if(a==="crep"){repeatP(id,it.ex);return}
+      if(a==="cwrite"){writeP(id,it.ex);return}
       if(a==="add"){if(!d.r){toast("Indique au moins 1 répétition.");return}
         if(SOPEN&&it.target&&d.k!=="e"&&nWS(it.sets)+1>=it.target)SOPEN.i=null;
         if(d.k!=="e"&&!it.noProg){const pb0=bestBefore(it.ex,id),run=Math.max(pb0,...WK(it.sets).map(x=>e1rm(x.w,x.r)));if(pb0&&e1rm(d.w,d.r)>run){setTimeout(confetti,60);setTimeout(()=>toast("🏆 Nouveau record sur "+exById(it.ex).name+" !"),200)}
