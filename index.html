@@ -1914,7 +1914,7 @@ function readTrack(text){
 async function shrink(file){try{const im=await createImageBitmap(file),k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.88))}catch(e){return file}}
 async function readShot(file){
-  const sm=window.claude&&claude.use?await claude.use("sample"):null;if(!sm)throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX depuis Strava.");
+  const sm=window.claude&&claude.use?await claude.use("sample"):null;if(!sm){if(OCR_LOCAL)return readShotLocal(file);throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX depuis Strava.")}
   const lim=sm.limits?await sm.limits():{images:true};if(!lim.images)throw new Error("La lecture d'image n'est pas disponible ici. Exporte plutôt le fichier GPX depuis Strava.");
   const img=await shrink(file);
   const v=await sm.json(`Tu lis une capture d'activité sportive, le plus souvent une image partagée depuis Strava. Réponds uniquement avec un objet JSON, sans texte autour :
@@ -1924,14 +1924,66 @@ Règles : minutes = durée en minutes (temps de déplacement s'il y en a plusieu
   const n=x=>typeof x==="number"&&isFinite(x)&&x>0?x:typeof x==="string"&&parseFloat(x.replace(",","."))>0?parseFloat(x.replace(",",".")):null;
   const o={sport:sportOf(v.sport),title:typeof v.title==="string"?v.title.slice(0,80):null,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")?v.date:null,minutes:n(v.minutes),km:n(v.km),dplus_m:n(v.dplus_m),kcal:n(v.kcal)};
   if(!o.minutes&&!o.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image.");return o}
+/* lecture sur le téléphone (appli installée, sans Claude) : reconnaissance de texte embarquée, servie par le site de l'appli.
+   L'image ne quitte pas l'appareil ; le moteur (≈ 4 Mo) est téléchargé une fois puis gardé hors connexion. */
+const OCR_LOCAL=!window.claude&&/^https?:$/.test(location.protocol);
+let OCRW=null;
+function ocrWorker(){if(OCRW)return OCRW;const base=new URL("ocr/",location.href).href;
+  OCRW=(window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=base+"tesseract.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)}))
+    .then(()=>Tesseract.createWorker("fra",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:true,workerBlobURL:false}))
+    .catch(e=>{OCRW=null;throw new Error("Le module de lecture n'a pas pu être chargé. Il faut du réseau la première fois.")});
+  return OCRW}
+async function ocrCanvas(file,inv){const im=await createImageBitmap(file),k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+  if(inv){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const l=.3*p[i]+.59*p[i+1]+.11*p[i+2],v=l>150?0:255;p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0)}
+  return c}
+/* texte lu → valeurs : chaque valeur est reconnue à son unité (km, h/min, m de D+), les intitulés servent à départager */
+const MOISN={janv:1,jan:1,fevr:2,fev:2,feb:2,mars:3,mar:3,avr:4,apr:4,mai:5,may:5,juin:6,jun:6,juil:7,jul:7,aout:8,aug:8,sept:9,sep:9,oct:10,nov:11,dec:12};
+function parseShot(raw){
+  const T=String(raw||"").replace(/[|«»“”]/g," ").replace(/[ \t]+/g," "),lo=cn(T),num=s=>parseFloat(String(s).replace(/[\s ]/g,"").replace(",","."));
+  let km=null,m=T.match(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*km\b(?!\s*\/\s*h)/i);if(m)km=num(m[1]);
+  if(km==null&&(m=T.match(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*mi\b(?!\s*\/)/i)))km=Math.round(num(m[1])*160.9344)/100;
+  /* durée : 7h5 min, 1 h 02, 52m 10s, 45 min, 1:02:30, 52:10 (jamais une allure « /km » ni une heure « à 08:12 ») */
+  let min=null;const H=/(?<![\d:])(\d{1,2})\s*h\s*(?:(\d{1,2})\s*(?:min|mn|m)?\b)?(?:\s*(\d{1,2})\s*s\b)?|(?<![\d:])(\d{1,3})\s*(?:min|mn)\b(?:\s*(\d{1,2})\s*s\b)?|(?<![\d:])(\d{1,3})\s*m\s+(\d{1,2})\s*s\b/i;
+  if(m=T.match(H)){min=m[1]!=null?+m[1]*60+(+m[2]||0)+(+m[3]||0)/60:m[4]!=null?+m[4]+(+m[5]||0)/60:+m[6]+(+m[7])/60}
+  else{const C=/(?<!(?:\bà|\bat|-)\s*)(?<![\d:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])(?!\s*\/)/gi;let c;while(c=C.exec(T)){const v=c[3]!=null?+c[1]*60+(+c[2])+(+c[3])/60:+c[1]+(+c[2])/60;if(v>0){min=v;break}}}
+  if(min!=null)min=Math.round(min*10)/10;
+  /* dénivelé : la valeur en mètres après l'intitulé D+ / dénivelé / elev gain, sinon la seule valeur en mètres (pieds convertis) */
+  let dp=null;const lab=/d\s*\+|d[ée]nivel|elev/i.test(T),M=[...T.matchAll(/(?<![\d.,])(\d{1,2}[\s ]?\d{3}|\d{1,4})\s*(m|ft)\b(?!\s*\/)(?!\s*\d{1,2}\s*s\b)/gi)].map(x=>({v:num(x[1])*(x[2].toLowerCase()==="ft"?.3048:1),i:x.index}));
+  const sw=/natation|nage|swim|piscine/.test(lo);
+  if(sw&&km==null&&M.length){km=M.sort((a,b)=>b.v-a.v)[0].v/1000}
+  else if((lab||km)&&M.length){const li=T.search(/d\s*\+|d[ée]nivel|elev/i),a=M.find(x=>x.i>li)||M[0];dp=Math.round(a.v)}
+  let cal=null;if(m=T.match(/(?<![\d.,])(\d{1,2}[\s ]?\d{3}|\d{1,4})\s*k?cal\b/i))cal=num(m[1]);
+  /* sport : écrit sur l'image, sinon déduit de la vitesse */
+  let sport=/randonn|\bhike|\brando\b/.test(lo)?"hike":/marche|\bwalk/.test(lo)?"walk":/\bvelo\b|sortie a velo|\bride\b|cycl|vtt/.test(lo)?"ride":sw?"swim":/course|\brun\b|footing|trail|jogg/.test(lo)?"run":null;
+  if(!sport&&km&&min){const v=km/(min/60);sport=v<7?"hike":v<18?"run":"ride"}
+  /* date : « 1 décembre 2026 », « December 1, 2026 », « hier » ; sinon aujourd'hui */
+  let date=null;const y0=today().slice(0,4);
+  if(m=lo.match(/\b(\d{1,2})(?:er)?\s+(janv|fevr|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/))date=`${m[3]||y0}-${String(MOISN[m[2]]).padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  else if(m=lo.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?(?:\s+(\d{4}))?/))date=`${m[3]||y0}-${String(MOISN[m[1]]).padStart(2,"0")}-${m[2].padStart(2,"0")}`;
+  else if(/\bhier\b|yesterday/.test(lo))date=addDays(today(),-1);
+  if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date))||date>today()))date=null;
+  /* titre : les premières lignes de texte sans chiffres ni intitulés */
+  const LAB=/^(d\s*\+|(temps|duree|distance|allure|vitesse|denivel\w*|calories|elev\w*|time|pace|speed|moving|elapsed|strava|cal|km|min)\b)/;
+  const lines=T.split("\n").map(s=>s.trim()),tl=[];
+  for(const l0 of lines){const l=l0.replace(/[^\p{L}\p{N}' -]/gu," ").replace(/\s+/g," ").trim(),n=cn(l),ch=l.replace(/ /g,"");if(!l){if(tl.length)break;continue}if(LAB.test(cn(l0))||/\d/.test(l0)){if(tl.length)break;continue}
+    if(ch.length>=3&&/\p{Ll}/u.test(l)&&!/strava/.test(n)&&(l.match(/\p{L}/gu)||[]).length/ch.length>.8)tl.push(l);else if(tl.length)break}
+  const title=tl.join(" ").replace(/\s+/g," ").slice(0,80)||null;
+  return{sport:sport||"other",title,date,minutes:min>0?min:null,km:km>0?Math.round(km*100)/100:null,dplus_m:dp>0?dp:null,kcal:cal>0?cal:null}}
+async function readShotLocal(file){
+  const w=await ocrWorker();let best=null;
+  for(const inv of [false,true]){const t=(await w.recognize(await ocrCanvas(file,inv))).data.text,o=parseShot(t);
+    const sc=(o.minutes?2:0)+(o.km?2:0)+(o.dplus_m?1:0);if(!best||sc>best.sc)best={o,sc};if(o.minutes&&o.km)break}
+  if(!best.o.minutes&&!best.o.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image. Essaie l'image partagée depuis Strava (Partager › image) ou le fichier GPX.");
+  return best.o}
 function importStrava(){
   sheet(`<div class="row"><h2 class="sp">Importer depuis Strava</h2><button class="ghost" data-x>Fermer</button></div><div id="sti"></div>`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;const box=el.querySelector("#sti");
-    const IMG=!!(window.claude&&claude.use),pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0">Sur Strava, ouvre l'activité puis <b>Partager › image</b> (ou exporte le <b>fichier GPX</b> depuis le site). Choisis-la ici : je lis la durée, la distance et le D+, et tu vérifies avant d'ajouter.</p>`
+    const IMG=!!(window.claude&&claude.use)||OCR_LOCAL,pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0">Sur Strava, ouvre l'activité puis <b>Partager › image</b> (ou exporte le <b>fichier GPX</b> depuis le site). Choisis-la ici : je lis la durée, la distance et le D+, et tu vérifies avant d'ajouter.</p>`
       :`<p class="small" style="margin:8px 0 0">Sur le site Strava, ouvre l'activité puis <b>… › Exporter le GPX</b>. Choisis le fichier ici : je lis la durée, la distance et le D+, et tu vérifies avant d'ajouter.</p>`)+`
       ${err?`<div class="warn" style="margin-top:12px">${esc(err)}</div>`:""}<label class="filebtn wide stf" style="margin-top:14px">${IMG?"Choisir l'image ou le fichier":"Choisir le fichier GPX"}<input type="file" accept="${IMG?"image/*,":""}.gpx,.tcx,application/gpx+xml" id="stfile"></label>
-      <p class="mute small" style="margin:10px 0 0">${IMG?"L'image est lue par Claude, rien n'est envoyé ailleurs. Un fichier GPX est lu directement sur ton téléphone.":"Le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs."}</p>`;
-      box.querySelector("#stfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;box.innerHTML='<p class="small" style="margin:16px 0" role="status"><span class="spin" aria-hidden="true"></span> Lecture de l\'activité…</p>';
+      <p class="mute small" style="margin:10px 0 0">${OCR_LOCAL?"L'image ou le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs. La première fois, l'appli télécharge son module de lecture d'image (environ 4 Mo), ensuite il marche sans réseau.":IMG?"L'image est lue par Claude, rien n'est envoyé ailleurs. Un fichier GPX est lu directement sur ton téléphone.":"Le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs."}</p>`;
+      box.querySelector("#stfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name);box.innerHTML=`<p class="small" style="margin:16px 0" role="status"><span class="spin" aria-hidden="true"></span> ${im&&OCR_LOCAL&&!OCRW?"Téléchargement du module de lecture (une seule fois), puis lecture de l'image…":im&&OCR_LOCAL?"Lecture de l'image sur ton téléphone…":"Lecture de l'activité…"}</p>`;
         try{let o;if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name))o=await readShot(f);else{o=readTrack(await f.text());if(!o)throw new Error("Ce fichier ne contient pas de trace GPS lisible.")}form(o)}
         catch(x){pick(x&&x.message||"Lecture impossible.")}}};
     const form=o=>{const sp=SPORT[o.sport]||SPORT.run,C=S.ex.filter(isCardio).sort((a,b)=>a.name.localeCompare(b.name)),opts=[...C.map(e=>[e.id,e.name]),...Object.values(SPORT).filter(([id],i,a)=>!S.ex.some(e=>e.id===id)&&a.findIndex(x=>x[0]===id)===i).map(([id,n])=>[id,n+" (nouveau)"])];
