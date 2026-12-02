@@ -76,4 +76,12 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
   });
 }
 
+/* ---------- nages ---------- */
+{
+  const { nageOf } = load(["norm", "NAGES", "nageOf"]);
+  ok("nage : choisie, sinon lue dans le nom, crawl par défaut", () => assert.deepStrictEqual(
+    [{ name: "Natation", nage: "dos" }, { name: "Brasse 500 m" }, { name: "Papillon" }, { name: "Dos crawlé" }, { name: "Natation" }, { name: "Natation", nage: "?" }].map(nageOf),
+    ["dos", "brasse", "papillon", "dos", "crawl", "crawl"]));
+}
+
 console.log(n + " tests réussis");

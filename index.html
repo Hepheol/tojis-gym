@@ -967,8 +967,11 @@ const CF={min:["Durée","min",1,1,1440],dp:["D+","m",10,0,20000],kmh:["Vitesse",
 const CT={tapis:["Tapis de course",["min","kmh","inc"],{min:20,kmh:8,inc:0}],course:["Course dehors",["min","km","dp"],{min:30,km:5,dp:0}],rando:["Randonnée / marche",["min","km","dp"],{min:90,km:8,dp:0}],veloext:["Vélo dehors",["min","km","dp"],{min:60,km:20,dp:0}],natation:["Natation",["min","m"],{min:30,m:1000},{m:50}],velo:["Vélo",["min","lvl","pw"],{min:20,lvl:8,pw:0}],
   rameur:["Rameur",["min","m"],{min:10,m:2000}],ellip:["Elliptique",["min","lvl"],{min:20,lvl:8}],escalier:["Escalier",["min","lvl"],{min:15,lvl:8}],autre:["Autre",["min","it"],{min:20,it:5}]};
 const cty=e=>{if(e&&CT[e.ct])return e.ct;const n=norm(e&&e.name);
-  return {"c-tapis":"tapis","c-course":"course","c-velo":"velo","c-rameur":"rameur","c-ellip":"ellip","c-escalier":"escalier","c-rando":"rando","c-veloext":"veloext","c-natation":"natation"}[e&&e.id]||(/tapis|treadmill/.test(n)?"tapis":/natation|nage|swim|piscine|crawl|brasse/.test(n)?"natation":/rando|marche|hike|walk|trek/.test(n)?"rando":/course|run|jogg|footing|trail/.test(n)?"course":/velo|bike|cycl|spin/.test(n)?"velo":/rame|row/.test(n)?"rameur":/ellip/.test(n)?"ellip":/escal|stair|marche/.test(n)?"escalier":"autre")};
+  return {"c-tapis":"tapis","c-course":"course","c-velo":"velo","c-rameur":"rameur","c-ellip":"ellip","c-escalier":"escalier","c-rando":"rando","c-veloext":"veloext","c-natation":"natation"}[e&&e.id]||(/tapis|treadmill/.test(n)?"tapis":/natation|nage|swim|piscine|crawl|brasse|papillon|butterfly|backstroke/.test(n)?"natation":/rando|marche|hike|walk|trek/.test(n)?"rando":/course|run|jogg|footing|trail/.test(n)?"course":/velo|bike|cycl|spin/.test(n)?"velo":/rame|row/.test(n)?"rameur":/ellip/.test(n)?"ellip":/escal|stair|marche/.test(n)?"escalier":"autre")};
 const KG0=75;
+/* nages : chacune fait travailler des muscles différents (animation et muscles de l'exercice) */
+const NAGES=[["crawl","Crawl"],["brasse","Brasse"],["dos","Dos crawlé"],["papillon","Papillon"]];
+const nageOf=e=>e&&NAGES.some(([k])=>k===e.nage)?e.nage:(n=>/brasse|breast/.test(n)?"brasse":/papillon|butterfly|dauphin/.test(n)?"papillon":/\bdos\b|backstroke/.test(n)?"dos":"crawl")(norm(e&&e.name));
 const bwAt=date=>{const L=(S.settings.bw||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));if(!L.length)return 0;let w=L[0].w;for(const x of L)if(x.d<=date)w=x.w;return w};
 /* calories : équations ACSM marche / course (vitesse + pente) et vélo (watts), formule Concept2 pour le rameur, METs du Compendium sinon */
 function pOf(x,ty,kg){const min=x.min||0,met=m=>m*3.5*kg/200*min;let km=0,kmh=0,cal=0;
@@ -1663,6 +1666,18 @@ const DC={
    back:(j,u,p,uid)=>{const D=[24,-15],o=(2*u)%1;let pts=[];for(let k=-4;k<=4;k++){const b=[100+D[0]*(k+1-o),146+D[1]*(k+1-o)];pts.push([b[0]-12,b[1]],[b[0]+12,b[1]])}
      const st=[];for(let i=0;i<pts.length-1;i++){st.push(pts[i]);if(i%2===1)st.push([pts[i][0],pts[i+1][1]])}st.push(pts.at(-1));
      return `<defs><clipPath id="cs${uid}"><rect x="40" y="26" width="120" height="126"/></clipPath></defs><g clip-path="url(#cs${uid})">${pth(st,3,EQ)}</g>`+ln([26,152],[178,152],4,EQ)+ln([160,152],[160,36],4,EQ)+ln([110,86],[162,58],3.5,EQ)+ln([40,152],[40,118],4,EQ,' opacity=".5"')}},
+ c_breast:{sp:.8,tf:"translate(18 18) scale(.84)",m:"Pectoraux, adducteurs, cuisses",p:["pecM","add","vastL"],s:["latH","deltA","rectF","gmax","bicF"],
+   pose:u=>{const ua=kfr(u,[[0,92],[.3,52],[.45,22],[.62,92],[1,92]]),fa=kfr(u,[[0,92],[.3,20],[.45,115],[.62,92],[1,92]]),th=kfr(u,[[0,-92],[.42,-92],[.62,-50],[.76,-92],[1,-92]]),sh=kfr(u,[[0,-86],[.42,-86],[.62,-150],[.76,-86],[1,-86]]),t=kfr(u,[[0,86],[.42,72],[.6,74],[.75,88],[1,86]]);
+     return{x:82,y:95,t,hd:6,ua,fa,ua2:ua,fa2:fa,th,sh,f:186,th2:th,sh2:sh,f2:186}},
+   back:(j,u)=>DC.c_swim.back(j,u),front:(j,u)=>DC.c_swim.front(j,u)},
+ c_fly:{sp:1,tf:"translate(18 18) scale(.84)",m:"Dos, épaules, pectoraux, gainage",p:["latH","deltA","pecM"],s:["latB","triLong","absH","absB","lomb","gmax"],
+   pose:u=>{const a=2*Math.PI*u,ua=90-360*u,fa=ua-28*Math.sin(a),th=-92+10*Math.sin(2*a),sh=-84+22*Math.sin(2*a-1);
+     return{x:82,y:95,t:86+6*Math.sin(a+1),hd:6,ua,fa,ua2:ua,fa2:fa,th,sh,f:186,th2:th,sh2:sh,f2:186}},
+   back:(j,u)=>DC.c_swim.back(j,u),front:(j,u)=>DC.c_swim.front(j,u)},
+ c_backst:{sp:1,fy:186,tf:"translate(18 18) scale(.84)",m:"Dos, arrière d'épaule, bras, jambes",p:["latH","latB","deltP"],s:["triLong","deltL","gmax","rectF"],
+   pose:u=>{const a=2*Math.PI*u,k=Math.sin(2*a),ua=90+360*u;
+     return{x:82,y:95,t:86,hd:6,ua,fa:ua+20*Math.sin(a),ua2:ua+180,fa2:ua+180-20*Math.sin(a),th:-92+8*k,sh:-84+12*Math.sin(2*a-1),f:186,th2:-92-8*k,sh2:-84-12*Math.sin(2*a-1),f2:186}},
+   back:(j,u)=>DC.c_swim.back(j,u),front:(j,u)=>DC.c_swim.front(j,u)},
  c_swim:{sp:1,tf:"translate(18 18) scale(.84)",m:"Dos, épaules, bras, jambes",p:["latH","latB","deltA"],s:["triLong","pecM","deltP","gmax","rectF"],
    pose:u=>{const a=2*Math.PI*u,k=Math.sin(2*a),ua=90-360*u;
      return{x:82,y:95,t:86,hd:6,ua,fa:ua-28*Math.sin(a),ua2:ua-180,fa2:ua-180+28*Math.sin(a),th:-92+8*k,sh:-84+12*Math.sin(2*a-1),f:186,th2:-92-8*k,sh2:-84-12*Math.sin(2*a-1),f2:186}},
@@ -1673,10 +1688,13 @@ const DC={
 function frameC(d,u,uid){
   const p={...BASE,...d.pose(u)},j=joints(p),prim=new Set(d.p),sec=new Set(d.s),grp=groupsOf(d.p,d.s),col=n=>prim.has(n)?RED:sec.has(n)?PINK:null;
   let g=d.back?d.back(j,u,p,uid):"";
-  g+=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,farArm:j.E2?{E:j.E2,W:j.W2}:null,st:SOLID,col,show:n=>grp.has(FIG.G[n])});
+  const fg=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,farArm:j.E2?{E:j.E2,W:j.W2}:null,st:SOLID,col,show:n=>grp.has(FIG.G[n])});
+  g+=d.fy?`<g transform="matrix(1 0 0 -1 0 ${d.fy})">${fg}</g>`:fg;
   if(d.front)g+=d.front(j,u,p);
   return d.tf?`<g transform="${d.tf}">${g}</g>`:g;
 }
+const kfr=(u,K)=>{for(let i=1;i<K.length;i++)if(u<=K[i][0]){const [a,va]=K[i-1],[b,vb]=K[i],q=(u-a)/(b-a||1);return va+(vb-va)*q*q*(3-2*q)}return K.at(-1)[1]};
+const SWK={crawl:"c_swim",brasse:"c_breast",dos:"c_backst",papillon:"c_fly"};
 const CK={tapis:"c_tread",course:"c_run",rando:"c_hike",velo:"c_bike",veloext:"c_road",rameur:"c_row",ellip:"c_ellip",escalier:"c_stair",natation:"c_swim"};
 const DA={...D,...DC};
 const MATCH=[[/swing/,"kbswing"],[/(souleve|deadlift).*sumo|sumo.*(souleve|deadlift)/,"sumodl"],[/fermier|farmer|porte.*(haltere|kettle)/,"farmer"],[/planche laterale|side plank|gainage lateral/,"sideplank"],[/crunch inverse|reverse crunch/,"revcrunch"],[/roue|ab ?wheel|roll ?out/,"abwheel"],[/releve de (jambes|genoux)|leg raise|knee raise/,"legraise"],[/woodchop|bucheron|rotation.*(buste|poulie|tronc)|russian twist/,"woodchop"],
@@ -1868,7 +1886,7 @@ preacher:"Curl pupitre",concentration:"Curl concentré",inclinecurl:"Curl inclin
 skull:"Barre au front",kickback:"Kickback triceps",closegrip:"Développé couché prise serrée",benchdips:"Dips entre deux bancs",bench:"Développé couché",incline:"Développé incliné",fly:"Écarté / pec deck",ohp:"Développé épaules",lateral:"Élévations latérales",pullup:"Tractions",row:"Tirage horizontal",rowhigh:"Tirage horizontal haut",pulldown:"Tirage vertical",bbrow:"Rowing barre",deadlift:"Soulevé de terre",squat:"Squat",hacksquat:"Hack squat",legpress:"Presse à cuisses",legcurl:"Leg curl",lunge:"Fentes",calf:"Mollets",hipthrust:"Hip thrust",cablecrunch:"Crunch à la poulie",crunch:"Crunch",facepull:"Face pull",curl:"Curl",hammer:"Curl marteau",pushdown:"Pushdown triceps",pushdown1:"Pushdown à un bras (poulie)",overhead:"Extension triceps (haltère)",cableoh1:"Extension triceps à un bras (poulie)",dips:"Dips",plank:"Planche (gainage)",wallsit:"Chaise"};
 const auto=e=>(MATCH.find(([r])=>r.test(norm(e&&e.name)))||[])[1]||null;
 const musc=key=>{const b=DA[key]&&(DA[key].body||(DA[key].p&&DA[key]));if(!b)return null;const nm=l=>(l||[]).map(n=>MUS[n].n);return{p:nm(b.p),s:nm(b.s)}};
-return{D:DA,LBL,keyFor,auto,svg,start,frame,musc,zoom,mname:k=>MUS[k]&&MUS[k].n,LIST:Object.keys(D),cardioKey:e=>e&&e.group==="Cardio"?CK[cty(e)]||null:null};
+return{D:DA,LBL,keyFor,auto,svg,start,frame,musc,zoom,mname:k=>MUS[k]&&MUS[k].n,LIST:Object.keys(D),cardioKey:e=>e&&e.group==="Cardio"?(k=>k==="c_swim"?SWK[nageOf(e)]:k)(CK[cty(e)])||null:null};
 })();
 
 /* ---------- UI utilitaires ---------- */
@@ -1928,17 +1946,22 @@ const sportOf=t=>{t=String(t||"").toLowerCase();return /swim|nat|piscine/.test(t
 function readTrack(text){
   const d=new DOMParser().parseFromString(text,"application/xml"),tx=(el,sel)=>{const x=el.getElementsByTagName(sel)[0];return x?x.textContent.trim():""};
   const hr=p=>{const x=p.getElementsByTagNameNS("*","hr")[0]||p.getElementsByTagName("HeartRateBpm")[0];return x?parseFloat(x.textContent):0};
-  let P=[...d.getElementsByTagName("trkpt")].map(p=>({la:+p.getAttribute("lat"),lo:+p.getAttribute("lon"),e:parseFloat(tx(p,"ele")),t:Date.parse(tx(p,"time")),h:hr(p)}));
+  const dm=p=>{const x=p.getElementsByTagNameNS("*","distance")[0]||p.getElementsByTagName("DistanceMeters")[0];return x?parseFloat(x.textContent):NaN};
+  let P=[...d.getElementsByTagName("trkpt")].map(p=>({la:+p.getAttribute("lat"),lo:+p.getAttribute("lon"),e:parseFloat(tx(p,"ele")),t:Date.parse(tx(p,"time")),h:hr(p),d:dm(p)}));
   let sport=tx(d,"type"),title=tx(d,"name");
-  if(!P.length){P=[...d.getElementsByTagName("Trackpoint")].map(p=>({la:+tx(p,"LatitudeDegrees"),lo:+tx(p,"LongitudeDegrees"),e:parseFloat(tx(p,"AltitudeMeters")),t:Date.parse(tx(p,"Time")),h:hr(p)})).filter(p=>p.la||p.lo);
+  if(!P.length){P=[...d.getElementsByTagName("Trackpoint")].map(p=>({la:+tx(p,"LatitudeDegrees"),lo:+tx(p,"LongitudeDegrees"),e:parseFloat(tx(p,"AltitudeMeters")),t:Date.parse(tx(p,"Time")),h:hr(p),d:dm(p)})).filter(p=>p.la||p.lo);
     const a=d.getElementsByTagName("Activity")[0];if(a)sport=a.getAttribute("Sport")||sport}
   if(P.length<2)return null;
   const R=6371e3,rad=x=>x*Math.PI/180,hv=(a,b)=>{const dl=rad(b.la-a.la),dn=rad(b.lo-a.lo),h=Math.sin(dl/2)**2+Math.cos(rad(a.la))*Math.cos(rad(b.la))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-  let m=0,mv=0;const D=[0];for(let i=1;i<P.length;i++){const dd=hv(P[i-1],P[i]),dt=(P[i].t-P[i-1].t)/1000;m+=dd;D.push(m);if(dt>0&&dt<120&&dd/dt>.3)mv+=dt}
-  /* meilleur km : le plus court passage sur 1 000 m d'affilée ; FC : moyenne des points */
-  let bk=0;for(let i=1,j=0;i<P.length;i++){while(D[i]-D[j+1]>=1000)j++;const dd=D[i]-D[j],dt=(P[i].t-P[j].t)/1000;if(dd>=1000&&dt>0){const s=dt*1000/dd;if(!bk||s<bk)bk=s}}
+  let m=0,mv=0;const D=[0];for(let i=1;i<P.length;i++){m+=hv(P[i-1],P[i]);D.push(m)}
+  /* distance mesurée par la montre (Coros, TCX) quand chaque point l'a : la trace GPS seule compte en trop les zigzags et l'attente sur place */
+  const w=P.every(p=>p.d>=0)&&P.at(-1).d>P[0].d;if(w){for(let i=1;i<P.length;i++)D[i]=Math.max(D[i-1],P[i].d-P[0].d);m=D.at(-1)}
+  /* temps compté : avec la montre, tout sauf les pauses (trou d'enregistrement sans avancer), comme Coros ; sinon le temps où l'on avance */
+  const C=[0];for(let i=1;i<P.length;i++){const dd=D[i]-D[i-1],dt=(P[i].t-P[i-1].t)/1000,on=w?dt>0&&!(dt>10&&dd<.3*dt):dt>0&&dt<120&&dd/dt>.3;C.push(C[i-1]+(on?dt:0))}mv=C.at(-1);
+  /* meilleur km : le plus court passage sur 1 000 m d'affilée, pauses exclues ; FC : moyenne des points */
+  let bk=0;for(let i=1,j=0;i<P.length;i++){while(D[i]-D[j+1]>=1000)j++;const dd=D[i]-D[j],dt=C[i]-C[j];if(dd>=1000&&dt>0){const s=dt*1000/dd;if(!bk||s<bk)bk=s}}
   const HR=P.map(p=>p.h).filter(x=>x>0),fc=HR.length?Math.round(HR.reduce((a,b)=>a+b,0)/HR.length):null;
-  const E=P.map(p=>p.e).filter(x=>!isNaN(x)),S5=E.map((_,i)=>{const w=E.slice(Math.max(0,i-2),i+3);return w.reduce((a,b)=>a+b,0)/w.length});let up=0;for(let i=1;i<S5.length;i++)if(S5[i]>S5[i-1])up+=S5[i]-S5[i-1];
+  const E=P.map(p=>p.e).filter(x=>!isNaN(x)),S5=E.map((_,i)=>{const w=E.slice(Math.max(0,i-2),i+3);return w.reduce((a,b)=>a+b,0)/w.length});let up=0,b0=S5[0];for(const e of S5)if(e-b0>=8){up+=e-b0;b0=e}else if(e<b0)b0=e;
   const t0=P[0].t,t1=P.at(-1).t,el=t1>t0?(t1-t0)/6e4:0,day=t0?new Date(t0-new Date(t0).getTimezoneOffset()*6e4).toISOString().slice(0,10):null;
   return{sport:sportOf(sport),title:title||null,date:day,minutes:Math.round((mv?mv/60:el)*10)/10||null,km:Math.round(m/10)/100,dplus_m:E.length?Math.round(up):null,kcal:null,fc,bk:bk?Math.round(bk):null}}
 async function shrink(file){try{const im=await createImageBitmap(file),k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -2015,16 +2038,17 @@ async function readShotLocal(file){
     if(best.minutes&&best.km&&(best.date||!best.cor))break}
   if(!best.minutes&&!best.km)throw new Error("Je n'ai trouvé ni durée ni distance sur cette image. Essaie une capture plus nette, ou le fichier GPX / TCX de l'activité.");
   return best}
-function importStrava(){
+function importStrava(sf,serr){
   sheet(`<div class="row"><h2 class="sp">Importer une activité</h2><button class="ghost" data-x>Fermer</button></div><div id="sti"></div>`,(el,close)=>{
     el.querySelector("[data-x]").onclick=close;const box=el.querySelector("#sti");
-    const IMG=!!(window.claude&&claude.use)||OCR_LOCAL,pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0"><b>Strava</b> : ouvre l'activité puis <b>Partager › image</b>. <b>Coros</b> : fais une capture de l'écran de l'activité. Tu peux aussi choisir le <b>fichier GPX ou TCX</b> exporté de l'activité. Je lis la durée, la distance, le D+, la FC et le meilleur km, et tu vérifies avant d'ajouter.</p>`
+    const IMG=!!(window.claude&&claude.use)||OCR_LOCAL,pick=(err)=>{box.innerHTML=(IMG?`<p class="small" style="margin:8px 0 0"><b>Strava</b> : ouvre l'activité puis <b>Partager › image</b>. <b>Coros</b> : fais une capture de l'écran de l'activité. Tu peux aussi choisir le <b>fichier GPX ou TCX</b> exporté de l'activité${window.claude?"":", ou le <b>partager</b> directement vers Toji's Gym depuis Coros ou Strava"}. Je lis la durée, la distance, le D+, la FC et le meilleur km, et tu vérifies avant d'ajouter.</p>`
       :`<p class="small" style="margin:8px 0 0"><b>Strava</b> (site) : ouvre l'activité puis <b>… › Exporter le GPX</b>. <b>Coros</b> : dans l'activité, menu en haut à droite › <b>Exporter</b>, format TCX. Choisis le fichier ici : je lis la durée, la distance, le D+, la FC et le meilleur km, et tu vérifies avant d'ajouter.</p>`)+`
-      ${err?`<div class="warn" style="margin-top:12px">${esc(err)}</div>`:""}<label class="filebtn wide stf" style="margin-top:14px">${IMG?"Choisir l'image ou le fichier":"Choisir le fichier GPX ou TCX"}<input type="file" accept="${IMG?"image/*,":""}.gpx,.tcx,application/gpx+xml" id="stfile"></label>
+      ${err?`<div class="warn" style="margin-top:12px">${esc(err)}</div>`:""}<label class="filebtn wide stf" style="margin-top:14px">${IMG?"Choisir l'image ou le fichier":"Choisir le fichier GPX ou TCX"}<input type="file" id="stfile"></label>
       <p class="mute small" style="margin:10px 0 0">${OCR_LOCAL?"L'image ou le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs. La première fois, l'appli télécharge son module de lecture d'image (environ 4 Mo), ensuite il marche sans réseau.":IMG?"L'image est lue par Claude, rien n'est envoyé ailleurs. Un fichier GPX est lu directement sur ton téléphone.":"Le fichier est lu directement sur ton téléphone, rien n'est envoyé ailleurs."}</p>`;
-      box.querySelector("#stfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name);box.innerHTML=`<p class="small" style="margin:16px 0" role="status"><span class="spin" aria-hidden="true"></span> ${im&&OCR_LOCAL&&!OCRW?"Téléchargement du module de lecture (une seule fois), puis lecture de l'image…":im&&OCR_LOCAL?"Lecture de l'image sur ton téléphone…":"Lecture de l'activité…"}</p>`;
+      box.querySelector("#stfile").onchange=e=>read(e.target.files[0])};
+    const read=async f=>{if(!f)return;const im=/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name);box.innerHTML=`<p class="small" style="margin:16px 0" role="status"><span class="spin" aria-hidden="true"></span> ${im&&OCR_LOCAL&&!OCRW?"Téléchargement du module de lecture (une seule fois), puis lecture de l'image…":im&&OCR_LOCAL?"Lecture de l'image sur ton téléphone…":"Lecture de l'activité…"}</p>`;
         try{let o;if(/\.fit$/i.test(f.name))throw new Error("Les fichiers FIT ne sont pas lus ici : exporte l'activité en TCX ou GPX.");if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name))o=await readShot(f);else{o=readTrack(await f.text());if(!o)throw new Error("Ce fichier ne contient pas de trace GPS lisible.")}form(o)}
-        catch(x){pick(x&&x.message||"Lecture impossible.")}}};
+        catch(x){pick(x&&x.message||"Lecture impossible.")}};
     const form=o=>{const sp=SPORT[o.sport]||SPORT.run,C=S.ex.filter(isCardio).sort((a,b)=>a.name.localeCompare(b.name)),opts=[...C.map(e=>[e.id,e.name]),...Object.values(SPORT).filter(([id],i,a)=>!S.ex.some(e=>e.id===id)&&a.findIndex(x=>x[0]===id)===i).map(([id,n])=>[id,n+" (nouveau)"])];
       const sel=o.sport==="other"&&C[0]?C[0].id:sp[0],h=Math.floor((o.minutes||0)/60),mn=Math.round(((o.minutes||0)-h*60)*10)/10;
       box.innerHTML=`<p class="small mute" style="margin:6px 0 0">Vérifie et corrige si besoin.</p>
@@ -2047,7 +2071,7 @@ function importStrava(){
         const id=uid(),t=box.querySelector("#stt").value.trim(),st=new Date(date+"T12:00:00");
         S.sessions[id]={date,start:st.toISOString(),end:new Date(st.getTime()+min*6e4).toISOString(),name:"Cardio",kind:"c",src:"strava",items:[{ex:exId,sets:[x],o:1,...(t?{note:t.slice(0,80)}:{})}]};
         persist("s-"+id);close();render();showSummary(id)}};
-    pick()});
+    pick(serr);if(sf)read(sf)});
 }
 function startCardio(exId){
   const id=uid();S.sessions[id]={date:today(),start:new Date().toISOString(),name:"Cardio",kind:"c",items:exId?[{ex:exId,sets:[]}]:[]};
@@ -3006,7 +3030,7 @@ function bkShowCode(first){const bk=S.settings.bk,code=bkCode(bk);
     el.querySelector("[data-x]").onclick=close;el.querySelector("#bkcp").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("Code copié.")}catch(e){const r=document.createRange();r.selectNodeContents(el.querySelector("#bkcv"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Sélectionne et copie le code.")}};
     const sh=el.querySelector("#bksh");if(sh)sh.onclick=async()=>{try{await navigator.share({title:"Code de récupération Toji's Gym",text:code})}catch(e){}}})}
 function mergeImport(d){const ids=new Set(S.ex.map(x=>x.id));
-  d.ex.forEach(x=>{const cur=x&&S.ex.find(e=>e.id===x.id);if(cur&&+x.rest>0&&!cur.rest)cur.rest=+x.rest;if(cur&&+x.step>0&&!cur.step)cur.step=+x.step;if(x&&x.id&&!ids.has(x.id))S.ex.push({id:String(x.id),name:String(x.name),group:GROUPS.includes(x.group)?x.group:"Autre",...(+x.rest>0?{rest:+x.rest}:{}),...(+x.step>0?{step:+x.step}:{}),...(typeof x.anim==="string"?{anim:x.anim}:{}),...(x.hold?{hold:true}:{}),...(typeof x.ct==="string"?{ct:x.ct}:{})})});
+  d.ex.forEach(x=>{const cur=x&&S.ex.find(e=>e.id===x.id);if(cur&&+x.rest>0&&!cur.rest)cur.rest=+x.rest;if(cur&&+x.step>0&&!cur.step)cur.step=+x.step;if(x&&x.id&&!ids.has(x.id))S.ex.push({id:String(x.id),name:String(x.name),group:GROUPS.includes(x.group)?x.group:"Autre",...(+x.rest>0?{rest:+x.rest}:{}),...(+x.step>0?{step:+x.step}:{}),...(typeof x.anim==="string"?{anim:x.anim}:{}),...(x.hold?{hold:true}:{}),...(typeof x.ct==="string"?{ct:x.ct}:{}),...(typeof x.nage==="string"?{nage:x.nage}:{})})});
   const keys=[];for(const [id,s] of Object.entries(d.sessions)){if(s&&s.date&&Array.isArray(s.items)&&s.items.every(i=>i&&Array.isArray(i.sets))){S.sessions[id]=s;keys.push("s-"+id)}}
   if(Array.isArray(d.templates))d.templates.forEach(t=>{if(!t||!t.id||!Array.isArray(t.exs))return;const nt={id:String(t.id),name:String(t.name),exs:t.exs.map(String),tgt:t.tgt&&typeof t.tgt==="object"?t.tgt:{},...(t.pause?{pause:true}:{})};const k=S.templates.findIndex(x=>x.id===nt.id);if(k<0)S.templates.push(nt);else S.templates[k]=nt});
   if(d.settings&&Array.isArray(d.settings.bw)){const m=new Map((S.settings.bw||[]).map(x=>[x.d,x]));d.settings.bw.forEach(x=>{if(x&&x.d&&+x.w>0)m.set(String(x.d),{d:String(x.d),w:+x.w})});S.settings.bw=[...m.values()];keys.push("settings")}
@@ -3593,6 +3617,7 @@ function editEx(ex,g0){
     <div id="eanw"${ex.group==="Cardio"?" hidden":""}><label class="small mute" style="display:block;margin-top:10px">Animation<select id="ean"><option value="">Automatique${AN.auto(ex)?" ("+esc(AN.LBL[AN.auto(ex)])+")":" (aucune trouvée)"}</option>${AN.LIST.map(k=>`<option value="${k}"${ex.anim===k?" selected":""}>${esc(AN.LBL[k])}</option>`).join("")}<option value="none"${ex.anim==="none"?" selected":""}>Aucune</option></select></label></div>
     <div class="demo eprev" id="eprev" role="button" tabindex="0" aria-expanded="false"></div><div id="ezoom"></div>
     <div id="ecar"${ex.group==="Cardio"?"":" hidden"}><label class="small mute" style="display:block;margin-top:10px">Type d'appareil<select id="ect">${Object.entries(CT).map(([k,[n,F]])=>`<option value="${k}"${cty(ex)===k?" selected":""}>${esc(n)} (${F.map(f=>CF[f][0].toLowerCase()).join(", ")})</option>`).join("")}</select></label>
+      <label class="small mute" id="enw" style="display:block;margin-top:10px"${cty(ex)==="natation"?"":" hidden"}>Nage<select id="enage">${NAGES.map(([k,n])=>`<option value="${k}"${nageOf(ex)===k?" selected":""}>${n}</option>`).join("")}</select></label>
       <div class="ctyx small" id="ctyx"></div></div>
     <div id="estr"${ex.group==="Cardio"?" hidden":""}><div class="eyebrow" style="margin-top:10px">Type d'exercice</div><div class="seg zs" id="ety" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-ty="">Répétitions</button><button type="button" data-ty="hold">Tenue chronométrée</button></div><p class="mute small" id="etyx" style="margin:6px 0 0"></p>
     <div class="eyebrow" style="margin-top:10px">Temps de repos</div><div class="step" style="max-width:260px"><div><button data-er="-15" aria-label="Moins 15 secondes">−</button><input readonly id="erv" aria-label="Temps de repos"><button data-er="15" aria-label="Plus 15 secondes">+</button></div></div>
@@ -3604,14 +3629,14 @@ function editEx(ex,g0){
     const an=el.querySelector("#ean"),pv=el.querySelector("#eprev"),ez=el.querySelector("#ezoom");let zOpen=false,zk=null;
     const zoomUp=()=>{const z=zk&&AN.zoom(zk);pv.setAttribute("aria-expanded",zOpen&&z?"true":"false");pv.classList.toggle("open",!!(zOpen&&z));
       ez.innerHTML=zOpen&&z?`<div class="demo zoomBox"><div class="eyebrow" style="padding:10px 12px 0">Muscles travaillés</div>${z}</div>`:""};
-    const prev=()=>{const g=el.querySelector("#eg").value;zk=g==="Cardio"?AN.cardioKey({id:ex.id,name:el.querySelector("#en").value,group:g,ct:el.querySelector("#ect").value}):AN.keyFor({name:el.querySelector("#en").value,anim:an.value});const z=zk&&AN.zoom(zk);
+    const prev=()=>{const g=el.querySelector("#eg").value;zk=g==="Cardio"?AN.cardioKey({id:ex.id,name:el.querySelector("#en").value,group:g,ct:el.querySelector("#ect").value,nage:el.querySelector("#enage").value}):AN.keyFor({name:el.querySelector("#en").value,anim:an.value});const z=zk&&AN.zoom(zk);
       pv.innerHTML=zk?AN.svg(zk)+(z?'<span class="tapHint"><span class="o">Touche le schéma pour voir les muscles</span><span class="c">Masquer les muscles</span></span>':""):'<p class="mute small" style="padding:8px">Pas d\'animation.</p>';AN.start();zoomUp()};
     pv.onclick=()=>{if(!zk||!AN.zoom(zk))return;zOpen=!zOpen;zoomUp()};pv.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pv.onclick()}};
     an.onchange=prev;el.querySelector("#en").addEventListener("input",prev);prev();
     el.querySelector("#eg").addEventListener("change",e=>{const c=e.target.value==="Cardio";el.querySelector("#estr").hidden=c;el.querySelector("#ecar").hidden=!c;el.querySelector("#eanw").hidden=c;el.querySelector("h2").textContent=isNew?(c?"Nouvel appareil cardio":"Nouvel exercice"):(c?"Modifier l'appareil":"Modifier l'exercice")});
     const CTX={tapis:"l'équation ACSM de la marche ou de la course, avec la vitesse et la pente",course:"l'équation ACSM de la course, avec ta vitesse moyenne et le D+",rando:"l'équation ACSM de la marche, avec ta vitesse moyenne et le D+",veloext:"ta vitesse moyenne (valeurs du Compendium des activités physiques)",natation:"ton allure sur la distance (valeurs du Compendium des activités physiques)",velo:"les watts si tu les notes (équation ACSM du vélo), sinon le niveau",rameur:"la formule Concept2, à partir de ton allure sur la distance",ellip:"le niveau (valeurs moyennes du Compendium des activités physiques)",escalier:"le niveau (valeurs moyennes du Compendium des activités physiques)",autre:"l'intensité ressentie, de 1 à 10"};
     const ctx=()=>{const k=el.querySelector("#ect").value,[n,F]=CT[k];el.querySelector("#ctyx").innerHTML=`<div class="ctyr"><span class="mute">Tu notes à chaque période</span><b>${esc(F.map(f=>CF[f][0]+(CF[f][1]?" ("+CF[f][1]+")":"")).join(" · "))}</b></div><div class="ctyr"><span class="mute">Distance</span><b>${k==="tapis"?"calculée : vitesse × durée":k==="course"||k==="rando"||k==="veloext"?"celle que tu notes":k==="rameur"||k==="natation"?"celle que tu notes, en mètres":"non suivie"}</b></div><div class="ctyr"><span class="mute">Calories</span><b>estimées avec ${esc(CTX[k])}, et ton poids</b></div>`};
-    el.querySelector("#ect").addEventListener("change",()=>{ctx();prev()});el.querySelector("#eg").addEventListener("change",prev);ctx();
+    el.querySelector("#ect").addEventListener("change",()=>{el.querySelector("#enw").hidden=el.querySelector("#ect").value!=="natation";ctx();prev()});el.querySelector("#enage").addEventListener("change",prev);el.querySelector("#eg").addEventListener("change",prev);ctx();
     let hold=!!ex.hold,tyT=!isNew;const tyUp=()=>{el.querySelectorAll("#ety [data-ty]").forEach(b=>{const on=(b.dataset.ty==="hold")===hold;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
       el.querySelector("#etyx").textContent=hold?"Planche, chaise… : pendant la séance, tu lances un chrono et la durée tenue est notée, avec un lest si tu en mets un.":"Charge × répétitions, avec le 1RM estimé et les suggestions de charge.";el.querySelector("#erpl").hidden=hold};
     el.querySelectorAll("#ety [data-ty]").forEach(b=>b.onclick=()=>{hold=b.dataset.ty==="hold";tyT=true;tyUp()});
@@ -3620,7 +3645,7 @@ function editEx(ex,g0){
     el.querySelectorAll("[data-er]").forEach(b=>b.onclick=()=>{rest=Math.min(600,Math.max(15,rest+ +b.dataset.er));show()});
     el.querySelector("[data-ok]").onclick=()=>{const n=el.querySelector("#en").value.trim();if(!n){toast("Donne un nom à l'exercice.");return}
       const o=S.ex.find(e=>e.id===ex.id)||(S.ex.push(ex),ex);
-      o.name=n;o.group=el.querySelector("#eg").value;if(o.group==="Cardio"){o.ct=el.querySelector("#ect").value;o.anim="none"}else{delete o.ct;o.rest=rest}if(o.group!=="Cardio"&&hold)o.hold=true;else delete o.hold;if(o.group!=="Cardio"){if(an.value)o.anim=an.value;else delete o.anim}
+      o.name=n;o.group=el.querySelector("#eg").value;if(o.group==="Cardio"){o.ct=el.querySelector("#ect").value;o.anim="none";if(o.ct==="natation")o.nage=el.querySelector("#enage").value;else delete o.nage}else{delete o.ct;delete o.nage;o.rest=rest}if(o.group!=="Cardio"&&hold)o.hold=true;else delete o.hold;if(o.group!=="Cardio"){if(an.value)o.anim=an.value;else delete o.anim}
       const st=parseFloat(el.querySelector("#est").value.replace(",","."));if(st>0)o.step=st;else delete o.step;
       const rp=parseInt(el.querySelector("#erp").value);if(rp>0)o.reps=rp;else delete o.reps;persist("exercises");close();render()};
     const mg=el.querySelector("[data-mg]");if(mg)mg.onclick=async()=>{const to=el.querySelector("#emg").value;if(!to){toast("Choisis l'exercice cible.");return}
@@ -3817,6 +3842,10 @@ setInterval(tick,250);
 document.addEventListener("visibilitychange",tick);
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 render();connect();
+/* fichier partagé vers l'appli installée (GPX, TCX ou capture) : le service worker l'a mis de côté */
+if(/[?&]partage\b/.test(location.search)){window.history.replaceState(null,"",location.pathname+location.hash);
+  if(window.caches)caches.open("share-tg").then(c=>c.match("partage").then(r=>{if(!r)return importStrava(null,"Je n'ai reçu aucun fichier. Partage l'image ou le fichier GPX de l'activité, pas le lien.");
+    return r.blob().then(b=>{c.delete("partage");importStrava(new File([b],decodeURIComponent(r.headers.get("x-name")||"activite"),{type:b.type}))})})).catch(()=>{})}
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>{const sw=navigator.serviceWorker;let had=!!sw.controller,shown=false;

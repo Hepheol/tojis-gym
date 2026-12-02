@@ -41,6 +41,8 @@ open(OUT+'index.html','w').write(s)
 ver=hashlib.sha1(s.encode()+b''.join(open(OUT+n,'rb').read() for n in ('icon-192.png','icon-512.png','apple-touch-icon.png','icon-maskable-512.png'))).hexdigest()[:10]  # une icône changée doit aussi changer la version du cache
 FL=sorted(f for f in os.listdir(OUT+'fonts') if f.endswith('-latin.woff2'))
 json.dump({"name":"Toji's Gym","short_name":"Toji's Gym","description":"Carnet d'entraînement : musculation et cardio.","lang":"fr","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#130f1a","theme_color":"#130f1a",
+  # partager une activité (GPX, TCX, capture) depuis Coros, Strava ou la galerie vers l'appli installée
+  "share_target":{"action":"partage","method":"POST","enctype":"multipart/form-data","params":{"title":"title","text":"text","files":[{"name":"f","accept":["application/gpx+xml","application/vnd.garmin.tcx+xml","application/xml","text/xml","application/octet-stream","image/*",".gpx",".tcx"]}]}},
   "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},
   open(OUT+'manifest.webmanifest','w'), ensure_ascii=False, indent=1)
 sw='''// Toji's Gym : marche sans réseau. Version %s
@@ -48,7 +50,10 @@ const OCR="ocr-6.0.1",V="tg-%s",CORE=["./","index.html","manifest.webmanifest","
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith("tg-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&(res.ok||res.type==="opaque")){const c=res.clone();caches.open(V).then(x=>x.put(req,c))}return res};
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);
+  // fichier partagé vers l'appli : mis de côté, puis la page l'ouvre dans l'import d'activité
+  if(r.method==="POST"&&u.pathname.endsWith("/partage")){e.respondWith(r.formData().then(fd=>{const f=fd.get("f");return f&&f.size?caches.open("share-tg").then(c=>c.put("partage",new Response(f,{headers:{"content-type":f.type||"application/octet-stream","x-name":encodeURIComponent(f.name||"")}}))):caches.delete("share-tg")}).catch(()=>{}).then(()=>Response.redirect("./?partage",303)));return}
+  if(r.method!=="GET")return;
   // la page : la copie gardée tout de suite ; une nouvelle version arrive avec un nouveau sw.js, qui propose de recharger
   if(r.mode==="navigate"){e.respondWith(caches.match("index.html").then(c=>c||fetch(r)));return}
   // module de lecture d'image : gardé à part, il ne change pas avec les versions de l'appli

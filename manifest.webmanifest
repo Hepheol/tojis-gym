@@ -9,6 +9,30 @@
  "orientation": "portrait",
  "background_color": "#130f1a",
  "theme_color": "#130f1a",
+ "share_target": {
+  "action": "partage",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "files": [
+    {
+     "name": "f",
+     "accept": [
+      "application/gpx+xml",
+      "application/vnd.garmin.tcx+xml",
+      "application/xml",
+      "text/xml",
+      "application/octet-stream",
+      "image/*",
+      ".gpx",
+      ".tcx"
+     ]
+    }
+   ]
+  }
+ },
  "icons": [
   {
    "src": "icon-192.png",
