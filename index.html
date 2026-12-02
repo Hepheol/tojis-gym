@@ -74,6 +74,7 @@ input,select{min-height:44px;border-radius:12px;border:1px solid var(--line);bac
 .kpis span{font-size:13px;color:var(--mute)}
 .seg{display:inline-grid;grid-auto-flow:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0}.seg button.on{background:var(--ink);color:var(--bg)}
+.shx{position:sticky;top:-8px;height:0;display:flex;justify-content:flex-end;z-index:2}
 .sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:9}
 .sheet>div{background:var(--bg);width:100%;max-width:720px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10;max-width:90vw}
@@ -1980,7 +1981,7 @@ function pickSel(sel,title){
     if(q)q.oninput=draw;draw();const on=ul.querySelector(".on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"center"})});
 }
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)(n.tagName==="SELECT"?[n]:n.querySelectorAll("select")).forEach(fxSelect)}).observe(document.documentElement,{childList:true,subtree:true});
-function ask(text,ok="Supprimer"){return new Promise(res=>sheet(`<h2>${esc(text)}</h2><div class="row" style="margin-top:16px"><button class="ghost sp" data-n>Annuler</button><button class="pri sp" data-y>${esc(ok)}</button></div>`,(el,close)=>{
+function ask(text,ok="Supprimer",no="Annuler"){return new Promise(res=>sheet(`<h2>${esc(text)}</h2><div class="row" style="margin-top:16px"><button class="ghost sp" data-n>${esc(no)}</button><button class="pri sp" data-y>${esc(ok)}</button></div>`,(el,close)=>{
   el.querySelector("[data-n]").onclick=()=>{close();res(false)};el.querySelector("[data-y]").onclick=()=>{close();res(true)}}))}
 const pl=(n,w,p)=>n+" "+(n>1?(p||w+"s"):w);
 const draft={};let lastAdded=null;
@@ -2185,7 +2186,7 @@ function vSeance(){
       </div>
       <div class="kseg" role="group" aria-label="Type de la prochaine série">${[["","Normale"],["e","Échauff."],["d","Dégressive"],["f","Échec"]].map(([k,l])=>`<button data-act="kind" data-k="${k}" class="${(d.k||"")===k?"on":""}">${l}</button>`).join("")}</div></article>`}).join("");
   const vol=(cur.items||[]).reduce((a,it)=>a+WK(it.sets).reduce((b,x)=>b+x.w*x.r,0),0);
-  return `${cur.name?`<h2 class="sessT">${esc(cur.name)}</h2>`:""}<p class="mute sessM">${esc(fdate(cur.date,{weekday:"long",day:"numeric",month:"long"}))}${(()=>{const cm=cMin(cur);return cm&&!vol?` · ${esc(fmin(cm))} de cardio`:`${cur.start&&!cur.end&&cur.date===today()?` · <span id="sess-el"></span>`:""} · volume ${esc(Math.round(toU(vol)).toLocaleString("fr-FR"))} ${esc(U())}`})()}</p>
+  return `<div class="row" style="align-items:center">${cur.name?`<h2 class="sessT sp">${esc(cur.name)}</h2>`:'<span class="sp"></span>'}${cur.end?"":`<button class="ghost" id="cancelS" aria-label="Annuler la séance">✕ Annuler</button>`}</div><p class="mute sessM">${esc(fdate(cur.date,{weekday:"long",day:"numeric",month:"long"}))}${(()=>{const cm=cMin(cur);return cm&&!vol?` · ${esc(fmin(cm))} de cardio`:`${cur.start&&!cur.end&&cur.date===today()?` · <span id="sess-el"></span>`:""} · volume ${esc(Math.round(toU(vol)).toLocaleString("fr-FR"))} ${esc(U())}`})()}</p>
   ${cards||'<div class="card mute">Ajoute ton premier exercice.</div>'}
   <button class="wide" id="addex" style="margin-top:4px">+ Ajouter un exercice</button>
   ${(cur.items||[]).length>1?`<button class="ghost wide" id="reord">⇅ Ordre des exercices…</button>`:""}
@@ -2318,6 +2319,9 @@ function bindSeance(){
   V.querySelector("#addex").onclick=pickEx;
   const ro=V.querySelector("#reord");if(ro)ro.onclick=()=>reorder(cur,id);
   const sv=V.querySelector("#savetpl");if(sv)sv.onclick=saveTpl;
+  const cs=V.querySelector("#cancelS");if(cs)cs.onclick=async()=>{
+    if((cur.items||[]).some(i=>i.sets.length)&&!await ask("Annuler cette séance ? Les séries notées seront effacées.","Oui, annuler","Continuer"))return;
+    delete S.sessions[id];S.settings.current=null;persist("s-"+id,"settings");toast("Séance annulée.");render()};
   V.querySelector("#finish").onclick=()=>{
     if(!(cur.items||[]).some(i=>i.sets.length)){ask("Séance vide. La supprimer ?").then(y=>{if(y){delete S.sessions[id];S.settings.current=null;persist("s-"+id,"settings");render()}});return}
     cur.restAt=null;if(!cur.end)cur.end=new Date().toISOString();S.settings.current=null;persist("settings","s-"+id);lbPush();lbQueue(id);bkSave();
@@ -2782,7 +2786,7 @@ function lbFeatHTML(f){if(!f||typeof f!=="object"||typeof f.n!=="string")return"
 function lbBadgesHTML(b){const L=(Array.isArray(b)?b:[]).filter(x=>typeof x==="string").map(achById).filter(Boolean).slice(0,3);
   return L.length?`<div class="lbbad">${L.map(a=>`<div>${achSVG(a,52)}<span>${esc(a.cn)}<br><span class="mute">${esc(ATN[a.t])}</span></span></div>`).join("")}</div>`:""}
 function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return;const pf=p.profile&&typeof p.profile==="object"?p.profile:{},me=S.settings.lb&&p.id===S.settings.lb.id;
-  sheet(`<div class="achd">${avHTML(p,96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
+  sheet(`<div class="shx"><button data-x aria-label="Fermer" style="width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:17px;background:var(--card,#fff);border:1px solid var(--line);color:var(--ink);box-shadow:0 2px 8px #0002">✕</button></div><div class="achd">${avHTML(p,96)}<h2>${esc(p.pseudo)}</h2><p class="mute" style="margin:2px 0 0">Niveau ${+p.level||1} · Rang ${esc(p.rank)}</p></div>
     ${lbBadgesHTML(pf.b)}
     <div class="kpis" style="margin-top:14px"><div><b>${esc(fxp(+p.xp||0))}</b><span>XP</span></div><div><b>${+p.streak||0}</b><span>sem. d'affilée</span></div><div><b>${+p.sessions||0}</b><span>séances</span></div></div>
     <p class="small mute" style="margin:10px 0 0">${+p.achievements||0} paliers de succès atteints</p>
@@ -2791,7 +2795,7 @@ function lbShowPlayer(id){const p=(LBS.list||[]).find(x=>x.id===id);if(!p)return
     ${lbLastHTML(pf.l)}
     ${me&&LBS.profErr?`<p class="small warn" style="margin:14px 0 0">Le serveur du classement n'a pas encore reçu la mise à jour : tes rangs par muscle, tes badges et ta dernière séance ne sont pas encore visibles par les autres.</p>`:""}
     ${me?`<button class="wide" data-edit style="margin-top:16px">Personnaliser mon profil</button>`:frBtns(p.id)}
-    <button class="pri wide" data-x style="margin-top:${me?8:16}px">Fermer</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close;const ed=el.querySelector("[data-edit]");if(ed)ed.onclick=()=>{close();lbOptions()};
+    <button class="pri wide" data-x style="margin-top:${me?8:16}px">Fermer</button>`,(el,close)=>{el.querySelectorAll("[data-x]").forEach(b=>b.onclick=close);const ed=el.querySelector("[data-edit]");if(ed)ed.onclick=()=>{close();lbOptions()};
     el.querySelectorAll("[data-fr]").forEach(b=>b.onclick=async()=>{b.disabled=true;if(await frAct(b.dataset.fr,p.id)!==false){close();lbShowPlayer(p.id)}else b.disabled=false})})}
 function lbOptions(){const L=S.settings.lb,X=xpCalc(),got=CH.map(ch=>[ch,chState(X,ch)]).filter(([,z])=>z.k>0),ex=lbFeatOpts();let pick=lbBadgeCh();
   sheet(`<div class="row"><h2 class="sp">Mon profil</h2><button class="ghost" data-x>Fermer</button></div>
