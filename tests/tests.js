@@ -84,4 +84,13 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
     ["dos", "brasse", "papillon", "dos", "crawl", "crawl"]));
 }
 
+/* ---------- reconnaissance du mouvement d'après le nom ---------- */
+{
+  const { MATCH, norm } = load(["norm", "MATCH"]);
+  const k = n => (MATCH.find(([r]) => r.test(norm(n))) || [])[1] || null;
+  ok("machines : nom reconnu, et « machine » n'est plus pris pour « chin »", () => assert.deepStrictEqual(
+    ["Leg curl machine", "Tractions assistées", "Squat Smith", "Mollets à la presse", "Presse pectorale inclinée", "Curl machine", "Crunch machine", "Tractions", "Chin-up", "Presse à cuisses"].map(k),
+    ["legcurl", "pullupa", "smithsquat", "calfpress", "inclinepm", "curlm", "crunchm", "pullup", "chinup", "legpress"]));
+}
+
 console.log(n + " tests réussis");
