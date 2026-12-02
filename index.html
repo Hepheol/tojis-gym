@@ -2249,7 +2249,7 @@ function bindSeance(){
   };
   V.querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>startSession(S.templates[+b.dataset.qt]||null));
   V.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{STAB=b.dataset.st;try{localStorage.setItem("fonte-stab",STAB)}catch(e){}render()});
-  V.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>startCardio(b.dataset.qc));const sc=V.querySelector("#startc");if(sc)sc.onclick=()=>startCardio(null);const stv=V.querySelector("#stv");if(stv)stv.onclick=importStrava;
+  V.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>startCardio(b.dataset.qc));const sc=V.querySelector("#startc");if(sc)sc.onclick=()=>startCardio(null);const stv=V.querySelector("#stv");if(stv)stv.onclick=()=>importStrava();
   const id=S.settings.current,cur=S.sessions[id];if(!cur)return;
   V.querySelector("#addex").onclick=pickEx;
   const ro=V.querySelector("#reord");if(ro)ro.onclick=()=>reorder(cur,id);
