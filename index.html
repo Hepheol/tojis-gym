@@ -1717,9 +1717,33 @@ Object.assign(D,{
  rowm:{...D.row,m:"Dos, biceps"},
  inclinepm:{...D.chestpress,p:["pecH"],s:["pecM","deltA","triLat"],m:"Haut des pectoraux, épaules",a:{...D.chestpress.a,t:-24,ua:104,fa:100},b:{...D.chestpress.b,t:-24,ua:114,fa:114}},
  torso:{...D.woodchop,body:{...D.woodchop.body,eq:["seat"],a:{...D.woodchop.body.a,th:20,tk:.25,sh:-6},b:{...D.woodchop.body.b,th:20,tk:.25,sh:-6}}},
- backextm:{...D.backext}});
+ backextm:{...D.backext},
+ /* exercices en plus : variantes barre / poulie et poids du corps */
+ inclinebar:{...D.incline,load:"bar"},
+ pushupdec:{...D.pushup,p:["pecH"],s:["pecM","deltA","triLat","triMed","absH"],m:"Haut des pectoraux, épaules, triceps",box:[6,124,34],anchor:["T",24,124],a:{t:82,th:-82,sh:-82,f:-82},b:{t:94,th:-94,sh:-94,f:-94}},
+ pushupdia:{...D.pushup,p:["triLat","triMed"],s:["pecM","pecB","deltA","triLong","absH"],m:"Triceps, pectoraux"},
+ rackpull:{...D.deadlift,body:{...D.deadlift.body,p:["lomb","trapH","trapM"],s:["gmax","latB","bicF"],a:{ts:.78,hy:.78,ua:3,fa:2,th:6,tk:.9},b:D.deadlift.body.b},m:"Haut du dos, lombaires, fessiers"},
+ shrugbar:{...D.shrug,body:{...D.shrug.body,load:"bar"}},
+ invrow:{p:["latB","trapM","rhom"],s:["latH","deltP","bicL","brach","absH"],m:"Dos, biceps",hl:[],eq:["smith"],load:"bar",anchor:["A",30,145],pinW:[118,62,-1],a:{t:70,th:-70,sh:-70,f:110},b:{t:52,th:-52,sh:-52,f:128}},
+ superman:{p:["lomb"],s:["gmax","trapM","deltP","bicF"],m:"Lombaires, fessiers",hl:[],eq:["mat"],anchor:["P",104,138],fy:276,a:{t:-90,ua:-90,fa:-90,th:90,sh:90,f:0},b:{t:-100,ua:-78,fa:-76,th:80,sh:78,f:-4}},
+ ohpbar:{...D.ohp,body:{view:"front",sc:.34,load:"bar",p:["deltA","deltL"],s:["triLat","triMed","trapF","pecH","absH"],a:{ua:96,fa:178},b:{ua:164,fa:178}},eq:[],load:"bar"},
+ latcable:{...D.lateral,body:{...D.lateral.body,eq:["cablelo"],load:"handle",a:{ua:-14,fa:-12,uaL:6,faL:6},b:{ua:86,fa:90,uaL:6,faL:6}},load:"handle"},
+ curlbar:{...D.curl,load:"bar"},
+ spidercurl:{p:["bicC","brach"],s:["bicL","brachrad"],m:"Biceps (chef court), brachial",hl:[],eq:["incline"],load:"db",anchor:["A",54,145],a:{t:42,ua:-2,fa:2,th:-24,sh:-8,f:0},b:{t:42,ua:-2,fa:148,th:-24,sh:-8,f:0}},
+ revlunge:{...D.lunge},
+ sidelunge:{body:{view:"front",load:"db",p:["add","vastL","vastM","gmax"],s:["gmed","rectF"],a:{ua:4,fa:4,th:14,sh:14,thL:14,shL:14},b:{ua:8,fa:6,th:46,tk:.75,sh:-6,thL:41,shL:41}},m:"Adducteurs, quadriceps, fessiers"},
+ nordic:{p:["bicF","semi"],s:["gmax","gastro"],m:"Ischio-jambiers",hl:[],eq:["mat"],load:"pad",anchor:["K",92,143],a:{t:0,ua:30,fa:70,th:0,sh:-90,f:180},b:{t:60,ua:50,fa:80,th:-60,sh:-90,f:180}},
+ thruster:{body:{view:"front",sc:.34,load:"bar",p:["vastL","vastM","gmax","deltA"],s:["deltL","triLat","rectF","absH"],a:{ua:14,uk:.55,fa:190,fk:.95,th:55,tk:.7,sh:-4},b:{ua:164,fa:178}},m:"Quadriceps, fessiers, épaules"},
+ pullthrough:{...D.rdl,eq:["cablelowb"],load:"handle",a:{t:2,ua:-4,fa:-6,th:2,sh:0},b:{t:72,ua:-30,fa:-32,th:24,sh:-8}},
+ donkey:{p:["gmax"],s:["bicF","semi","gmed"],m:"Fessiers",hl:[],eq:["mat"],anchor:["K2",72,144],pinW:[118,146,-1],a:{t:84,th:0,sh:-90,f:180,th2:0,sh2:-90,f2:180},b:{t:84,th:-96,sh:-178,f:100,th2:0,sh2:-90,f2:180}},
+ deadbug:{p:["absH","absB"],s:["obl","rectF"],m:"Abdominaux, gainage",hl:[],eq:["mat"],anchor:["S",62,141],a:{t:-90,hd:-4,ua:180,fa:180,ua2:180,fa2:180,th:180,sh:90,f:90,th2:180,sh2:90,f2:90},b:{t:-90,hd:-4,ua:264,fa:264,ua2:180,fa2:180,th:180,sh:90,f:90,th2:100,sh2:100,f2:10}},
+ mountain:{p:["absH","absB"],s:["rectF","deltA","obl","pecM"],m:"Abdominaux, gainage",hl:[],anchor:["T2",36,150],pinW:[128,146,-1],a:{t:61,th:-61,sh:-61,f:-61,th2:-61,sh2:-61,f2:-61},m:{th:4,sh:-104,f:-104},b:{t:61,th:60,sh:-70,f:-70,th2:-61,sh2:-61,f2:-61}},
+ hollow:{p:["absH","absB"],s:["obl","rectF"],m:"Abdominaux, gainage",hl:[],eq:["mat"],anchor:["P",100,141],a:{t:-78,hd:4,ua:-104,fa:-104,th:100,sh:100,f:10},b:{t:-80,hd:4,ua:-102,fa:-102,th:98,sh:98,f:8}}});
 const DA={...D,...DC};
-const MATCH=[[/(squat).*(smith|multipresse|cadre guide)|(smith|multipresse|cadre guide).*squat/,"smithsquat"],[/(couche|bench|developpe).*(smith|multipresse)|(smith|multipresse).*(couche|bench|developpe)/,"smithbench"],
+const MATCH=[[/^(?!.*curl).*(inclin.*barre|barre.*inclin)|incline barbell/,"inclinebar"],[/pompes?.*(pieds? sureleves?|declin)|decline push.?up/,"pushupdec"],[/pompes? diamant|diamond push.?up|pompes?.*(serrees|triceps)/,"pushupdia"],
+ [/rack ?pull/,"rackpull"],[/shrugs?.*barre|barbell shrug/,"shrugbar"],[/(rowing|tirage) invers|inverted row|australi/,"invrow"],[/superman/,"superman"],[/militaire.*(debout|barre)|(debout|barre).*militaire|standing (overhead|military) press/,"ohpbar"],
+ [/elevations?.*laterales?.*(poulie|cable)|cable lateral/,"latcable"],[/araignee|spider/,"spidercurl"],[/fentes?.*arriere|reverse lunge/,"revlunge"],[/fentes?.*laterales?|side lunge|lateral lunge/,"sidelunge"],[/nordi(c|que)/,"nordic"],[/thruster/,"thruster"],
+ [/pull.?through/,"pullthrough"],[/donkey/,"donkey"],[/dead ?bug/,"deadbug"],[/mountain|grimpeur/,"mountain"],[/hollow/,"hollow"],[/(squat).*(smith|multipresse|cadre guide)|(smith|multipresse|cadre guide).*squat/,"smithsquat"],[/(couche|bench|developpe).*(smith|multipresse)|(smith|multipresse).*(couche|bench|developpe)/,"smithbench"],
  [/tractions?.*assist|assist.*(traction|pull|chin)/,"pullupa"],[/dips?.*assist|assist.*dips?/,"dipsa"],[/dips? assis|seated dip|(triceps|dips).*machine|machine.*(triceps|dips)/,"tridipm"],
  [/crunch.*machine|machine.*(abdo|crunch)/,"crunchm"],[/(developpe|press).*(epaule|shoulder).*machine|shoulder press machine|machine.*(developpe|press).*epaule/,"ohpm"],[/elevations?.*laterales?.*machine|lateral raise machine/,"lateralm"],
  [/^(?!.*(jambe|leg|ischio)).*(curl.*machine|machine.*curl|biceps.*machine)/,"curlm"],[/hip ?thrust.*machine|machine.*hip ?thrust/,"hipthrustm"],[/(fessier|glute).*machine|machine.*(fessier|glute)/,"glutem"],
@@ -1735,7 +1759,7 @@ const MATCH=[[/(squat).*(smith|multipresse|cadre guide)|(smith|multipresse|cadre
  [/barre au front|skull|extension.*couche/,"skull"],[/kick ?back/,"kickback"],[/(couche|bench|developpe).*(prise serree|close.?grip)|close.?grip bench/,"closegrip"],[/dips.*banc|banc.*dips|bench dips/,"benchdips"],
  [/planche|gainage|plank/,"plank"],[/chaise(?! romaine)|wall ?sit/,"wallsit"],[/couch|bench/,"bench"],[/inclin/,"incline"],[/pec ?deck|ecart|butterfly|fly/,"fly"],[/militaire|shoulder|overhead press|developpe epaule/,"ohp"],[/elevation|lateral/,"lateral"],
  [/traction|pull.?up|\bchin/,"pullup"],[/tirage vertical|pulldown|tirage poitrine/,"pulldown"],[/tirage horizontal h|tirage.*haut|high row/,"rowhigh"],[/tirage|seated row|row machine/,"row"],[/rowing|bent.?over/,"bbrow"],[/souleve|deadlift/,"deadlift"],
- [/face ?pull/,"facepull"],[/curl.*(jambe|leg|ischio)|leg ?curl/,"legcurl"],[/marteau|hammer/,"hammer"],[/curl/,"curl"],[/(push ?down|pusdown|poulie haute triceps).*(\b1|\bun) bras|(\b1|\bun) bras.*push ?down|push ?down.*unilat/,"pushdown1"],[/push ?down|pusdown|poulie haute triceps/,"pushdown"],[/extension.*(\b1|\bun) bras.*poulie|extension.*poulie.*(\b1|\bun) bras/,"cableoh1"],[/extension.*triceps|triceps.*extension|barre au front|skull/,"overhead"],
+ [/face ?pull/,"facepull"],[/curl.*(jambe|leg|ischio)|leg ?curl/,"legcurl"],[/marteau|hammer/,"hammer"],[/curl.*barre|barbell curl/,"curlbar"],[/curl/,"curl"],[/(push ?down|pusdown|poulie haute triceps).*(\b1|\bun) bras|(\b1|\bun) bras.*push ?down|push ?down.*unilat/,"pushdown1"],[/push ?down|pusdown|poulie haute triceps/,"pushdown"],[/extension.*(\b1|\bun) bras.*poulie|extension.*poulie.*(\b1|\bun) bras/,"cableoh1"],[/extension.*triceps|triceps.*extension|barre au front|skull/,"overhead"],
  [/dips/,"dips"],[/hack/,"hacksquat"],[/squat/,"squat"],[/presse|leg ?press/,"legpress"],[/fente|lunge/,"lunge"],[/mollet|calf/,"calf"],[/hip ?thrust|pont fessier/,"hipthrust"],[/crunch.*cable|crunch.*poulie|cable crunch/,"cablecrunch"],[/crunch|abdo/,"crunch"]];
 /* affichage : le mouvement de l'exercice, coloré avec les muscles choisis s'il y en a */
 const view=e=>{const k=keyFor(e);if(!k||!e.mus)return k;const id="u:"+e.id,sig=k+JSON.stringify(e.mus);
@@ -1745,7 +1769,9 @@ const lerp=(a,b,k)=>{const o={};for(const n in a)o[n]=typeof a[n]==="number"?a[n
 const INK="var(--ink)",RED="#e5243b",EQ="var(--mute)",BG="var(--card,#fff)";
 const ln=(a,b,w,c,extra="")=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${extra}/>`;
 function frame(key,k,uid,ph=0){
-  const d=DA[key];if(d.pose)return frameC(d,(ph*d.sp)%1,uid);if(d.body)return frameBody(d.body,k);let p=lerp({...BASE,...d.a},{...BASE,...d.b},k);
+  const d=DA[key];if(d.pose)return frameC(d,(ph*d.sp)%1,uid);if(d.body)return frameBody(d.body,k);
+  /* m : pose du milieu, pour une jambe qui doit passer au-dessus du sol */
+  const A0={...BASE,...d.a},B0={...BASE,...d.b},M0=d.m&&{...A0,...d.m};let p=M0?(k<.5?lerp(A0,M0,k*2):lerp(M0,B0,k*2-1)):lerp(A0,B0,k);
   let j=joints(p);
   if(d.anchor){const [n,x,y]=d.anchor,dx=x-j[n][0],dy=y-j[n][1];p={...p,x:p.x+dx,y:p.y+dy};j=joints(p)}
   /* membres fixés (pied au sol, main sur le banc) : angles calculés par cinématique inverse */
@@ -1797,7 +1823,8 @@ function frame(key,k,uid,ph=0){
   if(eq.includes("hbar"))g+=ln([60,j.W[1]-1],[150,j.W[1]-1],4,EQ)+ln([142,j.W[1]-1],[142,0],4,EQ);  if(eq.includes("cablelf"))g+=`<circle cx="168" cy="141" r="5" fill="${EQ}"/>`+ln(j.W,[168,141],1.5,EQ);
   // silhouette : le personnage anatomique de profil, muscles travaillés en couleur
   const prim=new Set(d.p||[]),sec=new Set(d.s||[]),grp=groupsOf(d.p,d.s),col=n=>prim.has(n)?RED:sec.has(n)?PINK:null;
-  g+=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,st:SOLID,col,farArm:j.E2?{E:j.E2,W:j.W2}:null,show:n=>grp.has(FIG.G[n])});
+  const fg=FIG.side({P:j.P,S:j.S,E:j.E,W:j.W,K:j.K,A:j.A,T:j.T,t:p.t,hd:p.hd,s:.4,far:j.K2?{K:j.K2,A:j.A2,T:j.T2}:null,st:SOLID,col,farArm:j.E2?{E:j.E2,W:j.W2}:null,show:n=>grp.has(FIG.G[n])});
+  g+=d.fy?`<g transform="matrix(1 0 0 -1 0 ${d.fy})">${fg}</g>`:fg;
   // charge
   const w=j.W;
   if(d.load==="bar")g+=ln([w[0]-3,w[1]],[w[0]+3,w[1]],3,EQ)+`<circle cx="${w[0]}" cy="${w[1]}" r="11" fill="none" stroke="${EQ}" stroke-width="4"/>`;
@@ -1860,6 +1887,8 @@ function frameBody(d,k){
   const g0=g;g="";const SMd=T([100,82]);
   g+=FIG.fb({view:back?"back":"front",s,T,arms:[R,Lf],legs:[lr,ll],head:[cx,SMd[1]+p.sy-50*s*p.hy],st:SOLID,col,show:n=>grp.has(FIG.G[n])});
   if(d.load==="hipbar"){const y=T([100,182])[1];g+=ln([cx-50,y],[cx+50,y],3.5,EQ)}
+  if(d.load==="bar"&&!back)g+=ln(R.W,Lf.W,3,EQ);
+  if(eq.includes("cablelo"))g+=`<circle cx="${cx-46}" cy="146" r="5" fill="${EQ}"/>`+ln(R.W,[cx-46,146],1.5,EQ);
   for(const a of [R,Lf]){
     if(d.load==="dbc"||d.load==="kneei"||d.load==="kneeo")break;
     if(d.load==="db")g+=`<rect x="${(a.W[0]-3.5).toFixed(1)}" y="${(a.W[1]-7).toFixed(1)}" width="7" height="14" rx="2" fill="${EQ}"/>`;
@@ -1908,7 +1937,7 @@ function loop(now){
 }
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function start(){if(io){io.disconnect();vis=new WeakMap()}if(!raf&&!reduce)raf=requestAnimationFrame(loop)}
-const LBL={smithsquat:"Squat à la Smith machine",smithbench:"Développé couché à la Smith machine",ohpm:"Développé épaules machine",lateralm:"Élévations latérales machine",crunchm:"Crunch machine",tridipm:"Dips assis machine",curlm:"Curl biceps machine",pullupa:"Tractions assistées",dipsa:"Dips assistés",hipthrustm:"Hip thrust machine",glutem:"Fessiers machine",calfpress:"Mollets à la presse",rowm:"Rowing machine",inclinepm:"Presse pectorale inclinée",torso:"Rotation du buste machine",backextm:"Lombaires machine",kbswing:"Kettlebell swing",sumodl:"Soulevé de terre sumo",farmer:"Marche du fermier",legext:"Leg extension",frontsquat:"Squat avant",goblet:"Goblet squat",bulgarian:"Squat bulgare",stepup:"Step-up (montée sur banc)",sumo:"Squat sumo",adductor:"Adducteurs (machine)",abductor:"Abducteurs (machine)",rdl:"Soulevé de terre roumain",goodmorning:"Good morning",lyingcurl:"Leg curl allongé",seatedcalf:"Mollets assis",kickglute:"Kickback fessier (poulie)",glutebridge:"Pont fessier au sol",
+const LBL={inclinebar:"Développé incliné barre",pushupdec:"Pompes pieds surélevés",pushupdia:"Pompes diamant",rackpull:"Rack pull",shrugbar:"Shrugs barre",invrow:"Rowing inversé",superman:"Superman",ohpbar:"Développé militaire barre debout",latcable:"Élévations latérales poulie",curlbar:"Curl barre",spidercurl:"Curl araignée",revlunge:"Fentes arrière",sidelunge:"Fentes latérales",nordic:"Nordic curl",thruster:"Thruster",pullthrough:"Pull-through poulie",donkey:"Donkey kick",deadbug:"Dead bug",mountain:"Mountain climbers",hollow:"Hollow hold",smithsquat:"Squat à la Smith machine",smithbench:"Développé couché à la Smith machine",ohpm:"Développé épaules machine",lateralm:"Élévations latérales machine",crunchm:"Crunch machine",tridipm:"Dips assis machine",curlm:"Curl biceps machine",pullupa:"Tractions assistées",dipsa:"Dips assistés",hipthrustm:"Hip thrust machine",glutem:"Fessiers machine",calfpress:"Mollets à la presse",rowm:"Rowing machine",inclinepm:"Presse pectorale inclinée",torso:"Rotation du buste machine",backextm:"Lombaires machine",kbswing:"Kettlebell swing",sumodl:"Soulevé de terre sumo",farmer:"Marche du fermier",legext:"Leg extension",frontsquat:"Squat avant",goblet:"Goblet squat",bulgarian:"Squat bulgare",stepup:"Step-up (montée sur banc)",sumo:"Squat sumo",adductor:"Adducteurs (machine)",abductor:"Abducteurs (machine)",rdl:"Soulevé de terre roumain",goodmorning:"Good morning",lyingcurl:"Leg curl allongé",seatedcalf:"Mollets assis",kickglute:"Kickback fessier (poulie)",glutebridge:"Pont fessier au sol",
 backext:"Extension lombaire (banc à 45°)",shrug:"Shrugs (haussements d'épaules)",tbar:"Rowing T-bar",dbrow:"Rowing haltère à un bras",pullover:"Pull-over à la poulie",chinup:"Tractions supination",
 legraise:"Relevé de jambes suspendu",woodchop:"Woodchop à la poulie (rotation)",sideplank:"Planche latérale",revcrunch:"Crunch inversé",abwheel:"Roue abdominale",
 benchdb:"Développé couché haltères",decline:"Développé décliné",pushup:"Pompes",cablecross:"Écarté poulie vis-à-vis",chestpress:"Presse pectoraux (machine)",dbfly:"Écarté couché haltères",
@@ -3344,33 +3373,40 @@ function musMap(M){const f=k=>M.p.includes(k)?"#e5243b":M.s.includes(k)?"#f59aa5
 /* séries par muscle : 1 pour les muscles principaux de l'exercice, ½ pour les secondaires */
 const MG=[["Pectoraux",["pecH","pecM","pecB"]],["Dos",["latH","latB","grond","rhom","trapM","trapB","trapH","trapF","infra","lomb"]],["Épaules",["deltA","deltL","deltP"]],["Biceps",["bicL","bicC","brach","brachrad"]],["Triceps",["triLong","triLat","triMed"]],["Quadriceps",["rectF","vastL","vastM","add"]],["Ischios",["bicF","semi"]],["Fessiers",["gmax","gmed"]],["Mollets",["gastro","sole"]],["Abdos",["absH","absB","obl"]]];
 const MGF={Pectoraux:"Pectoraux",Dos:"Dos","Épaules":"Épaules",Biceps:"Biceps",Triceps:"Triceps",Jambes:"Quadriceps",Fessiers:"Fessiers",Abdos:"Abdos"};
-function muscleWeek(from,to){
+function muscleWeek(from,to,c){
   const fine={},grp={};let n0=0;
   for(const s of Object.values(S.sessions)){if(s.date<from||s.date>=to)continue;
-    for(const it of s.items||[]){const n=nWS(it.sets);if(!n)continue;n0+=n;const e=exById(it.ex),M=musFor(e),P=M.p,Q=M.s;
+    for(const it of s.items||[]){
+      /* mode cardio : les minutes de l'activité, sur les muscles de son animation (1 pour les principaux, ½ pour les secondaires) */
+      if(c){const m=CE(it.sets).reduce((a,x)=>a+(x.min||0),0),k=m>0&&AN.cardioKey(exById(it.ex)),d=k&&AN.D[k];if(!d)continue;n0+=m;
+        d.p.forEach(x=>fine[x]=(fine[x]||0)+m);d.s.forEach(x=>fine[x]=(fine[x]||0)+m/2);
+        for(const [G,ms] of MG){const w=d.p.some(x=>ms.includes(x))?1:d.s.some(x=>ms.includes(x))?.5:0;if(w)grp[G]=(grp[G]||0)+m*w}continue}const n=nWS(it.sets);if(!n)continue;n0+=n;const e=exById(it.ex),M=musFor(e),P=M.p,Q=M.s;
       if(P.length||Q.length){P.forEach(m=>fine[m]=(fine[m]||0)+n);Q.forEach(m=>fine[m]=(fine[m]||0)+n/2);
         for(const [G,ms] of MG){const w=P.some(m=>ms.includes(m))?1:Q.some(m=>ms.includes(m))?.5:0;if(w)grp[G]=(grp[G]||0)+n*w}}
       else{const G=MGF[e.group];if(G)grp[G]=(grp[G]||0)+n}}}
   return{fine,grp,n:n0};
 }
-let BMAP={cur:{},avg:{}};
+let BMAP={cur:{},avg:{}},gMode=null;
 function vGroups(){
   /* en début de semaine, sans séance encore, on ouvre sur la semaine dernière (une fois) */
-  if(wk==null){const w0=weekStart(today());wk=!muscleWeek(w0,addDays(w0,7)).n&&muscleWeek(addDays(w0,-7),w0).n?1:0}
-  const ws=addDays(weekStart(today()),-7*wk),we=addDays(ws,7),cur=muscleWeek(ws,we),prev=muscleWeek(addDays(ws,-28),ws).grp;
-  const avgF={},p8=muscleWeek(addDays(ws,-56),ws).fine;for(const k in p8)avgF[k]=p8[k]/8;
-  BMAP={cur:cur.fine,avg:avgF};
+  /* cardio seul sur 8 semaines : la carte s'ouvre sur les minutes de cardio */
+  const w0=weekStart(today()),c8=muscleWeek(addDays(w0,-56),addDays(w0,7),true).n,m8=muscleWeek(addDays(w0,-56),addDays(w0,7)).n;if(gMode==null)gMode=c8&&!m8?"c":"m";const C=gMode==="c"&&c8>0;
+  if(wk==null)wk=!muscleWeek(w0,addDays(w0,7),C).n&&muscleWeek(addDays(w0,-7),w0,C).n?1:0;
+  const ws=addDays(weekStart(today()),-7*wk),we=addDays(ws,7),cur=muscleWeek(ws,we,C),prev=muscleWeek(addDays(ws,-28),ws,C).grp;
+  const avgF={},p8=muscleWeek(addDays(ws,-56),ws,C).fine;for(const k in p8)avgF[k]=p8[k]/8;
+  BMAP={cur:cur.fine,avg:avgF,c:C};
   const hf=k=>{const c=cur.fine[k]||0,a=avgF[k]||0;if(!c)return null;const r=a?c/a:2;return `rgba(229,36,59,${Math.min(1,.18+.55*r).toFixed(2)})`};
-  const rows=MG.map(([g])=>[g,cur.grp[g]||0,(prev[g]||0)/4]),mx=Math.max(24,...rows.flatMap(([,a,b])=>[a,b])),f=v=>(Math.round(v*2)/2).toLocaleString("fr-FR");
-  const lo=rows.filter(([,a,b])=>b>=2&&a<b*.8).map(([g])=>g);
-  return `<div class="card"><div class="row"><h2 class="sp">Séries par muscle</h2></div>
+  const rows=MG.map(([g])=>[g,cur.grp[g]||0,(prev[g]||0)/4]),mx=Math.max(C?60:24,...rows.flatMap(([,a,b])=>[a,b])),f=v=>(C?Math.round(v):Math.round(v*2)/2).toLocaleString("fr-FR");
+  const lo=rows.filter(([,a,b])=>b>=(C?10:2)&&a<b*.8).map(([g])=>g);
+  return `<div class="card"><div class="row"><h2 class="sp">${C?"Cardio par muscle":"Séries par muscle"}</h2></div>
+  ${c8&&m8?`<div class="seg zs" style="grid-template-columns:1fr 1fr;margin:8px 0 4px"><button type="button" data-gm="m" class="${C?"":"on"}">Musculation · séries</button><button type="button" data-gm="c" class="${C?"on":""}">Cardio · minutes</button></div>`:""}
   <div class="wkn"><button class="ghost" data-wk="1" aria-label="Semaine précédente">‹</button><span>${wk?esc(fdate(ws,{day:"numeric",month:"short"}))+" – "+esc(fdate(addDays(ws,6),{day:"numeric",month:"short"})):"Cette semaine"}</span><button class="ghost" data-wk="-1" aria-label="Semaine suivante"${wk?"":" disabled"}>›</button></div>
   <div class="heatmap"><figure>${BODY.fig("front",hf)}<figcaption>Face</figcaption></figure><figure>${BODY.fig("back",hf)}<figcaption>Dos</figcaption></figure></div>
   <div class="hleg"><span>moins</span><i><em></em></i><span>plus que d'habitude</span></div>
   <p class="mute small" style="text-align:center;margin:-6px 0 12px">Couleur comparée à ta moyenne des 8 semaines d'avant, muscle par muscle. Touche un muscle pour le détail.</p>
-  <div class="gbars">${rows.map(([g,a,b])=>`<div class="gbar"><span>${esc(g)}</span><span class="b"><u style="left:${10/mx*100}%;width:${10/mx*100}%"></u><i class="${a<10?"lo":a>20?"hi":"ok"}" style="width:${a/mx*100}%"></i>${b?`<s style="left:${b/mx*100}%"></s>`:""}</span><b>${f(a)}</b></div>`).join("")}</div>
-  <p class="mute small" style="margin:10px 0 0">${wk?`${cur.n} séries de travail cette semaine-là.${lo.length?` Moins que d'habitude : ${esc(lo.join(", "))}.`:""}`:`${cur.n} séries de travail depuis lundi.${lo.length?` Pour l'instant, moins que d'habitude : ${esc(lo.join(", "))}.`:""}`}</p>
-  <details class="small mute" style="margin-top:6px"><summary>Comment c'est calculé ?</summary><p style="margin:6px 0 0">Chaque série compte <b>1</b> pour les muscles principaux de l'exercice et <b>½</b> pour les secondaires (ex. une série de tractions = 1 pour le dos, ½ pour les biceps). La zone grisée marque <b>10 à 20 séries par semaine</b>, la fourchette souvent conseillée pour progresser : en dessous la barre est pâle, au-dessus elle passe en doré (beaucoup de volume, surveille ta récupération). Le petit trait est ta moyenne des 4 semaines d'avant. Les échauffements ne comptent pas.</p></details></div>`;
+  <div class="gbars">${rows.map(([g,a,b])=>`<div class="gbar"><span>${esc(g)}</span><span class="b">${C?"":`<u style="left:${10/mx*100}%;width:${10/mx*100}%"></u>`}<i class="${C?"ok":a<10?"lo":a>20?"hi":"ok"}" style="width:${a/mx*100}%"></i>${b?`<s style="left:${b/mx*100}%"></s>`:""}</span><b>${f(a)}</b></div>`).join("")}</div>
+  <p class="mute small" style="margin:10px 0 0">${C?`${f(cur.n)} min de cardio ${wk?"cette semaine-là":"depuis lundi"}.${lo.length?` Moins que d'habitude : ${esc(lo.join(", "))}.`:""}`:wk?`${cur.n} séries de travail cette semaine-là.${lo.length?` Moins que d'habitude : ${esc(lo.join(", "))}.`:""}`:`${cur.n} séries de travail depuis lundi.${lo.length?` Pour l'instant, moins que d'habitude : ${esc(lo.join(", "))}.`:""}`}</p>
+  <details class="small mute" style="margin-top:6px"><summary>Comment c'est calculé ?</summary><p style="margin:6px 0 0">${C?"Chaque minute de cardio compte <b>1</b> pour les muscles principaux de l'activité et <b>½</b> pour les secondaires (ex. 30 min de course = 30 pour les quadriceps, fessiers et mollets, 15 pour les ischios). Les muscles sont ceux de l'animation de chaque appareil, et la natation suit la nage choisie. Le petit trait est ta moyenne des 4 semaines d'avant.":`Chaque série compte <b>1</b> pour les muscles principaux de l'exercice et <b>½</b> pour les secondaires (ex. une série de tractions = 1 pour le dos, ½ pour les biceps). La zone grisée marque <b>10 à 20 séries par semaine</b>, la fourchette souvent conseillée pour progresser : en dessous la barre est pâle, au-dessus elle passe en doré (beaucoup de volume, surveille ta récupération). Le petit trait est ta moyenne des 4 semaines d'avant. Les échauffements ne comptent pas.`}</p></details></div>`;
 }
 /* ---------- rangs par muscle : meilleur 1RM estimé comparé aux standards publiés par Strength Level (strengthlevel.com),
    selon le poids de corps. Bronze < novice, Argent = novice, Or = intermédiaire, Platine = avancé, Diamant = entre avancé et élite, Élite = élite ---------- */
@@ -3570,8 +3606,9 @@ function bindProgres(){
   V.querySelectorAll("ul.dtl").forEach(u=>{if(u.children.length<=10)return;u.classList.remove("all");const b=document.createElement("button");b.className="ghost wide";b.textContent=`Voir les ${u.children.length} séances`;b.onclick=()=>{u.classList.add("all");b.remove()};u.after(b)});
   V.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{PTAB=b.dataset.pt;try{localStorage.setItem("fonte-ptab",PTAB)}catch(e){}render();scrollTo(0,0)});
   V.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{wk=Math.max(0,wk+ +b.dataset.wk);render()});
-  V.querySelectorAll(".heatmap:not(.rkmap) .bmap [data-m]").forEach(el=>el.onclick=()=>{const k=el.dataset.m,c=BMAP.cur[k]||0,a=BMAP.avg[k]||0,f=v=>(Math.round(v*2)/2).toLocaleString("fr-FR");
-    toast(`${AN.mname(k)||k} : ${f(c)} série${c>1?"s":""} cette semaine · moyenne ${f(a)}`)});
+  V.querySelectorAll(".heatmap:not(.rkmap) .bmap [data-m]").forEach(el=>el.onclick=()=>{const k=el.dataset.m,c=BMAP.cur[k]||0,a=BMAP.avg[k]||0,f=v=>(BMAP.c?Math.round(v):Math.round(v*2)/2).toLocaleString("fr-FR");
+    toast(`${AN.mname(k)||k} : ${f(c)} ${BMAP.c?"min":"série"+(c>1?"s":"")} cette semaine · moyenne ${f(a)}`)});
+  V.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{gMode=b.dataset.gm;render()});
   const ar=V.querySelector("#allrec");if(ar)ar.onclick=showRecords;
   V.querySelectorAll("[data-sex]").forEach(b=>b.onclick=()=>{S.settings.sex=b.dataset.sex;persist("settings");render()});
   const RK=V.querySelector(".rkmap")&&ranks();if(RK)V.querySelectorAll(".rkmap .bmap [data-m]").forEach(el=>el.onclick=()=>{const k=el.dataset.m,x=RK.fine[k];
@@ -3610,14 +3647,14 @@ function bindProgres(){
 
 /* ---------- vue : exercices ---------- */
 /* ---------- catalogue : exercices animés pas encore dans ta liste, conseillés selon les muscles peu travaillés ---------- */
-const CAT=[["bench","Développé couché","Pectoraux"],["benchdb","Développé couché haltères","Pectoraux"],["incline","Développé incliné haltères","Pectoraux"],["decline","Développé décliné","Pectoraux"],["chestpress","Presse pectoraux","Pectoraux"],["fly","Pec deck","Pectoraux"],["cablecross","Écarté poulie vis-à-vis","Pectoraux"],["dbfly","Écarté couché haltères","Pectoraux"],["pushup","Pompes","Pectoraux"],["smithbench","Développé couché à la Smith machine","Pectoraux"],["inclinepm","Presse pectorale inclinée","Pectoraux"],
- ["pullup","Tractions","Dos"],["chinup","Tractions supination","Dos"],["pulldown","Tirage vertical","Dos"],["row","Tirage horizontal","Dos"],["rowhigh","Tirage horizontal haut","Dos"],["bbrow","Rowing barre","Dos"],["tbar","Rowing T-bar","Dos"],["dbrow","Rowing haltère un bras","Dos"],["pullover","Pull-over poulie","Dos"],["deadlift","Soulevé de terre","Dos"],["pullupa","Tractions assistées (machine)","Dos"],["rowm","Rowing machine (poitrine appuyée)","Dos"],["backextm","Lombaires à la machine","Dos"],["sumodl","Soulevé de terre sumo","Dos"],["farmer","Marche du fermier","Dos",1],["backext","Extension lombaire","Dos"],["shrug","Shrugs","Dos"],
- ["ohp","Développé militaire","Épaules"],["arnold","Développé Arnold","Épaules"],["lateral","Élévations latérales","Épaules"],["frontraise","Élévations frontales","Épaules"],["reardelt","Oiseau","Épaules"],["facepull","Face pull","Épaules"],["uprightrow","Rowing menton","Épaules"],["ohpm","Développé épaules à la machine","Épaules"],["lateralm","Élévations latérales à la machine","Épaules"],
- ["curl","Curl haltères","Biceps"],["hammer","Curl marteau","Biceps"],["preacher","Curl pupitre","Biceps"],["concentration","Curl concentré","Biceps"],["inclinecurl","Curl incliné","Biceps"],["cablecurl","Curl poulie basse","Biceps"],["reversecurl","Curl inversé","Biceps"],["curlm","Curl biceps à la machine","Biceps"],
- ["pushdown","Pushdown triceps","Triceps"],["overhead","Extension triceps haltère","Triceps"],["skull","Barre au front","Triceps"],["kickback","Kickback triceps","Triceps"],["closegrip","Développé couché prise serrée","Triceps"],["dips","Dips","Triceps"],["benchdips","Dips entre deux bancs","Triceps"],["tridipm","Dips assis à la machine","Triceps"],["dipsa","Dips assistés (machine)","Triceps"],
- ["squat","Squat","Jambes"],["frontsquat","Squat avant","Jambes"],["goblet","Goblet squat","Jambes"],["hacksquat","Hack squat","Jambes"],["legpress","Presse à cuisses","Jambes"],["legext","Leg extension","Jambes"],["lunge","Fentes","Jambes"],["bulgarian","Squat bulgare","Jambes"],["stepup","Step-up","Jambes"],["sumo","Squat sumo","Jambes"],["smithsquat","Squat à la Smith machine","Jambes"],["calfpress","Mollets à la presse","Jambes"],["adductor","Adducteurs machine","Jambes"],["rdl","Soulevé de terre roumain","Jambes"],["goodmorning","Good morning","Jambes"],["legcurl","Leg curl assis","Jambes"],["lyingcurl","Leg curl allongé","Jambes"],["calf","Mollets debout","Jambes"],["seatedcalf","Mollets assis","Jambes"],["wallsit","Chaise","Jambes",1],
- ["hipthrust","Hip thrust","Fessiers"],["glutebridge","Pont fessier","Fessiers"],["abductor","Abducteurs machine","Fessiers"],["kbswing","Kettlebell swing","Fessiers"],["hipthrustm","Hip thrust à la machine","Fessiers"],["glutem","Fessiers à la machine","Fessiers"],["kickglute","Kickback fessier poulie","Fessiers"],
- ["crunch","Crunch","Abdos"],["cablecrunch","Crunch à la poulie","Abdos"],["revcrunch","Crunch inversé","Abdos"],["legraise","Relevé de jambes suspendu","Abdos"],["abwheel","Roue abdominale","Abdos"],["woodchop","Woodchop poulie","Abdos"],["crunchm","Crunch à la machine","Abdos"],["torso","Rotation du buste à la machine","Abdos"],["plank","Planche (gainage)","Abdos",1],["sideplank","Planche latérale","Abdos",1]];
+const CAT=[["bench","Développé couché","Pectoraux"],["benchdb","Développé couché haltères","Pectoraux"],["incline","Développé incliné haltères","Pectoraux"],["decline","Développé décliné","Pectoraux"],["chestpress","Presse pectoraux","Pectoraux"],["fly","Pec deck","Pectoraux"],["cablecross","Écarté poulie vis-à-vis","Pectoraux"],["dbfly","Écarté couché haltères","Pectoraux"],["pushup","Pompes","Pectoraux"],["smithbench","Développé couché à la Smith machine","Pectoraux"],["inclinepm","Presse pectorale inclinée","Pectoraux"],["inclinebar","Développé incliné barre","Pectoraux"],["pushupdec","Pompes pieds surélevés","Pectoraux"],
+ ["pullup","Tractions","Dos"],["chinup","Tractions supination","Dos"],["pulldown","Tirage vertical","Dos"],["row","Tirage horizontal","Dos"],["rowhigh","Tirage horizontal haut","Dos"],["bbrow","Rowing barre","Dos"],["tbar","Rowing T-bar","Dos"],["dbrow","Rowing haltère un bras","Dos"],["pullover","Pull-over poulie","Dos"],["deadlift","Soulevé de terre","Dos"],["pullupa","Tractions assistées (machine)","Dos"],["rowm","Rowing machine (poitrine appuyée)","Dos"],["backextm","Lombaires à la machine","Dos"],["sumodl","Soulevé de terre sumo","Dos"],["farmer","Marche du fermier","Dos",1],["backext","Extension lombaire","Dos"],["shrug","Shrugs","Dos"],["shrugbar","Shrugs barre","Dos"],["rackpull","Rack pull","Dos"],["invrow","Rowing inversé","Dos"],["superman","Superman","Dos"],
+ ["ohp","Développé militaire","Épaules"],["arnold","Développé Arnold","Épaules"],["lateral","Élévations latérales","Épaules"],["frontraise","Élévations frontales","Épaules"],["reardelt","Oiseau","Épaules"],["facepull","Face pull","Épaules"],["uprightrow","Rowing menton","Épaules"],["ohpm","Développé épaules à la machine","Épaules"],["lateralm","Élévations latérales à la machine","Épaules"],["ohpbar","Développé militaire barre debout","Épaules"],["latcable","Élévations latérales poulie","Épaules"],
+ ["curl","Curl haltères","Biceps"],["hammer","Curl marteau","Biceps"],["preacher","Curl pupitre","Biceps"],["concentration","Curl concentré","Biceps"],["inclinecurl","Curl incliné","Biceps"],["cablecurl","Curl poulie basse","Biceps"],["reversecurl","Curl inversé","Biceps"],["curlm","Curl biceps à la machine","Biceps"],["curlbar","Curl barre","Biceps"],["spidercurl","Curl araignée","Biceps"],
+ ["pushdown","Pushdown triceps","Triceps"],["overhead","Extension triceps haltère","Triceps"],["skull","Barre au front","Triceps"],["kickback","Kickback triceps","Triceps"],["closegrip","Développé couché prise serrée","Triceps"],["dips","Dips","Triceps"],["benchdips","Dips entre deux bancs","Triceps"],["tridipm","Dips assis à la machine","Triceps"],["dipsa","Dips assistés (machine)","Triceps"],["pushupdia","Pompes diamant","Triceps"],["pushdown1","Pushdown triceps un bras","Triceps"],["cableoh1","Extension triceps poulie un bras","Triceps"],
+ ["squat","Squat","Jambes"],["frontsquat","Squat avant","Jambes"],["goblet","Goblet squat","Jambes"],["hacksquat","Hack squat","Jambes"],["legpress","Presse à cuisses","Jambes"],["legext","Leg extension","Jambes"],["lunge","Fentes","Jambes"],["bulgarian","Squat bulgare","Jambes"],["stepup","Step-up","Jambes"],["sumo","Squat sumo","Jambes"],["smithsquat","Squat à la Smith machine","Jambes"],["calfpress","Mollets à la presse","Jambes"],["adductor","Adducteurs machine","Jambes"],["rdl","Soulevé de terre roumain","Jambes"],["goodmorning","Good morning","Jambes"],["legcurl","Leg curl assis","Jambes"],["lyingcurl","Leg curl allongé","Jambes"],["calf","Mollets debout","Jambes"],["seatedcalf","Mollets assis","Jambes"],["wallsit","Chaise","Jambes",1],["revlunge","Fentes arrière","Jambes"],["sidelunge","Fentes latérales","Jambes"],["nordic","Nordic curl","Jambes"],["thruster","Thruster","Jambes"],
+ ["hipthrust","Hip thrust","Fessiers"],["glutebridge","Pont fessier","Fessiers"],["abductor","Abducteurs machine","Fessiers"],["kbswing","Kettlebell swing","Fessiers"],["hipthrustm","Hip thrust à la machine","Fessiers"],["glutem","Fessiers à la machine","Fessiers"],["kickglute","Kickback fessier poulie","Fessiers"],["pullthrough","Pull-through poulie","Fessiers"],["donkey","Donkey kick","Fessiers"],
+ ["crunch","Crunch","Abdos"],["cablecrunch","Crunch à la poulie","Abdos"],["revcrunch","Crunch inversé","Abdos"],["legraise","Relevé de jambes suspendu","Abdos"],["abwheel","Roue abdominale","Abdos"],["woodchop","Woodchop poulie","Abdos"],["crunchm","Crunch à la machine","Abdos"],["torso","Rotation du buste à la machine","Abdos"],["plank","Planche (gainage)","Abdos",1],["sideplank","Planche latérale","Abdos",1],["deadbug","Dead bug","Abdos"],["mountain","Mountain climbers","Abdos",1],["hollow","Hollow hold","Abdos",1]];
 function catFree(){const used=new Set(S.ex.filter(e=>!isCardio(e)).map(e=>AN.keyFor(e)).filter(Boolean)),nm=new Set(S.ex.map(e=>norm(e.name)));return CAT.filter(([k,n])=>AN.D[k]&&!used.has(k)&&!nm.has(norm(n)))}
 function catAdd(c){const [k,name,group,hold]=c,e={id:uid(),name,group,rest:hold?60:restDef()};if(AN.auto(e)!==k)e.anim=k;if(hold)e.hold=true;S.ex.push(e);persist("exercises");return e.id}
 /* muscles fins peu travaillés sur 8 semaines : moins d'un quart de la moyenne des 8 muscles les plus travaillés */
@@ -3635,7 +3672,7 @@ function catDetail(c,onAdd){const [k,name]=c,M=AN.musc(k),d=AN.D[k];
     <button class="pri wide" data-add style="margin-top:6px">${onAdd?"Ajouter à la séance":"Ajouter à mes exercices"}</button>`,(el,close)=>{el.querySelector("[data-x]").onclick=close;AN.start();
     el.querySelector("[data-add]").onclick=()=>{const id=catAdd(c);close();if(onAdd)onAdd(id);else{toast(`« ${name} » ajouté à tes exercices.`);render()}}})}
 /* machines et poulies qu'on trouve dans une salle type Basic-Fit (appareils guidés Matrix, poulies, Smith machine) */
-const BFK=new Set(["chestpress","inclinepm","smithbench","fly","cablecross","pulldown","pullupa","row","rowm","rowhigh","pullover","backextm","ohpm","lateralm","reardelt","facepull","curlm","cablecurl","pushdown","tridipm","dipsa","legpress","calfpress","smithsquat","hacksquat","legext","legcurl","lyingcurl","adductor","abductor","seatedcalf","hipthrustm","glutem","kickglute","crunchm","cablecrunch","torso","woodchop"]);
+const BFK=new Set(["chestpress","inclinepm","smithbench","fly","cablecross","pulldown","pullupa","row","rowm","rowhigh","pullover","backextm","ohpm","lateralm","reardelt","facepull","curlm","cablecurl","pushdown","tridipm","dipsa","legpress","calfpress","smithsquat","hacksquat","legext","legcurl","lyingcurl","adductor","abductor","seatedcalf","hipthrustm","glutem","kickglute","crunchm","cablecrunch","torso","woodchop","latcable","pushdown1","cableoh1","pullthrough"]);
 function catSheet(onAdd){
   const low=lowMuscles();
   sheet(`<div class="row"><h2 class="sp">Catalogue d'exercices</h2><button class="ghost" data-x>Fermer</button></div>
