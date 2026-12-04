@@ -3110,7 +3110,7 @@ function bkShowCode(first){const bk=S.settings.bk,code=bkCode(bk);
     el.querySelector("[data-x]").onclick=close;el.querySelector("#bkcp").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("Code copié.")}catch(e){const r=document.createRange();r.selectNodeContents(el.querySelector("#bkcv"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Sélectionne et copie le code.")}};
     const sh=el.querySelector("#bksh");if(sh)sh.onclick=async()=>{try{await navigator.share({title:"Code de récupération Toji's Gym",text:code})}catch(e){}}})}
 function mergeImport(d){const ids=new Set(S.ex.map(x=>x.id));
-  d.ex.forEach(x=>{const cur=x&&S.ex.find(e=>e.id===x.id);if(cur&&+x.rest>0&&!cur.rest)cur.rest=+x.rest;if(cur&&+x.step>0&&!cur.step)cur.step=+x.step;if(x&&x.id&&!ids.has(x.id))S.ex.push({id:String(x.id),name:String(x.name),group:GROUPS.includes(x.group)?x.group:"Autre",...(+x.rest>0?{rest:+x.rest}:{}),...(+x.step>0?{step:+x.step}:{}),...(typeof x.anim==="string"?{anim:x.anim}:{}),...(x.hold?{hold:true}:{}),...(typeof x.ct==="string"?{ct:x.ct}:{}),...(typeof x.nage==="string"?{nage:x.nage}:{}),...(x.mus&&Array.isArray(x.mus.p)&&Array.isArray(x.mus.s)?{mus:{p:x.mus.p.filter(m=>AN.mname(m)),s:x.mus.s.filter(m=>AN.mname(m))}}:{})})});
+  d.ex.forEach(x=>{const cur=x&&S.ex.find(e=>e.id===x.id);if(cur&&+x.rest>0&&!cur.rest)cur.rest=+x.rest;if(cur&&+x.step>0&&!cur.step)cur.step=+x.step;if(cur&&+x.tgt>0&&!cur.tgt)cur.tgt=Math.min(12,Math.round(+x.tgt));if(x&&x.id&&!ids.has(x.id))S.ex.push({id:String(x.id),name:String(x.name),group:GROUPS.includes(x.group)?x.group:"Autre",...(+x.rest>0?{rest:+x.rest}:{}),...(+x.step>0?{step:+x.step}:{}),...(+x.tgt>0?{tgt:Math.min(12,Math.round(+x.tgt))}:{}),...(typeof x.anim==="string"?{anim:x.anim}:{}),...(x.hold?{hold:true}:{}),...(typeof x.ct==="string"?{ct:x.ct}:{}),...(typeof x.nage==="string"?{nage:x.nage}:{}),...(x.mus&&Array.isArray(x.mus.p)&&Array.isArray(x.mus.s)?{mus:{p:x.mus.p.filter(m=>AN.mname(m)),s:x.mus.s.filter(m=>AN.mname(m))}}:{})})});
   const keys=[];for(const [id,s] of Object.entries(d.sessions)){if(s&&s.date&&Array.isArray(s.items)&&s.items.every(i=>i&&Array.isArray(i.sets))){S.sessions[id]=s;keys.push("s-"+id)}}
   if(Array.isArray(d.templates))d.templates.forEach(t=>{if(!t||!t.id||!Array.isArray(t.exs))return;const nt={id:String(t.id),name:String(t.name),exs:t.exs.map(String),tgt:t.tgt&&typeof t.tgt==="object"?t.tgt:{},...(t.pause?{pause:true}:{})};const k=S.templates.findIndex(x=>x.id===nt.id);if(k<0)S.templates.push(nt);else S.templates[k]=nt});
   if(d.settings&&Array.isArray(d.settings.bw)){const m=new Map((S.settings.bw||[]).map(x=>[x.d,x]));d.settings.bw.forEach(x=>{if(x&&x.d&&+x.w>0)m.set(String(x.d),{d:String(x.d),w:+x.w})});S.settings.bw=[...m.values()];keys.push("settings")}
@@ -3223,7 +3223,10 @@ function itemOpts(cur,id,i){
     <div class="row" style="margin-top:12px"><button class="ghost" data-rm>Retirer l'exercice</button><button class="ghost" data-sw>Remplacer</button><span class="sp"></span><button data-ex>Réglages exercice</button><button class="pri" data-ok>OK</button></div>`,(el,close)=>{
     const tv=el.querySelector("#tgv"),show=()=>tv.value=tg?tg:"—";show();
     el.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tg=Math.max(0,Math.min(12,tg+ +b.dataset.tg));show()});
-    const save=()=>{const {it}=live();if(tg)it.target=tg;else delete it.target;const n=el.querySelector("#nt").value.trim();if(n)it.note=n;else delete it.note;
+    const save=()=>{const {it,c}=live();
+      if((it.target||0)!==tg){const e=exById(exId),T=S.templates.find(t=>t.name===c.name&&t.exs.includes(exId));if(e){if(tg)e.tgt=tg;else delete e.tgt}
+        if(T){T.tgt=T.tgt||{};if(tg)T.tgt[exId]=tg;else delete T.tgt[exId]}persist("exercises",...(T?["templates"]:[]))}
+      if(tg)it.target=tg;else delete it.target;const n=el.querySelector("#nt").value.trim();if(n)it.note=n;else delete it.note;
       if(el.querySelector("#np").checked)it.noProg=true;else delete it.noProg;persist("s-"+id)};
     el.querySelector("[data-ok]").onclick=()=>{save();close();render()};
     el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{const [w,r]=b.dataset.lt.split("|").map(Number);draft[i]={...(draft[i]||{}),w,r};save();close();render();toast(`Saisie réglée sur ${fw(w)} ${U()} × ${r}.`)});
@@ -3249,9 +3252,11 @@ function swapEx(cur,id,i){
       const c=S.sessions[id]||cur,itL=c.items.find(x=>x.ex===ex.id)||it;itL.ex=to;delete draft[i];persist("s-"+id);render();toast(`${ex.name} remplacé par ${exById(to).name}.`)};
   });
 }
+/* séries visées : gardées sur l'exercice (et dans la séance type du même nom) pour les séances suivantes */
+const tgtOf=(exId,t)=>(t&&t.tgt&&t.tgt[exId])||(exById(exId)||{}).tgt||0,tgtIt=(exId,t)=>(n=>n?{target:n}:{})(tgtOf(exId,t));
 function startSession(t){
   const id=uid(),ids=new Set(S.ex.map(e=>e.id));
-  S.sessions[id]={date:today(),start:new Date().toISOString(),name:t?t.name:"",items:t?t.exs.filter(x=>ids.has(x)).map(x=>({ex:x,sets:[],...(t.tgt&&t.tgt[x]?{target:t.tgt[x]}:{})})):[]};
+  S.sessions[id]={date:today(),start:new Date().toISOString(),name:t?t.name:"",items:t?t.exs.filter(x=>ids.has(x)).map(x=>({ex:x,sets:[],...tgtIt(x,t)})):[]};
   S.settings.current=id;persist("s-"+id,"settings");for(const k in draft)delete draft[k];render();if(!t)pickEx();
 }
 function saveTpl(){
@@ -3300,12 +3305,12 @@ function pickEx(){
       res.innerHTML=(t&&!S.ex.some(e=>e.name.toLowerCase()===t)?`<li><button class="item" data-new><b>+ Créer « ${esc(q.value.trim())} »</b></button></li>`:"")+m.map(e=>`<li><button class="item" data-id="${esc(e.id)}"><span class="sp">${esc(e.name)}</span><span class="tag">${esc(e.group)}</span></button></li>`).join("")
         +(kc?"":(cf=>cf.length?`<li class="pkh">${t?"Dans le catalogue":`<button class="item" data-cat><span class="sp"><b>Parcourir le catalogue</b><br><span class="small mute">${pl(cf.length,"exercice animé","exercices animés")} pas encore dans ta liste</span></span><span class="tag">›</span></button>`}</li>`+(t?cf.map(c=>`<li><button class="item" data-ck="${esc(c[0])}"><span class="sp">${esc(c[1])}</span><span class="tag">${esc(c[2])}</span></button></li>`).join(""):""):"")(catFree().filter(c=>!t||norm(c[1]).includes(norm(t)))))};
     draw();q.oninput=draw;
-    const addTo=exId=>{S.sessions[id].items.push({ex:exId,sets:[]});persist("s-"+id);close();render()};
+    const addTo=exId=>{S.sessions[id].items.push({ex:exId,sets:[],...tgtIt(exId)});persist("s-"+id);close();render()};
     res.onclick=e=>{const b=e.target.closest("button");if(!b)return;let exId=b.dataset.id;
       if(b.hasAttribute("data-cat")){catSheet(addTo);return}
       if(b.dataset.ck){const c=CAT.find(x=>x[0]===b.dataset.ck);if(c)catDetail(c,addTo);return}
       if(b.hasAttribute("data-new")){exId=uid();S.ex.push({id:exId,name:q.value.trim(),group:kc?"Cardio":"Autre",...(kc?{anim:"none"}:{})});persist("exercises")}
-      S.sessions[id].items.push({ex:exId,sets:[]});persist("s-"+id);close();render()};
+      S.sessions[id].items.push({ex:exId,sets:[],...tgtIt(exId)});persist("s-"+id);close();render()};
   });
 }
 
