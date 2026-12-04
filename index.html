@@ -2228,18 +2228,22 @@ function holdAdd(cur,id,it,i,w,sec){const ex=exById(it.ex);
     if(nw.length){setTimeout(confetti,60);setTimeout(()=>toast("🏆 Record sur "+ex.name+" : "+nw.join(", ")+" !"),200)}}
   markO(cur,it);it.sets.push({k:"t",w:Math.round(w*1000)/1000,r:0,s:Math.round(sec)});cur.restAt=Date.now();cur.restEx=it.ex;cur.restLabel=ex.name+" · tenue "+TE(it.sets).length;
   lastAdded=i+"-"+(it.sets.length-1);persist("s-"+id);render();lastAdded=null}
+const dmF=(ty,d)=>ty==="tapis"&&d.dm==="km"?["min","km","inc"]:CT[ty][1];
+const cHint=d=>d.ty!=="tapis"||!(d.min>0)?"":d.dm==="km"?(d.km>0?`Vitesse moyenne : ${f1n(Math.round(d.km*600/d.min)/10)} km/h`:""):d.kmh>0?`Distance : ${f1n(Math.round(d.kmh*d.min/6)/10)} km`:"";
 function cardioCard(cur,id,it,i,focI){
-  const ex=exById(it.ex),ty=cty(ex),F=CT[ty][1],lc=lastCardio(it.ex,id),kg=bwAt(cur.date),cc=cOf(it,cur.date),P=CE(it.sets);
-  let d=draft[i];if(!d||d.ty!==ty){const b=lc&&lc.periods[0];d=draft[i]={ty,...CT[ty][2]};if(b)for(const f of F)if(b[f]!=null)d[f]=b[f]}
+  const ex=exById(it.ex),ty=cty(ex),lc=lastCardio(it.ex,id),kg=bwAt(cur.date),cc=cOf(it,cur.date),P=CE(it.sets);
+  let d=draft[i];if(!d||d.ty!==ty){const b=lc&&lc.periods[0];d=draft[i]={ty,...CT[ty][2]};if(b)for(const f of [...CT[ty][1],"km"])if(b[f]!=null)d[f]=b[f];if(ty==="tapis"&&b&&b.km>0&&!b.kmh)d.dm="km"}
+  const F=dmF(ty,d);
   const odd=F.length%2===1,stp=f=>{const [l,u]=CF[f];return `<div class="step"><label>${l}${u?` (${u})`:""}</label><div><button data-act="c-" data-f="${f}" aria-label="${l} : moins">−</button><input inputmode="decimal" data-f="${f}" value="${esc(f1n(d[f]||0))}" aria-label="${l}"><button data-act="c+" data-f="${f}" aria-label="${l} : plus">+</button></div></div>`};
   return `<article class="card cardio${i===focI?" foc":""}" data-i="${i}">
     <div class="row">${(k=>k?`<button class="thumb" data-act="demo" aria-label="Voir le mouvement">${AN.svg(k,"mini")}</button>`:`<span class="thumb cdi" aria-hidden="true">${PULSE}</span>`)(AN.cardioKey(ex))}<h2 class="sp exT">${esc(ex.name)}</h2><div class="cnr">${cc?`<span class="chip" aria-label="Temps de cardio noté">${esc(fmin(cc.min))}</span>`:""}</div><div class="acts"><button class="ghost small" data-act="swap" aria-label="Remplacer l'exercice">⇄</button><button class="ghost" data-act="opt" aria-label="Options : note, retirer">•••</button><span class="sp"></span>${mvHTML(cur,ex,i)}</div></div>
     ${it.note?`<div class="note">Note : ${esc(it.note)}</div>`:""}${it.noProg?'<div class="tag">Hors courbe de progrès</div>':""}
     <div class="last">${lc?`La dernière fois (${esc(fdate(lc.date))}) : <b>${esc(ctxtC(lc))}</b>${(t=>t?`<br><span class="cz">${esc(t)}</span>`:"")(pLine(lc.periods,ty))}${lc.note?`<br><i>Note : ${esc(lc.note)}</i>`:""}`:"Première fois sur cet exercice."}</div>
     ${lc&&!P.length?`<button class="wide csame" data-act="csame">↻ Refaire pareil<span class="mute"> · ${lc.periods.length} période${lc.periods.length>1?"s":""}</span></button>`:""}
-    ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
+    ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}${ty==="tapis"&&x.km&&!x.kmh&&x.min?" · "+esc(f1n(Math.round(x.km*600/x.min)/10))+" km/h":""}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
     ${P.length?`<div class="ctot">Total : <b>${esc(ctxtC(cc))}</b>${P.length>1?`<button class="ghost small" data-act="crep">↻ Répéter…</button>`:""}</div>`:""}
     ${kg?"":`<label class="calr small mute">Ton poids, pour calculer les calories<input inputmode="decimal" data-bw placeholder="${esc(U())}" aria-label="Ton poids en ${esc(U())}"></label>`}
+    ${ty==="tapis"?`<div class="seg zs" role="group" aria-label="Ce que tu notes" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button type="button" data-act="cdm" data-m="" class="${d.dm==="km"?"":"on"}">Vitesse (km/h)</button><button type="button" data-act="cdm" data-m="km" class="${d.dm==="km"?"on":""}">Distance (km)</button></div><p class="small mute chint" style="margin:8px 0 12px">${esc(cHint(d))}</p>`:""}
     <div class="entry cen${odd?" odd":""}">${F.map(stp).join("")}<button class="pri" data-act="addc">${odd?"+ Ajouter":"Ajouter la période"}</button></div><button class="ghost small cwr" data-act="cwrite">✎ Écrire plusieurs périodes d'un coup</button></article>`;
 }
 function cRecToast(it,id,date,c0){if(it.noProg)return;const b=cBest(it.ex,id),was=new Set(cBeat(c0,b).map(x=>x[0])),nw=cBeat(cOf(it,date),b).filter(([k])=>!was.has(k));
@@ -2285,7 +2289,7 @@ function parseP(txt,F){
   return{P,bad}}
 const WPX={kmh:"5 min 8 km/h, 10 min 10, 12 min 11, 2x2 min 13",km:"10 min 2 km, 4x(4 min 1 km, 2 min 0,3 km)",m:"5 min 200 m, 4x(2 min 100 m, 1 min 50 m)",lvl:"5 min niv 6, 10 min niv 9, 2x2 min niv 12",it:"5 min 4, 10 min 7, 2x2 min 9"};
 function writeP(id,exId){
-  const T=()=>{const c=S.sessions[id];return c&&c.items.find(z=>z.ex===exId)},F=CT[cty(exById(exId))][1],lc=lastCardio(exId,id);
+  const T=()=>{const c=S.sessions[id];return c&&c.items.find(z=>z.ex===exId)},F=(t=>t==="tapis"?[...CT[t][1],"km"]:CT[t][1])(cty(exById(exId))),lc=lastCardio(exId,id);
   sheet(`<div class="row"><h2 class="sp">Écrire les périodes</h2><button class="ghost" data-x>Fermer</button></div>
     <textarea class="plain" id="wpt" rows="3" placeholder="${esc(WPX[F[1]]||WPX.it)}" autocomplete="off" spellcheck="false" style="margin-top:8px" aria-label="Périodes"></textarea>
     <p class="mute small" style="margin:6px 0 0">Une période par virgule ou par ligne. <b>2x</b> devant répète une période, <b>8x(1 min 14, 1 min 6)</b> répète un bloc. Sans unité, l'ordre est : ${esc(F.map(f=>CF[f][0].toLowerCase()).join(", "))}.</p>
@@ -2329,7 +2333,7 @@ function bindSeance(){
   V.querySelectorAll("article[data-i]").forEach(card=>{
     const i=+card.dataset.i,it=cur.items[i],d=draft[i];
     card.querySelectorAll("input[data-f]").forEach(inp=>inp.oninput=()=>{const f=inp.dataset.f,raw=inp.value.replace(",",".");let v=parseFloat(raw);if(f==="s"&&/:/.test(raw)){const [m,x]=raw.split(":");v=(parseInt(m)||0)*60+(parseInt(x)||0)}
-      if(!isNaN(v))d[f]=f==="w"?fromU(v):CF[f]&&f!=="r"?Math.min(CF[f][4],Math.max(0,Math.round(v*100)/100)):Math.round(v)});
+      if(!isNaN(v))d[f]=f==="w"?fromU(v):CF[f]&&f!=="r"?Math.min(CF[f][4],Math.max(0,Math.round(v*100)/100)):Math.round(v);const h=card.querySelector(".chint");if(h)h.textContent=cHint(d)});
     const bwi=card.querySelector("input[data-bw]");if(bwi)bwi.onchange=()=>{const v=parseFloat(bwi.value.replace(",","."));if(!(v>20&&v<400)){toast("Indique ton poids.");return}
       const L=(S.settings.bw||[]).filter(x=>x.d!==today());L.push({d:today(),w:Math.round(fromU(v)*100)/100});S.settings.bw=L;persist("settings");toast("Poids enregistré : les calories sont recalculées.");render()};
     card.onclick=async e=>{
@@ -2347,7 +2351,8 @@ function bindSeance(){
         try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}d.s=sec;holdAdd(cur,id,it,i,d.w||0,sec);return}
       if(a==="hadd"){if(!(d.s>0)){toast("Indique une durée.");return}holdAdd(cur,id,it,i,d.w||0,d.s);return}
       if(a==="c+"||a==="c-"){const f=b.dataset.f,[, ,st0,lo,hi]=CF[f],st=(CT[cty(exById(it.ex))][3]||{})[f]||st0;d[f]=Math.min(hi,Math.max(lo,Math.round(((d[f]||0)+(a==="c+"?st:-st))*100)/100));render();return}
-      if(a==="addc"||a==="csame"){const F=CT[cty(exById(it.ex))][1],src=a==="addc"?[d]:(lastCardio(it.ex,id)||{periods:[]}).periods;
+      if(a==="cdm"){d.dm=b.dataset.m;if(d.dm&&d.kmh&&d.min)d.km=Math.round(d.kmh*d.min/60*100)/100;if(!d.dm&&d.km&&d.min)d.kmh=Math.min(30,Math.round(d.km*60/d.min*10)/10);render();return}
+      if(a==="addc"||a==="csame"){const F=dmF(cty(exById(it.ex)),d),src=a==="addc"?[d]:(lastCardio(it.ex,id)||{periods:[]}).periods;
         const N=src.map(p=>{const x={k:"c",w:0,r:0};for(const f of a==="addc"?F:Object.keys(CF))if(p[f]>0)x[f]=p[f];return x}).filter(x=>x.min>0);if(!N.length){toast("Indique une durée.");return}
         const c0=cOf(it,cur.date);markO(cur,it);it.sets.push(...N);cRecToast(it,id,cur.date,c0);
         lastAdded=i+"-"+(it.sets.length-1);persist("s-"+id);render();lastAdded=null;return}
