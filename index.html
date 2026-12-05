@@ -967,7 +967,7 @@ const fmin=m=>{m=Math.round(m*10)/10;if(m<60)return f1n(m)+" min";const h=Math.f
 /* une période = {k:"c", min, et selon l'appareil kmh, inc, km, m, lvl, pw, it}. Distance et calories sont calculées.
    Mesurés par une montre (import) : cal, fc (FC moyenne, bpm), bk (meilleur km, en s) ; hors CF, donc jamais recopiés */
 const CF={min:["Durée","min",1,1,1440],dp:["D+","m",10,0,20000],kmh:["Vitesse","km/h",.5,0,30],inc:["Dénivelé","%",1,0,40],km:["Distance","km",.1,0,300],m:["Distance","m",100,0,99999],lvl:["Niveau","",1,1,30],pw:["Puissance","W",5,0,1500],it:["Intensité","1 à 10",1,1,10]};
-const CT={tapis:["Tapis de course",["min","kmh","inc"],{min:20,kmh:8,inc:0}],course:["Course dehors",["min","km","dp"],{min:30,km:5,dp:0}],rando:["Randonnée / marche",["min","km","dp"],{min:90,km:8,dp:0}],veloext:["Vélo dehors",["min","km","dp"],{min:60,km:20,dp:0}],natation:["Natation",["min","m"],{min:30,m:1000},{m:50}],velo:["Vélo",["min","lvl","pw"],{min:20,lvl:8,pw:0}],
+const CT={tapis:["Tapis de course",["min","kmh","inc"],{min:20,kmh:8,inc:0}],course:["Course dehors",["min","km","dp"],{min:30,km:5,dp:0}],rando:["Randonnée / marche",["min","km","dp"],{min:90,km:8,dp:0}],veloext:["Vélo en extérieur",["min","km","dp"],{min:60,km:20,dp:0}],natation:["Natation",["min","m"],{min:30,m:1000},{m:50}],velo:["Vélo de salle",["min","lvl","pw"],{min:20,lvl:8,pw:0}],
   rameur:["Rameur",["min","m"],{min:10,m:2000}],ellip:["Elliptique",["min","lvl"],{min:20,lvl:8}],escalier:["Escalier",["min","lvl"],{min:15,lvl:8}],autre:["Autre",["min","it"],{min:20,it:5}]};
 const cty=e=>{if(e&&CT[e.ct])return e.ct;const n=norm(e&&e.name);
   return {"c-tapis":"tapis","c-course":"course","c-velo":"velo","c-rameur":"rameur","c-ellip":"ellip","c-escalier":"escalier","c-rando":"rando","c-veloext":"veloext","c-natation":"natation"}[e&&e.id]||(/tapis|treadmill/.test(n)?"tapis":/natation|nage|swim|piscine|crawl|brasse|papillon|butterfly|backstroke/.test(n)?"natation":/rando|marche|hike|walk|trek/.test(n)?"rando":/course|run|jogg|footing|trail/.test(n)?"course":/velo|bike|cycl|spin/.test(n)?"velo":/rame|row/.test(n)?"rameur":/ellip/.test(n)?"ellip":/escal|stair|marche/.test(n)?"escalier":"autre")};
@@ -1022,7 +1022,7 @@ function zipP(a){const o=[];for(let i=0;i<a.length;){let K=1,N=1;
     o.push(K>1?`${K} × (${a.slice(i,i+N).join(" + ")})`:a[i]);i+=K*N}return o.join(" → ")}
 const HOLDI='<svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="20" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 13V8.5M17 3h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const PULSE='<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 13h8l3-7 5 14 4-10 3 3h13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CARDIO=[["c-tapis","Tapis de course"],["c-velo","Vélo"],["c-rameur","Rameur"],["c-ellip","Elliptique"],["c-course","Course à pied"],["c-escalier","Escalier (stairmaster)"],["c-natation","Natation"]];
+const CARDIO=[["c-tapis","Tapis de course"],["c-velo","Vélo de salle"],["c-veloext","Vélo en extérieur"],["c-rameur","Rameur"],["c-ellip","Elliptique"],["c-course","Course à pied"],["c-escalier","Escalier (stairmaster)"],["c-natation","Natation"]];
 const KT={e:["É","Échauffement"],d:["D","Dégressive"],f:["F","Échec"],c:["C","Cardio"],t:["T","Tenue"]};
 
 /* ---------- état et stockage ---------- */
@@ -1134,10 +1134,12 @@ function seedHold(){if(S.settings.holdSeed||(window.claude&&claude.use&&online!=
 function seedUni(){if(S.settings.uniSeed||(window.claude&&claude.use&&online!=="sync"&&!noDB))return;let ch=false;
   for(const [id,k] of [["g-pushdown-triceps","pushdown1"],["g-extension-triceps","cableoh1"]]){const o=S.ex.find(e=>e.id===id);if(o&&!o.anim){o.anim=k;ch=true}}
   S.settings.uniSeed=1;persist(...(ch?["exercises","settings"]:["settings"]))}
-function seedCardio(){const v=S.settings.cardioSeed||0;if(v>=2||(window.claude&&claude.use&&online!=="sync"&&!noDB))return;
+function seedCardio(){const v=S.settings.cardioSeed||0;if(v>=3||(window.claude&&claude.use&&online!=="sync"&&!noDB))return;
   if(!v&&!S.ex.some(isCardio))for(const [id,name] of CARDIO)if(!S.ex.some(e=>e.id===id))S.ex.push({id,name,group:"Cardio",anim:"none"});
   if(v===1&&!S.ex.some(e=>e.id==="c-natation"||isCardio(e)&&cty(e)==="natation"))S.ex.push({id:"c-natation",name:"Natation",group:"Cardio",anim:"none"});
-  S.settings.cardioSeed=2;persist("exercises","settings")}
+  if(!S.ex.some(e=>isCardio(e)&&cty(e)==="veloext"))S.ex.push({id:"c-veloext",name:"Vélo en extérieur",group:"Cardio",anim:"none"});
+  const vs=S.ex.find(e=>e.id==="c-velo");if(vs&&vs.name==="Vélo")vs.name="Vélo de salle";
+  S.settings.cardioSeed=3;persist("exercises","settings")}
 function markO(cur,it){if(it.o!=null)return;let m=0;for(const x of cur.items)if(x.o!=null)m=Math.max(m,x.o);
   for(const x of cur.items)if(x!==it&&x.o==null&&x.sets.length)x.o=++m;it.o=++m}
 /* séries au poids du corps (sans charge) : meilleure série et total de reps */
@@ -2005,7 +2007,7 @@ function vCardioHome(){
 const pasHTML=()=>{const P=S.settings.pas||{},t=today(),n=Object.keys(P).length;
   return `<div class="pasr"><span class="sp"><b>10 000 pas</b><span class="small mute">${n?pl(n,"jour")+" · ":""}+${XP.pas} XP par jour</span></span>${[[addDays(t,-1),"Hier"],[t,"Aujourd'hui"]].map(([d,l])=>`<button class="pasb${P[d]?" on":""}" data-pas="${d}" aria-pressed="${!!P[d]}">${P[d]?"✓ ":""}${l}</button>`).join("")}</div>`};
 /* ---------- import d'une activité Strava : capture partagée (lue par Claude) ou fichier GPX / TCX ---------- */
-const SPORT={run:["c-course","Course à pied"],hike:["c-rando","Randonnée"],walk:["c-rando","Randonnée"],ride:["c-veloext","Vélo dehors"],swim:["c-natation","Natation"]};
+const SPORT={run:["c-course","Course à pied"],hike:["c-rando","Randonnée"],walk:["c-rando","Randonnée"],ride:["c-veloext","Vélo en extérieur"],swim:["c-natation","Natation"]};
 const sportOf=t=>{t=String(t||"").toLowerCase();return /swim|nat|piscine/.test(t)?"swim":/hik|rando|trek|walk|marche/.test(t)?"hike":/run|course|trail|jog|^9$/.test(t)?"run":/ride|cycl|bike|velo|vélo|^1$/.test(t)?"ride":"other"};
 function readTrack(text){
   const d=new DOMParser().parseFromString(text,"application/xml"),tx=(el,sel)=>{const x=el.getElementsByTagName(sel)[0];return x?x.textContent.trim():""};
@@ -2229,7 +2231,7 @@ function holdAdd(cur,id,it,i,w,sec){const ex=exById(it.ex);
   markO(cur,it);it.sets.push({k:"t",w:Math.round(w*1000)/1000,r:0,s:Math.round(sec)});cur.restAt=Date.now();cur.restEx=it.ex;cur.restLabel=ex.name+" · tenue "+TE(it.sets).length;
   lastAdded=i+"-"+(it.sets.length-1);persist("s-"+id);render();lastAdded=null}
 const dmF=(ty,d)=>ty==="tapis"&&d.dm==="km"?["min","km","inc"]:CT[ty][1];
-const cHint=d=>d.ty!=="tapis"||!(d.min>0)?"":d.dm==="km"?(d.km>0?`Vitesse moyenne : ${f1n(Math.round(d.km*600/d.min)/10)} km/h`:""):d.kmh>0?`Distance : ${f1n(Math.round(d.kmh*d.min/6)/10)} km`:"";
+const cHint=d=>!/^(tapis|veloext)$/.test(d.ty)||!(d.min>0)?"":d.dm==="km"||d.ty==="veloext"?(d.km>0?`Vitesse moyenne : ${f1n(Math.round(d.km*600/d.min)/10)} km/h`:""):d.kmh>0?`Distance : ${f1n(Math.round(d.kmh*d.min/6)/10)} km`:"";
 function cardioCard(cur,id,it,i,focI){
   const ex=exById(it.ex),ty=cty(ex),lc=lastCardio(it.ex,id),kg=bwAt(cur.date),cc=cOf(it,cur.date),P=CE(it.sets);
   let d=draft[i];if(!d||d.ty!==ty){const b=lc&&lc.periods[0];d=draft[i]={ty,...CT[ty][2]};if(b)for(const f of [...CT[ty][1],"km"])if(b[f]!=null)d[f]=b[f];if(ty==="tapis"&&b&&b.km>0&&!b.kmh)d.dm="km"}
@@ -2240,10 +2242,10 @@ function cardioCard(cur,id,it,i,focI){
     ${it.note?`<div class="note">Note : ${esc(it.note)}</div>`:""}${it.noProg?'<div class="tag">Hors courbe de progrès</div>':""}
     <div class="last">${lc?`La dernière fois (${esc(fdate(lc.date))}) : <b>${esc(ctxtC(lc))}</b>${(t=>t?`<br><span class="cz">${esc(t)}</span>`:"")(pLine(lc.periods,ty))}${lc.note?`<br><i>Note : ${esc(lc.note)}</i>`:""}`:"Première fois sur cet exercice."}</div>
     ${lc&&!P.length?`<button class="wide csame" data-act="csame">↻ Refaire pareil<span class="mute"> · ${lc.periods.length} période${lc.periods.length>1?"s":""}</span></button>`:""}
-    ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}${ty==="tapis"&&x.km&&!x.kmh&&x.min?" · "+esc(f1n(Math.round(x.km*600/x.min)/10))+" km/h":""}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
+    ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}${(ty==="tapis"||ty==="veloext")&&x.km&&!x.kmh&&x.min?" · "+esc(f1n(Math.round(x.km*600/x.min)/10))+" km/h":""}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
     ${P.length?`<div class="ctot">Total : <b>${esc(ctxtC(cc))}</b>${P.length>1?`<button class="ghost small" data-act="crep">↻ Répéter…</button>`:""}</div>`:""}
     ${kg?"":`<label class="calr small mute">Ton poids, pour calculer les calories<input inputmode="decimal" data-bw placeholder="${esc(U())}" aria-label="Ton poids en ${esc(U())}"></label>`}
-    ${ty==="tapis"?`<div class="seg zs" role="group" aria-label="Ce que tu notes" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button type="button" data-act="cdm" data-m="" class="${d.dm==="km"?"":"on"}">Vitesse (km/h)</button><button type="button" data-act="cdm" data-m="km" class="${d.dm==="km"?"on":""}">Distance (km)</button></div><p class="small mute chint" style="margin:8px 0 12px">${esc(cHint(d))}</p>`:""}
+    ${ty==="tapis"?`<div class="seg zs" role="group" aria-label="Ce que tu notes" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button type="button" data-act="cdm" data-m="" class="${d.dm==="km"?"":"on"}">Vitesse (km/h)</button><button type="button" data-act="cdm" data-m="km" class="${d.dm==="km"?"on":""}">Distance (km)</button></div><p class="small mute chint" style="margin:8px 0 12px">${esc(cHint(d))}</p>`:ty==="veloext"?`<p class="small mute chint" style="margin:10px 0 12px">${esc(cHint(d))}</p>`:""}
     <div class="entry cen${odd?" odd":""}">${F.map(stp).join("")}<button class="pri" data-act="addc">${odd?"+ Ajouter":"Ajouter la période"}</button></div><button class="ghost small cwr" data-act="cwrite">✎ Écrire plusieurs périodes d'un coup</button></article>`;
 }
 function cRecToast(it,id,date,c0){if(it.noProg)return;const b=cBest(it.ex,id),was=new Set(cBeat(c0,b).map(x=>x[0])),nw=cBeat(cOf(it,date),b).filter(([k])=>!was.has(k));
