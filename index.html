@@ -2347,7 +2347,7 @@ function bindSeance(){
       if(a==="opt"){itemOpts(cur,id,i);return}
       if(a==="swap"){swapEx(cur,id,i);return}
       if(a==="up"||a==="dn"){const j=i+(a==="up"?-1:1);moveItem(cur,id,i,j);if(SOPEN)SOPEN.i=j;render();const c=V.querySelector(`article[data-i="${j}"]`);if(c){c.scrollIntoView({block:"nearest"});c.classList.add("moved");setTimeout(()=>c.classList.remove("moved"),700)}return}
-      if(a==="demo"){showDemo(exById(it.ex));return}
+      if(a==="demo"){showDemo(exById(it.ex),d&&d.ng);return}
       if(a==="r+"||a==="r-"){d.r=Math.max(0,d.r+(a==="r+"?1:-1));render();return}
       if(a==="s+"||a==="s-"){d.s=Math.max(1,Math.min(3600,(d.s||0)+(a==="s+"?5:-5)));render();return}
       if(a==="hgo"){it.t0=Date.now()+3000;cur.restAt=null;persist("s-"+id);render();return}
@@ -3210,13 +3210,17 @@ async function shareSession(id,btn){
 function showSummary(id,after){
   sheet(summaryHTML(id)+`<div class="row" style="gap:8px;margin-top:16px"><button class="sp" data-share>Partager</button><button class="pri sp" data-x>Fermer</button></div>`,(el,close)=>{el.querySelector("[data-x]").onclick=()=>{close();after&&after()};el.querySelector("[data-share]").onclick=e=>shareSession(id,e.currentTarget);if(after&&el.querySelector(".xpsum[data-up]"))setTimeout(confetti,500)});
 }
-function showDemo(ex){
-  const ck=AN.cardioKey(ex),k=ck||AN.view(ex);if(!k){if(ex.mus)sheet(`<div class="row"><h2 class="sp">${esc(ex.name)}</h2><button class="ghost" data-x>Fermer</button></div>${musMap(ex.mus)}`,(el,close)=>{el.querySelector("[data-x]").onclick=close});return}
+function showDemo(ex,ng){
+  /* natation : un onglet par nage, pour comparer les muscles travaillés */
+  const sw=cty(ex)==="natation"&&isCardio(ex);if(sw&&!AN.swim(ng))ng=nageOf(ex);
+  const ck=sw?AN.swim(ng):AN.cardioKey(ex),k=ck||AN.view(ex);if(!k){if(ex.mus)sheet(`<div class="row"><h2 class="sp">${esc(ex.name)}</h2><button class="ghost" data-x>Fermer</button></div>${musMap(ex.mus)}`,(el,close)=>{el.querySelector("[data-x]").onclick=close});return}
   sheet(`<div class="row"><h2 class="sp">${esc(ex.name)}</h2><button class="ghost" data-x>Fermer</button></div>
-    <div class="demo">${AN.svg(k)}</div>${AN.zoom(k)?`<div class="demo zoomBox"><div class="eyebrow" style="padding:10px 12px 0">Zoom sur les muscles travaillés</div>${AN.zoom(k)}</div>`:""}${AN.musc(k)?`<p style="margin:0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#e5243b;vertical-align:-1px"></span> <b>Principaux :</b> ${esc(AN.musc(k).p.join(", "))}</p><p style="margin:4px 0 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#f59aa5;vertical-align:-1px"></span> <b>Secondaires :</b> ${esc(AN.musc(k).s.join(", "))}</p>`:`<p style="margin:0"><b style="color:#e5243b">Muscles travaillés :</b> ${esc(AN.D[k].m)}</p>`}
-    <p class="mute small">${ck?"Mouvement vu de profil. Le corps est animé en continu, comme pendant ta séance.":AN.D[k].body?(AN.D[k].body.view==="back"?"Mouvement vu de dos.":AN.D[k].body.top?"Mouvement vu du dessus.":"Mouvement vu de face."):"Mouvement vu de profil."}${ck?"":` Animation « ${esc(AN.LBL[AN.keyFor(ex)])} »${ex.mus?", avec tes muscles":""} : tu peux en choisir une autre dans les réglages de l'exercice.`}</p>`,(el,close)=>{el.querySelector("[data-x]").onclick=close});
+    ${sw?`<div class="seg zs" role="tablist" aria-label="Nage" style="grid-template-columns:repeat(4,1fr);margin:8px 0 10px">${NAGES.map(([n,l])=>`<button type="button" role="tab" data-dn="${n}" aria-selected="${n===ng}" class="${n===ng?"on":""}">${n==="dos"?"Dos":esc(l)}</button>`).join("")}</div>`:""}<div id="dmb">${demoBody(k)}</div>
+    <p class="mute small">${ck?"Mouvement vu de profil. Le corps est animé en continu, comme pendant ta séance.":AN.D[k].body?(AN.D[k].body.view==="back"?"Mouvement vu de dos.":AN.D[k].body.top?"Mouvement vu du dessus.":"Mouvement vu de face."):"Mouvement vu de profil."}${ck?"":` Animation « ${esc(AN.LBL[AN.keyFor(ex)])} »${ex.mus?", avec tes muscles":""} : tu peux en choisir une autre dans les réglages de l'exercice.`}</p>`,(el,close)=>{el.querySelector("[data-x]").onclick=close;
+    el.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{el.querySelectorAll("[data-dn]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});el.querySelector("#dmb").innerHTML=demoBody(AN.swim(b.dataset.dn));AN.start()})});
   AN.start();
 }
+const demoBody=k=>`<div class="demo">${AN.svg(k)}</div>${AN.zoom(k)?`<div class="demo zoomBox"><div class="eyebrow" style="padding:10px 12px 0">Zoom sur les muscles travaillés</div>${AN.zoom(k)}</div>`:""}${AN.musc(k)?`<p style="margin:0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#e5243b;vertical-align:-1px"></span> <b>Principaux :</b> ${esc(AN.musc(k).p.join(", "))}</p><p style="margin:4px 0 0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#f59aa5;vertical-align:-1px"></span> <b>Secondaires :</b> ${esc(AN.musc(k).s.join(", "))}</p>`:`<p style="margin:0"><b style="color:#e5243b">Muscles travaillés :</b> ${esc(AN.D[k].m)}</p>`}`;
 function itemOpts(cur,id,i){
   const it0=cur.items[i],exId=it0.ex,ex=exById(exId);let tg=it0.target||0;
   const live=()=>{const c=S.sessions[id];return{c:c||cur,it:(c&&c.items.find(x=>x.ex===exId))||it0}};const it=it0;
