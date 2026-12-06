@@ -15,7 +15,7 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
 
 /* ---------- périodes cardio écrites en une ligne ---------- */
 {
-  const { CT, parseP, fmtP, zipP } = load(["f1n", "fmin", "CF", "CT", "fmtP", "zipP", "parseP"]);
+  const { CT, parseP, fmtP, zipP } = load(["f1n", "fmin", "CF", "CT", "NAGES", "fmtP", "zipP", "parseP"]);
   const show = (txt, ty) => { const r = parseP(txt, CT[ty][1]); return r.P.map(fmtP).join(" | ") + (r.bad.length ? "  ?" + r.bad.join("/") : ""); };
   ok("tapis : durées, vitesses et 2x", () => assert.strictEqual(show("5 min 8 km/h, 10 min 10, 12 min 11, 2x2 min 13", "tapis"),
     "5 min · 8 km/h | 10 min · 10 km/h | 12 min · 11 km/h | 2 min · 13 km/h | 2 min · 13 km/h"));
@@ -25,6 +25,13 @@ const ok = (name, f) => { f(); n++; console.log("ok  " + name); };
   ok("secondes et 1:30", () => assert.strictEqual(show("30 s 15, 1:30 7", "tapis"), "0,5 min · 15 km/h | 1,5 min · 7 km/h"));
   ok("morceau incompris ou hors limites signalé", () => assert.strictEqual(show("5 min 8, blabla, 10 min 50", "tapis"), "5 min · 8 km/h  ?blabla/10 min 50"));
   ok("course : 400 m devient 0,4 km", () => assert.strictEqual(show("400 m 2 min", "course"), "2 min · 0,4 km"));
+  ok("natation : une nage par période, et ce qui s'affiche se relit", () => {
+    const P = parseP("2x(3 min 100 m brasse, 2 min 50 m dos crawlé), 1 min 50 m pap", CT.natation[1], true).P;
+    assert.deepStrictEqual(P.map(x => x.ng), ["brasse", "dos", "brasse", "dos", "papillon"]);
+    const txt = zipP(P.map(fmtP));
+    assert.deepStrictEqual(parseP(txt, CT.natation[1], true).P.map(fmtP), P.map(fmtP), txt);
+    assert.strictEqual(parseP("3 min 100 m brasse", CT.rameur[1]).P[0].ng, undefined);
+  });
   ok("unité qui ne va pas avec l'appareil", () => assert.strictEqual(parseP("5 min 8 %", CT.rameur[1]).bad.length, 1));
   ok("ce que l'appli affiche se relit tel quel", () => {
     for (const [ty, P] of [["tapis", [{ min: 5, kmh: 8 }, { min: 1, kmh: 14, inc: 1 }, { min: 1, kmh: 6, inc: 1 }, { min: 1, kmh: 14, inc: 1 }, { min: 1, kmh: 6, inc: 1 }, { min: 65, kmh: 10.5 }]],

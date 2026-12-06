@@ -1015,7 +1015,7 @@ const cOf=(it,date)=>cardioOf(it.sets,cty(exById(it.ex)),bwAt(date)||KG0);
 const ctxtC=c=>[c.min?fmin(c.min):"",c.km?f1n(Math.round(c.km*10)/10)+" km":"",c.dp?"D+ "+Math.round(c.dp)+" m":"",c.al?mmssS(c.al)+" /km":"",c.fc?c.fc+" bpm":"",c.bk?"meilleur km "+mmssS(c.bk):"",c.cal?"≈ "+Math.round(c.cal)+" kcal":""].filter(Boolean).join(" · ");
 /* détail des périodes : inutile pour une seule période dehors ou en distance, déjà dite par le résumé */
 const pLine=(P,ty)=>P.length>1||!/^(course|rando|veloext|natation|rameur)$/.test(ty)?zipP(P.map(fmtP)):"";
-const fmtP=x=>[fmin(x.min||0),x.kmh?f1n(x.kmh)+" km/h":"",x.inc?f1n(x.inc)+" %":"",x.km&&!x.kmh?f1n(x.km)+" km":"",x.dp?"D+ "+Math.round(x.dp)+" m":"",x.m?x.m.toLocaleString("fr-FR")+" m":"",x.lvl?"niv. "+x.lvl:"",x.pw?x.pw+" W":"",x.it?"intensité "+x.it+"/10":""].filter(Boolean).join(" · ");
+const fmtP=x=>[fmin(x.min||0),x.kmh?f1n(x.kmh)+" km/h":"",x.inc?f1n(x.inc)+" %":"",x.km&&!x.kmh?f1n(x.km)+" km":"",x.dp?"D+ "+Math.round(x.dp)+" m":"",x.m?x.m.toLocaleString("fr-FR")+" m":"",x.lvl?"niv. "+x.lvl:"",x.pw?x.pw+" W":"",x.it?"intensité "+x.it+"/10":"",x.ng?((NAGES.find(([k])=>k===x.ng)||[])[1]||"").toLowerCase():""].filter(Boolean).join(" · ");
 /* résume une suite de périodes : 8 × (1 min · 14 km/h + 1 min · 6 km/h) */
 function zipP(a){const o=[];for(let i=0;i<a.length;){let K=1,N=1;
     for(let n=1;n<=3&&i+2*n<=a.length;n++){const u=a.slice(i,i+n).join("|");let k=1;while(i+(k+1)*n<=a.length&&a.slice(i+k*n,i+(k+1)*n).join("|")===u)k++;if(k>1&&k*n>K*N){K=k;N=n}}
@@ -1949,7 +1949,7 @@ preacher:"Curl pupitre",concentration:"Curl concentré",inclinecurl:"Curl inclin
 skull:"Barre au front",kickback:"Kickback triceps",closegrip:"Développé couché prise serrée",benchdips:"Dips entre deux bancs",bench:"Développé couché",incline:"Développé incliné",fly:"Écarté / pec deck",ohp:"Développé épaules",lateral:"Élévations latérales",pullup:"Tractions",row:"Tirage horizontal",rowhigh:"Tirage horizontal haut",pulldown:"Tirage vertical",bbrow:"Rowing barre",deadlift:"Soulevé de terre",squat:"Squat",hacksquat:"Hack squat",legpress:"Presse à cuisses",legcurl:"Leg curl",lunge:"Fentes",calf:"Mollets",hipthrust:"Hip thrust",cablecrunch:"Crunch à la poulie",crunch:"Crunch",facepull:"Face pull",curl:"Curl",hammer:"Curl marteau",pushdown:"Pushdown triceps",pushdown1:"Pushdown à un bras (poulie)",overhead:"Extension triceps (haltère)",cableoh1:"Extension triceps à un bras (poulie)",dips:"Dips",plank:"Planche (gainage)",wallsit:"Chaise"};
 const auto=e=>(MATCH.find(([r])=>r.test(norm(e&&e.name)))||[])[1]||null;
 const musc=key=>{const b=DA[key]&&(DA[key].body||(DA[key].p&&DA[key]));if(!b)return null;const nm=l=>(l||[]).map(n=>MUS[n].n);return{p:nm(b.p),s:nm(b.s)}};
-return{D:DA,LBL,keyFor,view,auto,svg,start,frame,musc,zoom,mname:k=>MUS[k]&&MUS[k].n,LIST:Object.keys(D),cardioKey:e=>e&&e.group==="Cardio"?(k=>k==="c_swim"?SWK[nageOf(e)]:k)(CK[cty(e)])||null:null};
+return{D:DA,LBL,keyFor,view,auto,svg,start,frame,musc,zoom,mname:k=>MUS[k]&&MUS[k].n,LIST:Object.keys(D),swim:n=>SWK[n]||null,cardioKey:e=>e&&e.group==="Cardio"?(k=>k==="c_swim"?SWK[nageOf(e)]:k)(CK[cty(e)])||null:null};
 })();
 
 /* ---------- UI utilitaires ---------- */
@@ -2234,17 +2234,18 @@ const dmF=(ty,d)=>ty==="tapis"&&d.dm==="km"?["min","km","inc"]:CT[ty][1];
 const cHint=d=>!/^(tapis|veloext)$/.test(d.ty)||!(d.min>0)?"":d.dm==="km"||d.ty==="veloext"?(d.km>0?`Vitesse moyenne : ${f1n(Math.round(d.km*600/d.min)/10)} km/h`:""):d.kmh>0?`Distance : ${f1n(Math.round(d.kmh*d.min/6)/10)} km`:"";
 function cardioCard(cur,id,it,i,focI){
   const ex=exById(it.ex),ty=cty(ex),lc=lastCardio(it.ex,id),kg=bwAt(cur.date),cc=cOf(it,cur.date),P=CE(it.sets);
-  let d=draft[i];if(!d||d.ty!==ty){const b=lc&&lc.periods[0];d=draft[i]={ty,...CT[ty][2]};if(b)for(const f of [...CT[ty][1],"km"])if(b[f]!=null)d[f]=b[f];if(ty==="tapis"&&b&&b.km>0&&!b.kmh)d.dm="km"}
+  let d=draft[i];if(!d||d.ty!==ty){const b=lc&&lc.periods[0];d=draft[i]={ty,...CT[ty][2]};if(b)for(const f of [...CT[ty][1],"km"])if(b[f]!=null)d[f]=b[f];if(ty==="tapis"&&b&&b.km>0&&!b.kmh)d.dm="km";if(ty==="natation"){const q=lc&&lc.periods[lc.periods.length-1];d.ng=q&&q.ng||nageOf(ex)}}
   const F=dmF(ty,d);
   const odd=F.length%2===1,stp=f=>{const [l,u]=CF[f];return `<div class="step"><label>${l}${u?` (${u})`:""}</label><div><button data-act="c-" data-f="${f}" aria-label="${l} : moins">−</button><input inputmode="decimal" data-f="${f}" value="${esc(f1n(d[f]||0))}" aria-label="${l}"><button data-act="c+" data-f="${f}" aria-label="${l} : plus">+</button></div></div>`};
   return `<article class="card cardio${i===focI?" foc":""}" data-i="${i}">
-    <div class="row">${(k=>k?`<button class="thumb" data-act="demo" aria-label="Voir le mouvement">${AN.svg(k,"mini")}</button>`:`<span class="thumb cdi" aria-hidden="true">${PULSE}</span>`)(AN.cardioKey(ex))}<h2 class="sp exT">${esc(ex.name)}</h2><div class="cnr">${cc?`<span class="chip" aria-label="Temps de cardio noté">${esc(fmin(cc.min))}</span>`:""}</div><div class="acts"><button class="ghost small" data-act="swap" aria-label="Remplacer l'exercice">⇄</button><button class="ghost" data-act="opt" aria-label="Options : note, retirer">•••</button><span class="sp"></span>${mvHTML(cur,ex,i)}</div></div>
+    <div class="row">${(k=>k?`<button class="thumb" data-act="demo" aria-label="Voir le mouvement">${AN.svg(k,"mini")}</button>`:`<span class="thumb cdi" aria-hidden="true">${PULSE}</span>`)(ty==="natation"&&AN.swim(d.ng)||AN.cardioKey(ex))}<h2 class="sp exT">${esc(ex.name)}</h2><div class="cnr">${cc?`<span class="chip" aria-label="Temps de cardio noté">${esc(fmin(cc.min))}</span>`:""}</div><div class="acts"><button class="ghost small" data-act="swap" aria-label="Remplacer l'exercice">⇄</button><button class="ghost" data-act="opt" aria-label="Options : note, retirer">•••</button><span class="sp"></span>${mvHTML(cur,ex,i)}</div></div>
     ${it.note?`<div class="note">Note : ${esc(it.note)}</div>`:""}${it.noProg?'<div class="tag">Hors courbe de progrès</div>':""}
     <div class="last">${lc?`La dernière fois (${esc(fdate(lc.date))}) : <b>${esc(ctxtC(lc))}</b>${(t=>t?`<br><span class="cz">${esc(t)}</span>`:"")(pLine(lc.periods,ty))}${lc.note?`<br><i>Note : ${esc(lc.note)}</i>`:""}`:"Première fois sur cet exercice."}</div>
     ${lc&&!P.length?`<button class="wide csame" data-act="csame">↻ Refaire pareil<span class="mute"> · ${lc.periods.length} période${lc.periods.length>1?"s":""}</span></button>`:""}
     ${P.length>6?`<details class="cpl"><summary><b>${P.length} périodes</b> : ${esc(zipP(P.map(fmtP)))} <span class="mute">(touche pour les voir)</span></summary>`:""}<div class="sets">${it.sets.map((x,j)=>x.k==="c"?`<button class="plate k-c${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Période ${j+1} : ${esc(fmtP(x))}. Supprimer"><i>${j+1}</i>${esc(fmtP(x))}${(ty==="tapis"||ty==="veloext")&&x.km&&!x.kmh&&x.min?" · "+esc(f1n(Math.round(x.km*600/x.min)/10))+" km/h":""}</button>`:"").join("")||'<span class="mute small">Aucune période pour l\'instant.</span>'}</div>${P.length>6?"</details>":""}
     ${P.length?`<div class="ctot">Total : <b>${esc(ctxtC(cc))}</b>${P.length>1?`<button class="ghost small" data-act="crep">↻ Répéter…</button>`:""}</div>`:""}
     ${kg?"":`<label class="calr small mute">Ton poids, pour calculer les calories<input inputmode="decimal" data-bw placeholder="${esc(U())}" aria-label="Ton poids en ${esc(U())}"></label>`}
+    ${ty==="natation"?`<div class="seg zs" role="group" aria-label="Nage de la prochaine série" style="grid-template-columns:repeat(4,1fr);margin:10px 0 12px">${NAGES.map(([k,n])=>`<button type="button" data-act="cng" data-n="${k}" class="${d.ng===k?"on":""}">${k==="dos"?"Dos":esc(n)}</button>`).join("")}</div>`:""}
     ${ty==="tapis"?`<div class="seg zs" role="group" aria-label="Ce que tu notes" style="grid-template-columns:1fr 1fr;margin:10px 0 0"><button type="button" data-act="cdm" data-m="" class="${d.dm==="km"?"":"on"}">Vitesse (km/h)</button><button type="button" data-act="cdm" data-m="km" class="${d.dm==="km"?"on":""}">Distance (km)</button></div><p class="small mute chint" style="margin:8px 0 12px">${esc(cHint(d))}</p>`:ty==="veloext"?`<p class="small mute chint" style="margin:10px 0 12px">${esc(cHint(d))}</p>`:""}
     <div class="entry cen${odd?" odd":""}">${F.map(stp).join("")}<button class="pri" data-act="addc">${odd?"+ Ajouter":"Ajouter la période"}</button></div><button class="ghost small cwr" data-act="cwrite">✎ Écrire plusieurs périodes d'un coup</button></article>`;
 }
@@ -2266,13 +2267,14 @@ function repeatP(id,exId){
     draw()});
 }
 /* « 5 min 8 km/h, 10 min 10, 8x(1 min 14 + 1 min 6) » -> périodes. Sans unité, les nombres suivent l'ordre des champs de l'appareil */
-function parseP(txt,F){
+function parseP(txt,F,sw){
   let s=String(txt||"").toLowerCase().replace(/(\d)[  ](?=\d{3}\b)/g,"$1").replace(/\/10\b/g,"").replace(/[·≈]/g," ");
   for(let n=0;n<4&&s.includes("(");n++)s=s.replace(/(\d+)\s*(?:x|×|\*|fois)\s*\(([^()]*)\)/g,(_,k,b)=>Array(Math.min(+k,60)).fill(b).join(";"));
   const P=[],bad=[];
   for(let c of s.split(/\s*(?:[;\n→]|,(?!\d)|\s\+\s|\bpuis\b|\bensuite\b)\s*/)){
     c=c.trim();if(!c)continue;const raw=c;let k=1;
     const m=c.match(/^(\d+)\s*(?:x|×|\*|fois)\s*/);if(m&&/\d/.test(c.slice(m[0].length))){k=Math.min(+m[1],60);c=c.slice(m[0].length)}
+    let ng=null;if(sw){const q=c.match(/\b(dos|crawl|brasse|papillon|pap)\b/);if(q){ng=q[1]==="pap"?"papillon":q[1];c=c.replace(q[0]," ")}}
     const x={},free=[];let ok=true;
     const set=(f,v)=>{if(!F.includes(f)||x[f]!=null)ok=false;else x[f]=v};
     c.replace(/(niv(?:eau)?\.?|lvl|d\+|intensit[ée])?\s*(\d+(?:[.,]\d+)?)(?:\s*h\s*(\d{1,2})(?!\d)|:(\d{2}))?\s*(km\/h|kmh|kph|km|minutes?|min|mn|sec|s|''|"|'|h|%|w|m)?(?![a-z])/g,(all,pre,n,hm,ms,u)=>{
@@ -2287,7 +2289,7 @@ function parseP(txt,F){
     for(const v of free){const f=F.find(f=>x[f]==null);if(f)x[f]=v;else ok=false}
     for(const f in x){const [, , ,lo,hi]=CF[f];x[f]=Math.round(x[f]*100)/100;if(x[f]<(f==="min"?0.01:lo)||x[f]>hi)ok=false}
     if(!ok||!(x.min>0)){bad.push(raw);continue}
-    const p={k:"c",w:0,r:0};for(const f of F)if(x[f]>0)p[f]=x[f];for(let r=0;r<k;r++)P.push({...p})}
+    const p={k:"c",w:0,r:0};for(const f of F)if(x[f]>0)p[f]=x[f];if(ng)p.ng=ng;for(let r=0;r<k;r++)P.push({...p})}
   return{P,bad}}
 const WPX={kmh:"5 min 8 km/h, 10 min 10, 12 min 11, 2x2 min 13",km:"10 min 2 km, 4x(4 min 1 km, 2 min 0,3 km)",m:"5 min 200 m, 4x(2 min 100 m, 1 min 50 m)",lvl:"5 min niv 6, 10 min niv 9, 2x2 min niv 12",it:"5 min 4, 10 min 7, 2x2 min 9"};
 function writeP(id,exId){
@@ -2299,7 +2301,7 @@ function writeP(id,exId){
     <div id="wpp" class="small" style="margin-top:10px" aria-live="polite"></div>
     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" data-ok disabled>Ajouter</button></div>`,(el,close)=>{
     const ta=el.querySelector("#wpt"),pv=el.querySelector("#wpp"),ok=el.querySelector("[data-ok]");let R={P:[],bad:[]};
-    const up=()=>{R=parseP(ta.value,F);const m=R.P.reduce((a,x)=>a+x.min,0);
+    const up=()=>{R=parseP(ta.value,F,cty(exById(exId))==="natation");const m=R.P.reduce((a,x)=>a+x.min,0);
       pv.innerHTML=(R.P.length?`<b>${pl(R.P.length,"période")} · ${esc(fmin(m))}</b><br><span class="mute">${esc(zipP(R.P.map(fmtP)))}</span>`:"")+(R.bad.length?`<p style="color:var(--red);margin:6px 0 0">Pas compris : ${esc(R.bad.map(b=>"« "+b+" »").join(", "))}</p>`:"");
       ok.disabled=!R.P.length||!!R.bad.length;ok.textContent=R.P.length?"Ajouter "+pl(R.P.length,"période"):"Ajouter"};
     ta.oninput=up;el.querySelector("[data-x]").onclick=close;
@@ -2353,9 +2355,10 @@ function bindSeance(){
         try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}d.s=sec;holdAdd(cur,id,it,i,d.w||0,sec);return}
       if(a==="hadd"){if(!(d.s>0)){toast("Indique une durée.");return}holdAdd(cur,id,it,i,d.w||0,d.s);return}
       if(a==="c+"||a==="c-"){const f=b.dataset.f,[, ,st0,lo,hi]=CF[f],st=(CT[cty(exById(it.ex))][3]||{})[f]||st0;d[f]=Math.min(hi,Math.max(lo,Math.round(((d[f]||0)+(a==="c+"?st:-st))*100)/100));render();return}
+      if(a==="cng"){d.ng=b.dataset.n;render();return}
       if(a==="cdm"){d.dm=b.dataset.m;if(d.dm&&d.kmh&&d.min)d.km=Math.round(d.kmh*d.min/60*100)/100;if(!d.dm&&d.km&&d.min)d.kmh=Math.min(30,Math.round(d.km*60/d.min*10)/10);render();return}
       if(a==="addc"||a==="csame"){const F=dmF(cty(exById(it.ex)),d),src=a==="addc"?[d]:(lastCardio(it.ex,id)||{periods:[]}).periods;
-        const N=src.map(p=>{const x={k:"c",w:0,r:0};for(const f of a==="addc"?F:Object.keys(CF))if(p[f]>0)x[f]=p[f];return x}).filter(x=>x.min>0);if(!N.length){toast("Indique une durée.");return}
+        const N=src.map(p=>{const x={k:"c",w:0,r:0};for(const f of a==="addc"?F:Object.keys(CF))if(p[f]>0)x[f]=p[f];if(p.ng&&AN.swim(p.ng))x.ng=p.ng;return x}).filter(x=>x.min>0);if(!N.length){toast("Indique une durée.");return}
         const c0=cOf(it,cur.date);markO(cur,it);it.sets.push(...N);cRecToast(it,id,cur.date,c0);
         lastAdded=i+"-"+(it.sets.length-1);persist("s-"+id);render();lastAdded=null;return}
       if(a==="crep"){repeatP(id,it.ex);return}
@@ -3394,9 +3397,9 @@ function muscleWeek(from,to,c){
   for(const s of Object.values(S.sessions)){if(s.date<from||s.date>=to)continue;
     for(const it of s.items||[]){
       /* mode cardio : les minutes de l'activité, sur les muscles de son animation (1 pour les principaux, ½ pour les secondaires) */
-      if(c){const m=CE(it.sets).reduce((a,x)=>a+(x.min||0),0),k=m>0&&AN.cardioKey(exById(it.ex)),d=k&&AN.D[k];if(!d)continue;n0+=m;
-        d.p.forEach(x=>fine[x]=(fine[x]||0)+m);d.s.forEach(x=>fine[x]=(fine[x]||0)+m/2);
-        for(const [G,ms] of MG){const w=d.p.some(x=>ms.includes(x))?1:d.s.some(x=>ms.includes(x))?.5:0;if(w)grp[G]=(grp[G]||0)+m*w}continue}const n=nWS(it.sets);if(!n)continue;n0+=n;const e=exById(it.ex),M=musFor(e),P=M.p,Q=M.s;
+      if(c){const k0=AN.cardioKey(exById(it.ex));for(const x of CE(it.sets)){const m=x.min||0,d=m>0&&AN.D[x.ng&&AN.swim(x.ng)||k0];if(!d)continue;n0+=m;
+        d.p.forEach(q=>fine[q]=(fine[q]||0)+m);d.s.forEach(q=>fine[q]=(fine[q]||0)+m/2);
+        for(const [G,ms] of MG){const w=d.p.some(q=>ms.includes(q))?1:d.s.some(q=>ms.includes(q))?.5:0;if(w)grp[G]=(grp[G]||0)+m*w}}continue}const n=nWS(it.sets);if(!n)continue;n0+=n;const e=exById(it.ex),M=musFor(e),P=M.p,Q=M.s;
       if(P.length||Q.length){P.forEach(m=>fine[m]=(fine[m]||0)+n);Q.forEach(m=>fine[m]=(fine[m]||0)+n/2);
         for(const [G,ms] of MG){const w=P.some(m=>ms.includes(m))?1:Q.some(m=>ms.includes(m))?.5:0;if(w)grp[G]=(grp[G]||0)+n*w}}
       else{const G=MGF[e.group];if(G)grp[G]=(grp[G]||0)+n}}}
@@ -3727,7 +3730,7 @@ function editEx(ex,g0){
     <div id="emw"${ex.group==="Cardio"?" hidden":""}><div class="eyebrow" style="margin-top:10px">Muscles travaillés</div><div class="seg zs" id="emm" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-mm="">Ceux du mouvement</button><button type="button" data-mm="1">Je les choisis</button></div>
     <div id="emap" hidden><p class="mute small" style="margin:6px 0 0">Touche un muscle : une fois, principal (rouge) ; deux fois, secondaire (rose) ; trois fois, retiré.</p><div id="emapf"></div></div></div>
     <div id="ecar"${ex.group==="Cardio"?"":" hidden"}><label class="small mute" style="display:block;margin-top:10px">Type d'appareil<select id="ect">${Object.entries(CT).map(([k,[n,F]])=>`<option value="${k}"${cty(ex)===k?" selected":""}>${esc(n)} (${F.map(f=>CF[f][0].toLowerCase()).join(", ")})</option>`).join("")}</select></label>
-      <label class="small mute" id="enw" style="display:block;margin-top:10px"${cty(ex)==="natation"?"":" hidden"}>Nage<select id="enage">${NAGES.map(([k,n])=>`<option value="${k}"${nageOf(ex)===k?" selected":""}>${n}</option>`).join("")}</select></label>
+      <label class="small mute" id="enw" style="display:block;margin-top:10px"${cty(ex)==="natation"?"":" hidden"}>Nage proposée par défaut<select id="enage">${NAGES.map(([k,n])=>`<option value="${k}"${nageOf(ex)===k?" selected":""}>${n}</option>`).join("")}</select></label>
       <div class="ctyx small" id="ctyx"></div></div>
     <div id="estr"${ex.group==="Cardio"?" hidden":""}><div class="eyebrow" style="margin-top:10px">Type d'exercice</div><div class="seg zs" id="ety" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-ty="">Répétitions</button><button type="button" data-ty="hold">Tenue chronométrée</button></div><p class="mute small" id="etyx" style="margin:6px 0 0"></p>
     <div class="eyebrow" style="margin-top:10px">Temps de repos</div><div class="step" style="max-width:260px"><div><button data-er="-15" aria-label="Moins 15 secondes">−</button><input readonly id="erv" aria-label="Temps de repos"><button data-er="15" aria-label="Plus 15 secondes">+</button></div></div>
