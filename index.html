@@ -1162,7 +1162,8 @@ function repGoal(exId){
     const top=Math.max(...WK(it.sets).map(x=>x.w));WK(it.sets).filter(x=>x.w>=top*.9).forEach(x=>c[x.r]=(c[x.r]||0)+1);if(++n>=5)break}
   const best=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];return best?+best[0]:10;
 }
-function suggest(exId,excl){
+const tipsOn=()=>S.settings.tips!==false;
+function suggest(exId,excl){if(!tipsOn())return null;
   let lt=lastTime(exId,excl);if(!lt)return null;let tired=false;
   const cur=excl&&S.sessions[excl],now=cur&&ctxOf(cur,exId,true);
   if(now&&ctxSig(now)!==ctxSig(lt.ctx)){const same=lastTime(exId,excl,ctxSig(now));if(same)lt=same;else tired=now.pre.length>lt.ctx.pre.length}
@@ -2170,7 +2171,7 @@ function vSeance(){
       :now.pre.length<lt.ctx.pre.length?`Plus tôt dans la séance que la dernière fois : tu devrais être plus frais.`
       :`Ordre différent de la dernière fois.`;
     let run=pb;const isPR=it.sets.map(x=>{if(x.k==="e"||it.noProg||!pb)return false;const b=e1rm(x.w,x.r);if(b>run){run=b;return true}return false});
-    const ref=it.sets.at(-1)||sg||{w:0,r:10};
+    const ref=it.sets.at(-1)||sg||(lt&&lt.sets[0])||{w:0,r:10};
     const d=draft[i]||(draft[i]={w:ref.w,r:ref.r});
     const done=it.target&&WK(it.sets).length>=it.target;
     const noWork=!WK(it.sets).length,wu=noWork?wuPlan(it,id,d.w):{W:0,plan:[]};
@@ -2180,7 +2181,7 @@ function vSeance(){
       <div class="last">${lt?`La dernière fois (${esc(fdate(lt.date))}${lt.ctx?" · "+esc(ctxTxt(lt.ctx)):""}) : <b>${lt.sets.map(x=>esc(fw(x.w))+"×"+x.r).join(" · ")}</b>${lt.note?`<br><i>Note : ${esc(lt.note)}</i>`:""}`:"Première fois sur cet exercice."}</div>${ordN?`<div class="ord">${ordN}</div>`:""}
       ${sg&&!WK(it.sets).length?`<div class="tip">${sg.bw?`Bats ton total : vise <b>${sg.tot+1} reps</b> sur l'ensemble des séries (${sg.tot} la dernière fois)`:sg.up?(sg.w?`Tu as validé tes ${sg.g} reps : essaie <b>${esc(fw(sg.w))} ${esc(U())} × ${sg.r}</b>`:`Tu as validé tes reps : vise <b>${sg.r} reps</b>`):(sg.w?`Reste à <b>${esc(fw(sg.w))} ${esc(U())}</b> et vise <b>${sg.r} reps</b> sur chaque série`:`Vise <b>${sg.r} reps</b> sur chaque série`)}</div>`:""}
       ${ex.wu&&wu.plan.length?`<div class="wu"><span>Échauffement vers <b>${esc(fw(wu.W))} ${esc(U())}</b> · touche chaque série une fois faite</span><div>${wu.plan.map((x,n)=>{const ok=it.sets.some(y=>y.k==="e"&&y.w===x.w&&y.r===x.r);return `<button data-act="wuset" data-n="${n}" class="${ok?"ok":""}"${ok?" disabled":""}>${ok?"✓ ":""}${esc(fw(x.w))}${x.w?`<small> ${esc(U())}</small>`:""} × ${x.r}</button>`}).join("")}</div></div>`:""}
-      ${!WK(it.sets).length&&!it.noProg&&stall(it.ex)?`<div class="warn"><b>Ça stagne depuis 3 séances.</b> Pour relancer : ${stall(it.ex).tip}.</div>`:""}
+      ${tipsOn()&&!WK(it.sets).length&&!it.noProg&&stall(it.ex)?`<div class="warn"><b>Ça stagne depuis 3 séances.</b> Pour relancer : ${stall(it.ex).tip}.</div>`:""}
       <div class="sets">${it.sets.map((x,j)=>`<button class="plate${isPR[j]?" pr":""}${x.k?" k-"+x.k:""}${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Série ${j+1}${x.k?" ("+KT[x.k][1]+")":""}, modifier ou supprimer"><i>${x.k?KT[x.k][0]:j+1}</i>${esc(fw(x.w))}<small>${x.w?esc(U()):""}</small> × ${x.r}${isPR[j]?'<b class="prb">PR</b>':""}</button>`).join("")||'<span class="mute small">Aucune série pour l\'instant.</span>'}</div>
       <div class="entry">
         <div class="step"><label>Charge (${esc(U())})</label><div><button data-act="w-" aria-label="Moins lourd">−</button><input inputmode="decimal" data-f="w" value="${esc(fw(d.w)==="PDC"?"0":fw(d.w))}" aria-label="Charge"><button data-act="w+" aria-label="Plus lourd">+</button></div></div>
@@ -2214,7 +2215,7 @@ function holdCard(cur,id,it,i,focI){
     <div class="row">${k?`<button class="thumb" data-act="demo" aria-label="Voir le mouvement">${AN.svg(k,"mini")}</button>`:`<span class="thumb cdi" aria-hidden="true">${HOLDI}</span>`}<h2 class="sp exT">${esc(ex.name)}</h2><div class="cnr">${it.target?`<span class="chip" aria-label="Tenues faites sur tenues visées">${n}/${it.target}${done?" ✓":""}</span>`:""}</div><div class="acts"><button class="ghost small" data-act="rest" aria-label="Régler le temps de repos">Repos ${mmss(ex.rest||restDef())}</button><button class="ghost small" data-act="swap" aria-label="Remplacer l'exercice">⇄</button><button class="ghost" data-act="opt" aria-label="Options : note, tenues visées, retirer">•••</button><span class="sp"></span>${mvHTML(cur,ex,i)}</div></div>
     ${it.note?`<div class="note">Note : ${esc(it.note)}</div>`:""}${it.noProg?'<div class="tag">Hors courbe de progrès</div>':""}
     <div class="last">${lh?`La dernière fois (${esc(fdate(lh.date))}) : <b>${lh.sets.map(x=>esc(fsec(x.s))+(x.w?" +"+esc(fw(x.w))+" "+esc(U()):"")).join(" · ")}</b>${lh.note?`<br><i>Note : ${esc(lh.note)}</i>`:""}`:"Première fois sur cet exercice."}</div>
-    ${hb.s&&!n?`<div class="tip">Bats ta meilleure tenue : vise <b>${esc(fsec(hb.s+5))}</b> (record ${esc(fsec(hb.s))}).</div>`:""}
+    ${tipsOn()&&hb.s&&!n?`<div class="tip">Bats ta meilleure tenue : vise <b>${esc(fsec(hb.s+5))}</b> (record ${esc(fsec(hb.s))}).</div>`:""}
     <div class="sets">${it.sets.map((x,j)=>x.k==="t"?`<button class="plate k-t${pr[j]?" pr":""}${lastAdded===i+"-"+j?" new":""}" data-act="rmset" data-j="${j}" aria-label="Tenue ${j+1} : ${esc(fsec(x.s))}${x.w?", lest "+esc(fw(x.w))+" "+esc(U()):""}. Supprimer"><i>${j+1}</i>${esc(fsec(x.s))}${x.w?`<small> +${esc(fw(x.w))} ${esc(U())}</small>`:""}${pr[j]?'<b class="prb">PR</b>':""}</button>`:"").join("")||'<span class="mute small">Aucune tenue pour l\'instant.</span>'}</div>
     <div class="chrono${run?" on":""}"><div class="chT" data-hold-t0="${run||""}" role="timer" aria-live="off">${run?(el<0?"Prêt… "+Math.ceil(-el):esc(fsec(el))):"0:00"}</div>
       <button class="pri wide" data-act="${run?"hstop":"hgo"}">${run?"■ Arrêter et noter":"▶ Démarrer le chrono"}</button>
@@ -3852,6 +3853,8 @@ function vReglages(){
     <label class="check"><input type="checkbox" id="fla"${S.settings.flash!==false?" checked":""}><span>Faire clignoter l'écran</span></label>
     <label class="check"><input type="checkbox" id="vib"${S.settings.vib!==false?" checked":""}><span>Vibrer</span></label>
     <label class="check"><input type="checkbox" id="awk"${S.settings.awake!==false?" checked":""}><span>Garder l'écran allumé pendant une séance</span></label><button id="vibt">Tester</button></div>
+  <div class="card"><h2>Conseils en séance</h2><p class="mute small">Quand c'est activé, l'appli propose une charge et des reps à viser (par exemple « essaie 62,5 kg × 10 ») et prévient quand ça stagne. Désactivé, la saisie reprend simplement la charge et les reps de ta dernière séance.</p>
+    <label class="check"><input type="checkbox" id="tips"${S.settings.tips!==false?" checked":""}><span>Proposer une charge et des reps à viser</span></label></div>
   <div class="card"><h2>Plein écran</h2><p class="mute small">Cache la barre de claude.ai en haut et celle du navigateur. Le navigateur demande un toucher pour l'activer : avec l'option ci-dessous, ton premier toucher dans l'appli suffit. Le geste « retour » du téléphone fait sortir du plein écran.</p>
     ${fsOK()?`<label class="check"><input type="checkbox" id="fsa"${FSAUTO?" checked":""}><span>Passer en plein écran au premier toucher</span></label><button id="fsgo">${fsOn()?"Quitter le plein écran":"Plein écran maintenant"}</button>`:`<p class="small" style="margin:8px 2px 0">Ton navigateur ne permet pas le plein écran ici.</p>`}</div>
   <div class="card"><h2>Taille d'affichage</h2><p class="mute small">Agrandit ou réduit tout l'écran (textes, boutons, animations). « Normale » convient à un téléphone standard. Sur un grand téléphone (S26 Ultra, iPhone Pro Max…), « Compacte » montre plus de choses et rend souvent mieux.</p>
@@ -3870,6 +3873,7 @@ function bindReglages(){
   bindBk();
   V.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.settings.rest=Math.min(600,Math.max(15,restDef()+ +b.dataset.r));persist("settings");render()});
   V.querySelector("#vib").onchange=e=>{if(e.target.checked)delete S.settings.vib;else S.settings.vib=false;persist("settings")};
+  V.querySelector("#tips").onchange=e=>{if(e.target.checked)delete S.settings.tips;else S.settings.tips=false;for(const k in draft)delete draft[k];persist("settings")};
   V.querySelector("#awk").onchange=e=>{if(e.target.checked)delete S.settings.awake;else S.settings.awake=false;persist("settings");wake()};
   V.querySelector("#fla").onchange=e=>{if(e.target.checked)delete S.settings.flash;else S.settings.flash=false;persist("settings")};
   const fa=V.querySelector("#fsa");if(fa){fa.onchange=e=>{FSAUTO=e.target.checked;try{FSAUTO?localStorage.setItem("fonte-fs","1"):localStorage.removeItem("fonte-fs")}catch(x){}if(FSAUTO&&!fsOn())fsGo(true)};
