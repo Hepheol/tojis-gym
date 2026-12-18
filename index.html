@@ -3637,7 +3637,7 @@ function bindProgres(){
   const ar=V.querySelector("#allrec");if(ar)ar.onclick=showRecords;
   V.querySelectorAll("[data-sex]").forEach(b=>b.onclick=()=>{S.settings.sex=b.dataset.sex;persist("settings");render()});
   const RK=V.querySelector(".rkmap")&&ranks();if(RK)V.querySelectorAll(".rkmap .bmap [data-m]").forEach(el=>el.onclick=()=>{const k=el.dataset.m,x=RK.fine[k];
-    toast(x?`${AN.mname(k)||k} : ${TIERS[x.tier][0]} · ${x.e.name}`:`${AN.mname(k)||k} : pas encore classé`)});
+    toast(x?`${AN.mname(k)||k} : ${TIERS[x.tier][0]} · ${x.e.name}${x.next==null?"":` · ${TIERS[x.tier+1][0]} dès ${x.reps?Math.ceil(x.next)+" reps":"1RM est. "+fw(Math.ceil(x.next*2)/2)+" "+U()+(x.db?" par haltère":x.uni?" par bras":"")}`}`:`${AN.mname(k)||k} : pas encore classé`)});
   const ti=V.querySelector("#tai");if(ti)ti.onchange=()=>{const v=parseInt(ti.value);if(ti.value.trim()&&!(v>=100&&v<=250)){toast("Indique ta taille en centimètres, par exemple 178.");return}if(v)S.settings.taille=v;else delete S.settings.taille;persist("settings");render()};
   const ba=V.querySelector("#bwa");if(ba)ba.onclick=()=>{const v=parseFloat(V.querySelector("#bwv").value.replace(",","."));if(!(v>20&&v<700)){toast("Indique ton poids, par exemple 78,5.");return}
     const kg=Math.round(fromU(v)*100)/100,L=(S.settings.bw||[]).filter(x=>x.d!==today());L.push({d:today(),w:kg});S.settings.bw=L;persist("settings");toast("Pesée enregistrée.");render()};
